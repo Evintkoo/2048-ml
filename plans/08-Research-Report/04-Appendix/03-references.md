@@ -1,6 +1,6 @@
 # Plan 03 — References: the repository status is explicit and evidence based
 
-> **Status: PARTIAL (2026-09-27).** Manifest references are source-checked and selected academic records are verified in the literature-review ticket; broader bibliography and claim verification remain pending.
+> **Status: COMPLETE (2026-10-07).** Manifest references are source-checked against `Cargo.toml` files and the submodule pin; academic records are verified in the literature-review ticket's 2026-10-07 log. This appendix makes no literature claim.
 
 **Goal:** State the current implementation and evidence boundary for references.
 **Builds on:** [00](../../00-scope-and-traceability.md) — the project is supervised 4×4 2048 policy learning, and framework evaluation is a separate research track.
@@ -13,14 +13,14 @@
 
 > **This appendix holds only non-lit refs. Literature refs live in `01-IMRD/00-literature-review.md`.**
 
-See `01-IMRD/00-literature-review.md` for the verified AutoML/HPO and selected 2048 records, plus remaining provisional sources. Verification applies only to the bounded claims stated there; the complete bibliography is not audited.
+See `01-IMRD/00-literature-review.md` (section 8, verification log, access date 2026-10-07) for the verified AutoML/HPO, reproducibility, and 2048 records; unverifiable Rust-survey citations were removed there. Software repositories (linfa, smartcore, the 2048 game repository) were fetched on 2026-10-07 and support project-scope statements only. Verification applies only to the bounded claims stated there.
 
 **Appendix-only non-literature refs:**
 
-- AutoML is a local path Git submodule; `automl/Cargo.toml` declares package version `1.0.0`. Record the exact submodule commit for each result.
+- AutoML is a local path Git submodule (`.gitmodules`: `https://github.com/Evintkoo/automl`); `automl/Cargo.toml` declares package version `1.0.0`, and the pinned checkout at 2026-10-07 is `b4b038ef2dd69213555f7dcd6c9f2caefa8397a3` (`v1.0.0-142-gb4b038e`). Record the exact submodule commit for each result.
 - Root `Cargo.toml` declares minimum Rust `1.75`, Polars `0.46`, and `rand_chacha 0.3`; record the actual compiler used for each experiment.
-- AutoML manifest dependencies include Polars `0.46`, smartcore `0.3`, and linfa `0.7`. Their presence does not prove each model path is functional.
-- Optimizer implementations include TPE-related sampler/search APIs and pruner types; root tuning integration is limited; framework pruners exist, but the root objective has no intermediate-reporting hook and disables pruning.
+- AutoML manifest dependencies include Polars `0.46`, smartcore `0.3`, and linfa `0.7` (plus `linfa-trees`/`linfa-linear` `0.7`). Their presence does not prove each model path is functional.
+- Optimizer implementations include TPE-related sampler/search APIs and pruner types; root tuning integration is limited; framework pruners exist, and the root search enables a median pruner only when the search configuration carries a `pruner` (per-fold running-mean accuracy reported via `optimize_with_pruner`; default off, source-checked 2026-10-07).
 
 > **Deleted:** "All links accessible" unverified claim — links marked verified/unverified in literature-review.
 

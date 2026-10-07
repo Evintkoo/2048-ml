@@ -1,6 +1,6 @@
 # Plan 05 — Mathematical Summary: the repository status is explicit and evidence based
 
-> **Status: PARTIAL (2026-09-27).** The summary now records mathematical statements that are safe to retain and explicitly withdraws unsupported bounds.
+> **Status: COMPLETE (2026-10-07).** The summary records only statements consistent with the formulation appendix (re-checked 2026-10-07) and explicitly withdraws unsupported bounds.
 
 **Goal:** State the current implementation and evidence boundary for mathematical summary.
 **Builds on:** [00](../../00-scope-and-traceability.md) — the project is supervised 4×4 2048 policy learning, and framework evaluation is a separate research track.
@@ -15,6 +15,7 @@ This file summarizes the status of mathematical claims; it does not repeat deriv
 
 - The implemented 4×4 process can be described using a board state, legal actions, stochastic spawn transition, merge-score increment, and terminal condition.
 - The 17-value canonical model input is a fixed representation, not a proved sufficient statistic or minimal Markov blanket.
+- Published hardness results (Mehta 2014, PSPACE-complete variant; Abdelkader et al. 2015, NP-hard) concern generalized n×n boards, are arXiv preprints, and do not apply to the fixed 4×4 case.
 - No maximum score/tile theorem, PAC bound, generalization bound, fixed-width confidence interval, board entropy value, or PSPACE-hardness result is established here.
 - Empirical score summaries and intervals must be reported from retained benchmark artifacts under their actual sampling design.
 

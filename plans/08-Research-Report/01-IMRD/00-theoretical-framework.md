@@ -1,6 +1,6 @@
 # Plan 00 — Theoretical Framework: the repository status is explicit and evidence based
 
-> **Status: PARTIAL (2026-09-30).** The policy-learning formulation is outlined; four-split framework diagnostics and process-resource probes exist, while several formal claims remain unverified and excluded.
+> **Status: COMPLETE (2026-10-07).** The formulation is stated with explicit assumptions, every formal claim is either source-checked, stated conditionally, or withdrawn, and citations were re-verified in the literature-review log. No theorem is asserted.
 
 **Goal:** State the current implementation and evidence boundary for theoretical framework.
 **Builds on:** [00](../../00-scope-and-traceability.md) — the project is supervised 4×4 2048 policy learning, and framework evaluation is a separate research track.
@@ -9,7 +9,7 @@
 
 ## Decision and evidence
 
-**This plan is partial.** The supervised-policy and framework architecture descriptions are conceptual. The appendix contains incorrect board-bound and information-theory arguments; those are not results and require mathematical review before use.
+**This plan is a bounded formulation, not a set of results.** The supervised-policy and framework architecture descriptions are conceptual. The appendix contains incorrect board-bound and information-theory arguments; those are not results and require mathematical review before use.
 
 > **Note:** Core theory concerns AutoML system architecture, reproducible pipeline composition, validation, model selection, and resource-aware optimization. The fully observed MDP and supervised-policy formulation support the 2048 case study. PSPACE, Markov-blanket, and unverified PAC claims are not core contributions.
 
@@ -23,13 +23,14 @@ The theoretical questions are architectural: how pipeline components compose, ho
 
 ### 2.1 Problem as a Stochastic Sequential Decision Process
 
-The observed 4×4 board is modeled as a fully observed stochastic decision process (MDP) `(S, A, T, R, γ)`. There are four actions (0: Up, 1: Down, 2: Left, 3: Right); `S` is the set of representable board configurations; `T` applies slide/merge then a random empty-cell spawn; `R` is merge-score increment; and `γ=1` for undiscounted episodic score. The implementation defaults to probability 0.1 for spawning a 4. Source inspection alone does not prove broader mathematical assumptions.
+The observed 4×4 board is modeled as a fully observed stochastic decision process (MDP) `(S, A, T, R, γ)`. There are four actions (0: Up, 1: Down, 2: Left, 3: Right); `S` is the set of representable board configurations; `T` applies slide/merge then a random empty-cell spawn; `R` is merge-score increment; and `γ=1` for undiscounted episodic score. The implementation defaults to probability 0.1 for spawning a 4 (`src/main.rs` passes 0.1; configurable). Treating 2048 as a fully observed, discrete-state MDP matches the framing in Jaskowski (2018, [arXiv 1604.05085](https://arxiv.org/abs/1604.05085), accessed 2026-10-07), who also uses afterstates; this is a modeling convention, not a theorem. Source inspection alone does not prove broader mathematical assumptions.
 
 **Maps to code:** action labels map to `TaskType::MultiClassification`; game transitions and scoring are implemented in `src/game_engine/mod.rs`; feature encoding is in `src/state.rs`. Rollout relabeling defaults to 100 simulations per legal action. This produces heuristic labels from rollout means, not an optimal action `a*`.
 
 The board-value domain and theoretical maximum-tile claim are not established by this plan. The appendix proof is invalid and should not be cited. The simulator stores tile values in `u32`; state encoding divides cells by 32768 without clipping, so encoded values can exceed one. That normalization scale is not a maximum-tile claim.
 
-**Value/Bellman:**
+**Value/Bellman (conditional).** The equations below hold under these stated assumptions: the state includes board and score, rewards are bounded merge increments, episodes terminate (no legal move or the configured move limit) so the undiscounted sum is finite, and the terminal value is zero. With a move limit the optimal policy is generally time-dependent unless the step index is added to the state, so `π*` below is a notational target only; this project neither computes nor validates it.
+
 
 ```
 V^π(s)=E_π[Σ_{k=0}^{T-t} γ^k r_{t+k} | s_t=s]
@@ -50,7 +51,7 @@ The previous entropy calculation assumed a finite 17-value cell alphabet and a f
 
 ## 5. Excluded Speculative Theory
 
-PSPACE-hardness, Markov-blanket sufficiency, and feature-sufficiency claims are excluded from the core thesis unless separately proven with valid assumptions. They must not be presented as established theory or used to justify the framework contribution.
+PSPACE-hardness, Markov-blanket sufficiency, and feature-sufficiency claims are excluded from the core thesis unless separately proven with valid assumptions. Published hardness results concern generalized n×n boards ([Mehta 2014](https://arxiv.org/abs/1408.6315), PSPACE-complete variant; [Abdelkader et al. 2015](https://arxiv.org/abs/1501.03837), NP-hard; both arXiv preprints, accessed 2026-10-07) and do not transfer to the fixed 4×4 board. They must not be presented as established theory or used to justify the framework contribution.
 
 ## 6. Summary
 
@@ -75,7 +76,7 @@ Architecture documentation, capability checks, four repeated fixed-split diagnos
 
 ## Open questions
 
-- **Formal results remain bounded by reviewed assumptions.** Correct the mathematical appendix and verify citations before publication. Any larger corpus or external benchmark needs a declared resource budget and retained artifacts.
+- **Formal results remain bounded by reviewed assumptions.** The appendix withdraws unsupported proofs and the citations were verified on 2026-10-07; independent proof review is needed before adding any theorem. Any larger corpus or external benchmark needs a declared resource budget and retained artifacts.
 
 ## Later
 

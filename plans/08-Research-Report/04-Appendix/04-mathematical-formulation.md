@@ -1,6 +1,6 @@
 # Plan 04 — Mathematical Formulation: the repository status is explicit and evidence based
 
-> **Status: PARTIAL (2026-09-27).** Implemented process notation is provided; unsupported theorem and complexity claims were withdrawn pending formal review.
+> **Status: COMPLETE (2026-10-07).** Notation is checked against the implementation, conditional statements carry stated assumptions, and unsupported theorem and complexity claims remain withdrawn. No theorem is asserted.
 
 **Goal:** State the current implementation and evidence boundary for mathematical formulation.
 **Builds on:** [00](../../00-scope-and-traceability.md) — the project is supervised 4×4 2048 policy learning, and framework evaluation is a separate research track.
@@ -35,6 +35,8 @@ V_T(b, s) = terminal_value(b, s)
 V_t(b, s) = max_{a ∈ A(b)} E[r(b, a, B') + V_{t+1}(B', s')]
 ```
 
+The recursion is conditional on: a fixed horizon `T` with the step index treated as part of the state, a zero-reward terminal convention, and bounded rewards (finite sums). It is standard finite-horizon dynamic programming for a fully observed MDP and is not a result about this project's models. Because `S_t` only accumulates reward, the future value depends on the board alone when the objective is final score; carrying `s` in the state is a notational convenience.
+
 This project does not compute or validate this optimal value function.
 
 ## 2. State and Feature Contract
@@ -54,11 +56,11 @@ In particular:
 - A bootstrap interval is an estimator whose coverage depends on the sampling design. The implemented percentile bootstrap does not prove a normal-theory interval or a fixed interval width.
 - A finite board alphabet would yield a combinatorial state-count bound only after its tile domain is justified. It would not establish the entropy of the empirical board distribution.
 - A branching-factor calculation is not a measured game length or a proof of computational intractability.
-- No reduction establishing PSPACE-hardness for this fixed 4×4 game is provided.
+- No reduction establishing PSPACE-hardness for this fixed 4×4 game is provided. Published results apply to generalized n×n variants only ([Mehta 2014](https://arxiv.org/abs/1408.6315): PSPACE-complete variant; [Abdelkader et al. 2015](https://arxiv.org/abs/1501.03837): NP-hard; arXiv preprints, accessed 2026-10-07). A fixed finite board has constant-size state space, so asymptotic hardness in `n` does not apply to it.
 
 ## 4. Permitted Mathematical Reporting
 
-Report implementation equations and measured quantities with their scope. For example, a merge of two tiles of value `x` adds `2x` to the score, and the merge event records the resulting tile and position. Describe empirical means, quantiles, and intervals only from retained data and the analysis method that produced them. Do not label a statement a theorem unless its assumptions and full proof have been independently reviewed.
+Report implementation equations and measured quantities with their scope. For example, under the standard rules a merge of two tiles of value `x` creates a tile `2x` and adds `2x` to the score (the simulator records the merged tile value as `score_gained`, `src/game_engine/mod.rs`), and the merge event records the resulting tile and position. Describe empirical means, quantiles, and intervals only from retained data and the analysis method that produced them. Do not label a statement a theorem unless its assumptions and full proof have been independently reviewed.
 
 ## 5. Open Research Questions
 
