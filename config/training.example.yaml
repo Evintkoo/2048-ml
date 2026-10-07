@@ -1,0 +1,18 @@
+# Example for `train --training-config config/training.example.yaml` (schema version 1).
+# Explicit CLI flags override these values; unknown keys are rejected.
+schema_version: 1
+experiment: { name: "2048-random-forest-v1", version: "1.0" }
+training:
+  task_type: MultiClassification
+  model: random_forest
+  n_estimators: 100 # used when the optimizer is disabled
+  max_depth: 6
+validation:
+  cv_folds: 5
+  development_fraction: 0.85
+  early_stopping: false # true is rejected: the framework's tree adapters have no early stopping
+optimizer:
+  enabled: false
+  # n_trials: 20
+  # pruner: { kind: median, n_startup_trials: 5, n_warmup_steps: 0 }
+seed: 42

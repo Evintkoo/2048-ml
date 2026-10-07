@@ -12,6 +12,30 @@ pub struct IntegerRange {
     pub high: i64,
 }
 
+/// Optional median pruner over per-fold running-mean grouped-CV accuracy.
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct PrunerSettings {
+    pub kind: String,
+    #[serde(default = "default_startup_trials")]
+    pub n_startup_trials: usize,
+    #[serde(default)]
+    pub n_warmup_steps: usize,
+}
+
+fn default_startup_trials() -> usize {
+    5
+}
+
+impl PrunerSettings {
+    pub fn to_automl(&self) -> automl::optimizer::PrunerConfig {
+        automl::optimizer::PrunerConfig::Median {
+            n_startup_trials: self.n_startup_trials,
+            n_warmup_steps: self.n_warmup_steps,
+        }
+    }
+}
+
 #[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct HyperOptSearchConfig {
@@ -20,6 +44,9 @@ pub struct HyperOptSearchConfig {
     pub sampler: String,
     pub n_estimators: IntegerRange,
     pub max_depth: IntegerRange,
+    /// Absent (the default) disables pruning; schema version 1 files without it stay valid.
+    #[serde(default)]
+    pub pruner: Option<PrunerSettings>,
 }
 
 impl HyperOptSearchConfig {
@@ -30,6 +57,7 @@ impl HyperOptSearchConfig {
             sampler: "tpe".to_string(),
             n_estimators: IntegerRange { low: 20, high: 200 },
             max_depth: IntegerRange { low: 2, high: 10 },
+            pruner: None,
         }
     }
 
@@ -47,6 +75,12 @@ impl HyperOptSearchConfig {
         );
         validate_range("n_estimators", &self.n_estimators)?;
         validate_range("max_depth", &self.max_depth)?;
+        if let Some(pruner) = &self.pruner {
+            anyhow::ensure!(
+                pruner.kind.eq_ignore_ascii_case("median"),
+                "pruner.kind must be 'median' for the current root integration"
+            );
+        }
         Ok(())
     }
 
@@ -89,5 +123,25 @@ mod tests {
         let mut config = HyperOptSearchConfig::defaults(1);
         config.sampler = "grid".to_string();
         assert!(config.validate().is_err());
+    }
+
+    #[test]
+    fn pruner_is_optional_and_validated() {
+        let legacy = r#"{"schema_version":1,"n_trials":3,"sampler":"tpe",
+            "n_estimators":{"low":2,"high":4},"max_depth":{"low":1,"high":3}}"#;
+        let config: HyperOptSearchConfig = serde_json::from_str(legacy).unwrap();
+        assert!(config.pruner.is_none());
+        config.validate().unwrap();
+
+        let with_pruner = r#"{"schema_version":1,"n_trials":3,"sampler":"tpe",
+            "n_estimators":{"low":2,"high":4},"max_depth":{"low":1,"high":3},
+            "pruner":{"kind":"median","n_startup_trials":2}}"#;
+        let config: HyperOptSearchConfig = serde_json::from_str(with_pruner).unwrap();
+        config.validate().unwrap();
+        assert_eq!(config.pruner.as_ref().unwrap().n_warmup_steps, 0);
+
+        let mut bad = config;
+        bad.pruner.as_mut().unwrap().kind = "hyperband".to_string();
+        assert!(bad.validate().is_err());
     }
 }

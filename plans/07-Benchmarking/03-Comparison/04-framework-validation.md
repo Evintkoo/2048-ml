@@ -1,8 +1,9 @@
 # Plan 04 — Rust-Native AutoML Framework Validation: the repository status is explicit and evidence based
 
-> **Status: PARTIAL (2026-09-30).** Four split seeds have exact process repeats; a corrected six-candidate
-> grid pilot, a 15-case CLI/API parity check, and one-process-per-case fit-phase RSS profiles are retained.
-> Broader optimizer-budget matching and model-object-only memory measurement remain pending.
+> **Status: COMPLETE (2026-10-07), descriptive scope.** The Section 5 acceptance criteria are met on three UCI
+> datasets and four split seeds, with CLI/API parity, fit-phase and persistent loaded-model memory, and an
+> optimizer-vs-manual-selection comparison run under a protocol declared before execution. Results are
+> descriptive (n = 3 datasets x 3 seeds); no confirmatory, superiority, or independent-replication claim is made.
 
 **Goal:** State the current implementation and evidence boundary for rust-native automl framework
 validation.
@@ -19,9 +20,9 @@ integration. Fixed-protocol standard-dataset diagnostics cover seeds 42, 2026, 2
 processes repeating each same-seed split and exact predictions in all 15 model/dataset pairs per seed. A
 fixed-configuration sklearn baseline and aggregate resource probes are retained. The corrected grid gives
 AutoML and scikit-learn the same six configurations per model/dataset and three seeds, but does not match
-their optimizer algorithms or include a manual-selection baseline. A CLI/API parity test covers all 15
+their optimizer algorithms or include a manual-selection baseline; the owner-declared optimizer-vs-manual comparison (section 8.1) was subsequently run and is reported in the Implementation Record. A CLI/API parity test covers all 15
 dataset/model combinations. Fit-phase RSS profiles cover the same 15 cases in separate processes; they
-include fit temporaries and allocator retention and do not isolate the persistent model object.
+include fit temporaries and allocator retention; persistent loaded-model memory is measured separately.
 
 ## 1. Purpose
 
@@ -178,16 +179,16 @@ runner for those datasets and five integration candidates. Two independent proce
 revision used the same splits for seeds 42, 2026, 2027, and 2028, succeeded on 15/15 cases per run, matched all
 15 prediction sets exactly per split, and preserved predictions through save/load. A fixed-configuration
 sklearn comparison and aggregate process resource measurements are retained. The corrected shared grid
-matches six candidate configurations across AutoML and scikit-learn but does not compare their optimizer
-algorithms or manual selection. Fit-phase RSS profiles cover 15 cases in separate processes but do not
-isolate model-object memory.
+matches six candidate configurations across AutoML and scikit-learn but by itself does not compare their optimizer
+algorithms or manual selection (see the section 8.1 comparison below). Fit-phase RSS profiles cover 15 cases in
+separate processes and include fit temporaries; persistent loaded-model RSS is reported separately.
 
 CLI/API parity is checked by `tests/framework_validation_api_parity.rs`: the public Rust API and
 `framework-validate` command use seed 42 across three datasets and five models. Metrics, class labels,
 split manifests, and prediction CSV bytes match for all 15 pairs. Fit times, output paths, hashes, and model
-JSON bytes are excluded; the model JSON hashes differed between the two invocations. Broader optimizer
-budget matching and isolated model memory remain open. The full framework-validation gate is partial, and
-2048 smoke evidence must not be presented as framework validation.
+JSON bytes are excluded; the model JSON hashes differed between the two invocations. The optimizer-budget comparison
+and persistent model memory were added afterwards (section 8.1 and the Implementation Record). The gate is
+complete only in descriptive scope, and 2048 smoke evidence must not be presented as framework validation.
 
 The optional `--profile-fit-memory` mode samples current-process RSS every 5 ms during `TrainEngine::fit`.
 The reported increment is peak RSS during fitting minus RSS sampled immediately before fit after input
@@ -208,7 +209,7 @@ not a model-object-only memory measurement. The retained resource matrix uses on
   pin. A fixed-configuration scikit-learn baseline and aggregate
   process resource probes are retained. The corrected shared grid compares six fixed configurations with
   equal fit counts per implementation on three datasets and three seeds; optimizer algorithms and manual
-  selection are not compared.
+  selection were compared later under section 8.1.
 - Two additional split seeds, 2026 and 2027, each have two independent processes using the same configuration. Both runs per seed succeeded in 15/15 cases and matched prediction CSVs exactly; manifests, split rows, predictions, models, dependency pin, source revision, and dataset hashes are retained. Seed 2028 adds another two-process exact repeat across all 15 cases. These broaden observed split coverage but do not substitute for independent replication.
 - The comparison-only scikit-learn 1.6.1 baseline succeeds and repeats exactly across two runs on the
   seed-42 outer splits, with 8/15 exact label matches to AutoML. It uses related fixed settings, not a
@@ -233,7 +234,22 @@ not a model-object-only memory measurement. The retained resource matrix uses on
   1.20–2.74 MB; KNN is largest (1.74–2.74 MB), NaiveBayes/AdaBoost sit at a ~1.2–1.4 MB floor even for
   2–7 KB files, so the floor is fixed load-path/allocator overhead rather than model size. Results are in
   `reports/framework_validation/model-load-memory-2026-10-07.json`. This is still RSS, not exact heap
-  accounting. Optimizer/manual-selection budget comparison remains open.
+  accounting.
+
+- Optimizer-vs-manual-selection comparison (protocol declared in section 8.1 before execution, run 2026-10-07):
+  `bash scripts/run_optimizer_manual_comparison.sh` ran all 18 cases (RandomForest/ExtraTrees x iris/wine/Wisconsin
+  Diagnostic x seeds 42/2026/2027) with four arms at a six-trial budget over the six-point matched grid: HyperOptX
+  TPE, HyperOptX random search, the manual default (32 trees, depth 8), and scikit-learn `RandomizedSearchCV(n_iter=6)`,
+  all selecting on the same inner validation rows and scored once on the outer test rows. Artifacts, per-case CSV,
+  paired bootstrap summary, and an independent verifier result are in
+  [`reports/framework_validation/optimizer-vs-manual-2026-10-07/`](../../../reports/framework_validation/optimizer-vs-manual-2026-10-07/README.md); `scripts/verify_optimizer_manual_comparison.py` passes (budgets, selection
+  rules, hashes, split lineage equal to the earlier corrected protocol, test metrics recomputed from the retained
+  prediction files, summary recomputed). Descriptive result (n = 3 datasets x 3 seeds per model; not confirmatory): at a six-trial budget the AutoML HyperOptX TPE and random arms differ from the 32-tree/depth-8 manual default by a pooled mean test-accuracy difference of +0.0034 (bootstrap 95% interval -0.0005 to +0.0086, 3 cases better, 14 equal, 1 worse); the scikit-learn randomized arm differs by -0.0035 (-0.0146 to +0.0085); TPE and random search have identical test metrics in all 18 cases. Wall times are debug-build, shared-host values. The scikit-learn arm
+  is exhaustive on a six-point grid, and validation-tie handling mattered more than the search algorithm (the
+  earliest-grid-point reference scores lowest). Framework defect found and fixed locally for this run: the pinned
+  `HyperOptX::new` ignored `n_startup_trials`, so TPE with 10 or fewer trials equalled random search (AutoML branch
+  `feature/intermediate-reporting-pruning`, unpublished). The comparison was executed by the owner's pipeline, so it
+  is not an independent replication.
 
 - The final repository validation after adding the public library API passes `cargo test` (38 library,
   one binary, and one 15-case integration test; 40 total), `cargo fmt --check`, and
@@ -257,14 +273,10 @@ not a model-object-only memory measurement. The retained resource matrix uses on
 
 ## Open questions
 
-- Add optimizer-budget comparisons against manual selection, and measure persistent model-object memory
-  separately from fit-phase process RSS. The shared candidate grid, current resource profiles, and four
-  split-seed diagnostics do not satisfy the full validation gate.
-- No measurement protocol for model-object-only memory or predeclared manual-selection/search-budget
-  treatment exists in the plan. Choosing one retroactively would change the research comparison, so these
-  criteria remain open pending a declared protocol.
+- **Both formerly open items are closed within their declared scope.** Persistent loaded-model memory was measured on 2026-10-07 (declared first, RSS-based), and the optimizer-vs-manual comparison followed the protocol declared in section 8.1 before any run. Neither is a population-level or confirmatory result.
+- **Out of scope here:** a larger Adult/OpenML dataset (optional, never selected), comparison with Rust ML libraries (tracked in #006), and independent replication (tracked in #006). The 2048 case study remains separate.
 
 ## Later
 
-- **Complete the remaining research or implementation work recorded above.** It stays deferred until its
-  prerequisites, compute budget, and measurable acceptance evidence are available.
+- **Extend the matrix only with a new declared protocol** (larger dataset, additional models, or an independent
+  reproduction); do not reinterpret the descriptive section 8.1 results as confirmatory.

@@ -1,7 +1,7 @@
 use clap::{Parser, Subcommand};
 use game2048_ml::{
     collection, data_pipeline, evaluation, framework_validation, game_engine, hyperopt_config,
-    policy, seeds, state, training,
+    policy, seeds, state, training, training_config,
 };
 
 #[derive(Debug, Parser)]
@@ -79,12 +79,26 @@ enum Commands {
         #[arg(long, default_value_t = 0.1)]
         validation_fraction: f64,
     },
+    /// Run the AutoML optimizer-vs-manual arms (TPE, random, manual default) on a matched-grid protocol's exact splits.
+    FrameworkOptimizerArms {
+        #[arg(long, default_value = "data/framework_validation")]
+        data_dir: std::path::PathBuf,
+        /// `matched-search-protocol.json` written by `framework-search-validate`.
+        #[arg(long)]
+        protocol: std::path::PathBuf,
+        #[arg(long)]
+        output_dir: std::path::PathBuf,
+    },
     /// Train a supervised action classifier through the AutoML framework.
     Train {
         #[arg(long)]
         data: std::path::PathBuf,
-        #[arg(long, default_value_t = 5)]
-        cv_folds: usize,
+        /// Load a versioned YAML training configuration; explicit CLI flags override its values.
+        #[arg(long)]
+        training_config: Option<std::path::PathBuf>,
+        /// Grouped-CV folds (default 5).
+        #[arg(long)]
+        cv_folds: Option<usize>,
         /// Run HyperOptX trials over RandomForest n_estimators/max_depth before final fitting.
         #[arg(long, conflicts_with = "hyperopt_config")]
         tune_trials: Option<usize>,
@@ -92,12 +106,14 @@ enum Commands {
         #[arg(long, conflicts_with = "tune_trials")]
         hyperopt_config: Option<std::path::PathBuf>,
         /// Fraction of games before the held-out test tail used for model development (train + validation).
-        #[arg(long, default_value_t = 0.85)]
-        development_fraction: f64,
-        #[arg(long, default_value = "random_forest")]
-        model: String,
-        #[arg(long, default_value_t = 42)]
-        seed: u64,
+        #[arg(long)]
+        development_fraction: Option<f64>,
+        /// random_forest (default), extra_trees, adaboost, knn, or naive_bayes.
+        #[arg(long)]
+        model: Option<String>,
+        /// Global seed (default 42).
+        #[arg(long)]
+        seed: Option<u64>,
         /// Required game-level metadata sidecar. The final chronological 15% is reserved from training.
         #[arg(long)]
         metadata: Option<std::path::PathBuf>,
@@ -396,6 +412,12 @@ fn main() {
                 std::process::exit(2);
             }
         }
+        Some(Commands::FrameworkOptimizerArms { data_dir, protocol, output_dir }) => {
+            if let Err(error) = framework_validation::benchmark::run_optimizer_arms(&data_dir, &protocol, &output_dir) {
+                eprintln!("optimizer arm comparison failed: {error:#}");
+                std::process::exit(2);
+            }
+        }
         Some(Commands::GameEngine {
             command: GameEngineCommand::Simulate { seed, n_games },
         }) => {
@@ -513,7 +535,17 @@ fn main() {
                 println!("{split}: {rows} rows");
             }
         }
-        Some(Commands::Train { data, metadata, cv_folds, tune_trials, hyperopt_config, development_fraction, model, seed, output }) => {
+        Some(Commands::Train { data, metadata, training_config: training_config_path, cv_folds, tune_trials, hyperopt_config, development_fraction, model, seed, output }) => {
+            let file_config = training_config_path.as_ref().map(|path| {
+                training_config::TrainingConfigFile::read(path).unwrap_or_else(|error| {
+                    eprintln!("invalid training configuration {}: {error}", path.display());
+                    std::process::exit(2);
+                })
+            });
+            let cv_folds = cv_folds.or(file_config.as_ref().and_then(|c| c.validation.cv_folds)).unwrap_or(5);
+            let development_fraction = development_fraction.or(file_config.as_ref().and_then(|c| c.validation.development_fraction)).unwrap_or(0.85);
+            let model = model.or(file_config.as_ref().and_then(|c| c.training.model.clone())).unwrap_or_else(|| "random_forest".to_string());
+            let seed = seed.or(file_config.as_ref().and_then(|c| c.seed)).unwrap_or(42);
             let seeds = seeds::SeedManager::new(seed);
             if data_pipeline::validate_csv(&data).is_err() {
                 eprintln!(
@@ -568,8 +600,9 @@ fn main() {
                 eprintln!("--metadata is required: game IDs are needed to keep the final chronological holdout out of training");
                 std::process::exit(2);
             };
-            let mut selected_n_estimators = 100;
-            let mut selected_max_depth = 6;
+            let mut selected_n_estimators = file_config.as_ref().and_then(|c| c.training.n_estimators).unwrap_or(100);
+            let mut selected_max_depth = file_config.as_ref().and_then(|c| c.training.max_depth).unwrap_or(6);
+            let mut pruned_trials: Option<usize> = None;
             let search_config = hyperopt_config
                 .as_ref()
                 .map(|path| {
@@ -578,7 +611,15 @@ fn main() {
                         std::process::exit(2);
                     })
                 })
-                .or_else(|| tune_trials.map(hyperopt_config::HyperOptSearchConfig::defaults));
+                .or_else(|| tune_trials.map(hyperopt_config::HyperOptSearchConfig::defaults))
+                .or_else(|| {
+                    // A YAML optimizer section applies only when no search flag was given.
+                    let (config, path) = file_config.as_ref().zip(training_config_path.as_ref())?;
+                    config.search_config(path).unwrap_or_else(|error| {
+                        eprintln!("invalid optimizer section in {}: {error}", path.display());
+                        std::process::exit(2);
+                    })
+                });
             if let Some(search_config) = search_config.as_ref() {
                 let n_trials = search_config.n_trials;
                 if !matches!(&model_type, automl::training::ModelType::RandomForest | automl::training::ModelType::ExtraTrees) {
@@ -598,18 +639,22 @@ fn main() {
                 // advertise its n_jobs option as effective parallel search here.
                 optimization_config.n_jobs = 1;
                 optimization_config.cv_folds = cv_folds;
-                // HyperOptX::optimize accepts a completed scalar objective only; the
-                // standalone Pruner trait has no intermediate-reporting hook here.
-                optimization_config.pruning = false;
+                // Pruning is opt-in through the search config's `pruner`; each CV fold
+                // reports its running-mean accuracy to the pruner as one step.
+                optimization_config.pruning = search_config.pruner.is_some();
+                // HyperOptX's TPE honours n_startup_trials (the pinned default of 10 would
+                // make short searches pure random search); use half the budget, at least one.
+                optimization_config.n_startup_trials = (n_trials / 2).max(1);
+                let pruner_config = search_config.pruner.as_ref().map(|p| p.to_automl()).unwrap_or_default();
                 let mut optimizer = automl::optimizer::HyperOptX::new(optimization_config, search_space);
-                let study = optimizer.optimize(|params| {
+                let study = optimizer.optimize_with_pruner(pruner_config, |params, reporter| {
                     let n_estimators = params.get("n_estimators")
                         .and_then(automl::optimizer::ParameterValue::as_int)
                         .ok_or_else(|| automl::AutoMLError::InvalidInput("missing n_estimators trial parameter".to_string()))? as usize;
                     let max_depth = params.get("max_depth")
                         .and_then(automl::optimizer::ParameterValue::as_int)
                         .ok_or_else(|| automl::AutoMLError::InvalidInput("missing max_depth trial parameter".to_string()))? as usize;
-                    let cv = training::grouped_cross_validate_configured(
+                    let cv = training::grouped_cross_validate_with_progress(
                         &data_frame,
                         &group_ids,
                         model_type.clone(),
@@ -617,9 +662,11 @@ fn main() {
                         cv_folds,
                         n_estimators,
                         max_depth,
+                        &mut |fold, running_accuracy| reporter.report(fold, running_accuracy),
                     ).map_err(|error| automl::AutoMLError::ValidationError(error.to_string()))?;
                     Ok(cv.mean_accuracy)
                 }).expect("HyperOptX optimization failed").clone();
+                pruned_trials = Some(study.trials.iter().filter(|trial| trial.pruned).count());
                 let best = study.best_params().expect("HyperOptX produced no successful trial");
                 selected_n_estimators = best.get("n_estimators")
                     .and_then(automl::optimizer::ParameterValue::as_int)
@@ -694,10 +741,20 @@ fn main() {
                 "seed": seeds.hyperopt_seed(),
                 "cv_strategy": "GroupKFold",
                 "cv_folds": cv_folds,
-                "pruner": {
-                    "enabled": false,
-                    "reason": "The pinned HyperOptX optimize API has no intermediate reporting or pruner callback"
+                "pruner": match config.pruner.as_ref() {
+                    Some(pruner) => serde_json::json!({
+                        "enabled": true,
+                        "kind": pruner.kind,
+                        "n_startup_trials": pruner.n_startup_trials,
+                        "n_warmup_steps": pruner.n_warmup_steps,
+                        "step": "grouped-CV fold index",
+                        "reported_value": "running mean of fold accuracy; maximize",
+                        "pruned_trials": pruned_trials,
+                        "api": "HyperOptX::optimize_with_pruner (AutoML feature/intermediate-reporting-pruning)"
+                    }),
+                    None => serde_json::json!({"enabled": false, "reason": "no pruner in the search configuration"}),
                 },
+                "n_startup_trials": (config.n_trials / 2).max(1),
                 "search_space": config,
                 "selected_parameters": {
                     "n_estimators": selected_n_estimators,
@@ -735,6 +792,8 @@ fn main() {
                 "training_data_sha256": sha256_file(&data).ok(),
                 "metadata": metadata,
                 "metadata_sha256": metadata.as_ref().and_then(|path| sha256_file(path).ok()),
+                "training_config": training_config_path,
+                "training_config_sha256": training_config_path.as_ref().and_then(|path| sha256_file(path).ok()),
                 "model": model,
                 "training_configuration": {
                     "schema_version": 1,

@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "n_trials": 12,
+  "sampler": "tpe",
+  "n_estimators": { "low": 2, "high": 12 },
+  "max_depth": { "low": 1, "high": 6 },
+  "pruner": { "kind": "median", "n_startup_trials": 2, "n_warmup_steps": 0 }
+}

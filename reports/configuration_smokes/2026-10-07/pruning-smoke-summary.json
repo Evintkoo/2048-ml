@@ -1,0 +1,14 @@
+{
+  "schema": "2048-ml.pruning-smoke-summary",
+  "scope": "synthetic fixture; wiring and compute-saving evidence only, no model-quality inference",
+  "automl_commit": "b4b038ef2dd69213555f7dcd6c9f2caefa8397a3",
+  "trials": 12,
+  "pruned_trials": 7,
+  "cv_folds": 4,
+  "fold_fits_run": 32,
+  "fold_fits_without_pruning": 48,
+  "best_value": 0.265625,
+  "repeat_identical_ignoring_durations": true,
+  "unpruned_best_value_same_seed": 0.28125,
+  "pruned_search_found_unpruned_best": false
+}

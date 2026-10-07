@@ -1,0 +1,18 @@
+# Versioned train-command configuration (schema 1). Explicit CLI flags override these values.
+schema_version: 1
+experiment:
+  name: pruning-smoke
+  version: "1.0"
+training:
+  task_type: MultiClassification
+  model: random_forest
+  n_estimators: 100 # used only when the optimizer is disabled
+  max_depth: 6
+validation:
+  cv_folds: 4
+  development_fraction: 0.8
+  early_stopping: false # unsupported by the framework's tree adapters; true is rejected
+optimizer:
+  enabled: true
+  hyperopt_config: hyperopt-search.json # relative to this file
+seed: 90628

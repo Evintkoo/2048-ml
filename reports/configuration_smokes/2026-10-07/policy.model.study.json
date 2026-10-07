@@ -1,0 +1,339 @@
+{
+  "trials": [
+    {
+      "trial_id": 0,
+      "params": {
+        "n_estimators": {
+          "Int": 7
+        },
+        "max_depth": {
+          "Int": 2
+        }
+      },
+      "value": 0.171875,
+      "duration_secs": 0.157268625,
+      "pruned": false,
+      "metrics": {},
+      "intermediate_values": [
+        [
+          0,
+          0.0625
+        ],
+        [
+          1,
+          0.125
+        ],
+        [
+          2,
+          0.1875
+        ],
+        [
+          3,
+          0.171875
+        ]
+      ]
+    },
+    {
+      "trial_id": 1,
+      "params": {
+        "n_estimators": {
+          "Int": 12
+        },
+        "max_depth": {
+          "Int": 2
+        }
+      },
+      "value": 0.21875,
+      "duration_secs": 0.049920458,
+      "pruned": false,
+      "metrics": {},
+      "intermediate_values": [
+        [
+          0,
+          0.1875
+        ],
+        [
+          1,
+          0.21875
+        ],
+        [
+          2,
+          0.25
+        ],
+        [
+          3,
+          0.21875
+        ]
+      ]
+    },
+    {
+      "trial_id": 2,
+      "params": {
+        "n_estimators": {
+          "Int": 2
+        },
+        "max_depth": {
+          "Int": 2
+        }
+      },
+      "value": 0.265625,
+      "duration_secs": 0.019088791,
+      "pruned": false,
+      "metrics": {},
+      "intermediate_values": [
+        [
+          0,
+          0.25
+        ],
+        [
+          1,
+          0.375
+        ],
+        [
+          2,
+          0.3125
+        ],
+        [
+          3,
+          0.265625
+        ]
+      ]
+    },
+    {
+      "trial_id": 3,
+      "params": {
+        "n_estimators": {
+          "Int": 2
+        },
+        "max_depth": {
+          "Int": 6
+        }
+      },
+      "value": 0.22916666666666666,
+      "duration_secs": 0.025752292,
+      "pruned": true,
+      "metrics": {},
+      "intermediate_values": [
+        [
+          0,
+          0.25
+        ],
+        [
+          1,
+          0.25
+        ],
+        [
+          2,
+          0.22916666666666666
+        ]
+      ]
+    },
+    {
+      "trial_id": 4,
+      "params": {
+        "max_depth": {
+          "Int": 2
+        },
+        "n_estimators": {
+          "Int": 11
+        }
+      },
+      "value": 0.125,
+      "duration_secs": 0.0116105,
+      "pruned": true,
+      "metrics": {},
+      "intermediate_values": [
+        [
+          0,
+          0.125
+        ]
+      ]
+    },
+    {
+      "trial_id": 5,
+      "params": {
+        "max_depth": {
+          "Int": 3
+        },
+        "n_estimators": {
+          "Int": 4
+        }
+      },
+      "value": 0.21875,
+      "duration_secs": 0.12403,
+      "pruned": false,
+      "metrics": {},
+      "intermediate_values": [
+        [
+          0,
+          0.1875
+        ],
+        [
+          1,
+          0.25
+        ],
+        [
+          2,
+          0.22916666666666666
+        ],
+        [
+          3,
+          0.21875
+        ]
+      ]
+    },
+    {
+      "trial_id": 6,
+      "params": {
+        "max_depth": {
+          "Int": 6
+        },
+        "n_estimators": {
+          "Int": 9
+        }
+      },
+      "value": 0.0625,
+      "duration_secs": 0.056094334,
+      "pruned": true,
+      "metrics": {},
+      "intermediate_values": [
+        [
+          0,
+          0.0625
+        ]
+      ]
+    },
+    {
+      "trial_id": 7,
+      "params": {
+        "n_estimators": {
+          "Int": 8
+        },
+        "max_depth": {
+          "Int": 1
+        }
+      },
+      "value": 0.1875,
+      "duration_secs": 0.019582708,
+      "pruned": true,
+      "metrics": {},
+      "intermediate_values": [
+        [
+          0,
+          0.1875
+        ],
+        [
+          1,
+          0.1875
+        ]
+      ]
+    },
+    {
+      "trial_id": 8,
+      "params": {
+        "n_estimators": {
+          "Int": 5
+        },
+        "max_depth": {
+          "Int": 1
+        }
+      },
+      "value": 0.125,
+      "duration_secs": 0.008797666,
+      "pruned": true,
+      "metrics": {},
+      "intermediate_values": [
+        [
+          0,
+          0.125
+        ]
+      ]
+    },
+    {
+      "trial_id": 9,
+      "params": {
+        "n_estimators": {
+          "Int": 9
+        },
+        "max_depth": {
+          "Int": 1
+        }
+      },
+      "value": 0.1875,
+      "duration_secs": 0.042378,
+      "pruned": true,
+      "metrics": {},
+      "intermediate_values": [
+        [
+          0,
+          0.1875
+        ],
+        [
+          1,
+          0.1875
+        ]
+      ]
+    },
+    {
+      "trial_id": 10,
+      "params": {
+        "max_depth": {
+          "Int": 4
+        },
+        "n_estimators": {
+          "Int": 4
+        }
+      },
+      "value": 0.1875,
+      "duration_secs": 0.016326,
+      "pruned": true,
+      "metrics": {},
+      "intermediate_values": [
+        [
+          0,
+          0.1875
+        ],
+        [
+          1,
+          0.1875
+        ]
+      ]
+    },
+    {
+      "trial_id": 11,
+      "params": {
+        "n_estimators": {
+          "Int": 2
+        },
+        "max_depth": {
+          "Int": 1
+        }
+      },
+      "value": 0.234375,
+      "duration_secs": 0.017201667,
+      "pruned": false,
+      "metrics": {},
+      "intermediate_values": [
+        [
+          0,
+          0.1875
+        ],
+        [
+          1,
+          0.25
+        ],
+        [
+          2,
+          0.25
+        ],
+        [
+          3,
+          0.234375
+        ]
+      ]
+    }
+  ],
+  "best_trial_idx": 2,
+  "total_duration_secs": 0.548182042,
+  "direction": "Maximize"
+}

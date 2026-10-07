@@ -1,9 +1,9 @@
 # Plan 04 — Rust-Native AutoML Framework Contribution: the repository status is explicit and evidence based
 
-> **Status: PARTIAL (2026-09-30).** Fixed-configuration sklearn comparisons, four repeated split seeds,
-> a corrected matched-grid diagnostic, per-case timings, fit-phase RSS profiles, and 15-case CLI/API parity
-> evidence are retained. Matched optimizer/manual-selection budgets, model-only memory, and independent
-> replication remain pending.
+> **Status: PARTIAL (2026-10-07).** Fixed-configuration and matched-budget sklearn comparisons, an
+> optimizer-vs-manual-selection comparison, four repeated split seeds, per-case timings, fit-phase and persistent
+> model memory, and 15-case CLI/API parity are retained. Independent replication and a Rust ML library
+> baseline remain pending.
 
 **Goal:** State the current implementation and evidence boundary for rust-native automl framework
 contribution.
@@ -146,7 +146,8 @@ establish general AutoML superiority.
   predictions, models, and metrics; broader matched-budget evaluation remains pending.
 - [x] Fixed-configuration scikit-learn baseline run on the same three dataset splits and five model
   configurations; two runs succeeded and repeated metrics/predictions for 15/15 cases.
-- [ ] Matched search-budget comparisons against manual selection and comparable Rust ML baselines.
+- [x] Matched search-budget comparison against manual selection and scikit-learn (HyperOptX TPE, random, manual default, `RandomizedSearchCV`; six-trial budget; 18 cases; protocol declared before execution): [`reports/framework_validation/optimizer-vs-manual-2026-10-07/`](../../../reports/framework_validation/optimizer-vs-manual-2026-10-07/README.md).
+- [ ] Comparison against comparable Rust ML libraries (for example linfa or smartcore): not run.
 - [x] Focused RandomForest save/load equivalence smoke passes 20/20 repeated process runs on the
   published AutoML fix.
 - [x] Same-seed synthetic RandomForest refit check passes 20/20 process runs, with 20 refits compared per
@@ -174,7 +175,7 @@ establish general AutoML superiority.
   excluded from this parity check.
 - [x] Baseline-adjusted fit-phase RSS profiles retained for all 15 dataset/model cases, one case per
   process. This is process memory during fitting, not isolated model-object memory.
-- [ ] Matched optimizer/manual-selection budgets and model-object-only memory profiles collected.
+- [x] Matched optimizer/manual-selection budgets and model-object-only (persistent loaded-model RSS) memory profiles collected; both are descriptive.
 - [ ] Independent replication or validation completed.
 
 The original 2026-09-24 root smoke failed once in 20 repetitions. Follow-up checks isolated three issues
@@ -205,8 +206,7 @@ process startup and implementations differ, these are not framework performance 
 matched-grid diagnostic selects the same configuration in 13/18 dataset-seed observations after fixing a
 validation-leak flaw in its withdrawn predecessor; see
 [`matched-grid-search-corrected-multi-seed-2026-09-27/`](../../../reports/framework_validation/matched-grid-search-corrected-multi-seed-2026-09-27/README.md).
-Matched optimizer/manual-selection budgets, model-only memory profiles, and independent replication
-remain outstanding. Functional CLI/API parity now passes all 15 combinations in
+The optimizer-vs-manual comparison and persistent loaded-model memory measurements now exist (`reports/framework_validation/optimizer-vs-manual-2026-10-07/`, `model-load-memory-2026-10-07.json`); Descriptive result (n = 3 datasets x 3 seeds per model; not confirmatory): at a six-trial budget the AutoML HyperOptX TPE and random arms differ from the 32-tree/depth-8 manual default by a pooled mean test-accuracy difference of +0.0034 (bootstrap 95% interval -0.0005 to +0.0086, 3 cases better, 14 equal, 1 worse); the scikit-learn randomized arm differs by -0.0035 (-0.0146 to +0.0085); TPE and random search have identical test metrics in all 18 cases. Independent replication and Rust-library baselines remain outstanding. Functional CLI/API parity now passes all 15 combinations in
 `tests/framework_validation_api_parity.rs`; metrics, split manifests, and prediction bytes match, while
 serialized model hashes differ and are not claimed equivalent. Fit-phase RSS profiles cover all 15
 dataset/model cases in separate processes but do not isolate model-object memory.
@@ -216,19 +216,15 @@ dataset/model cases in separate processes but do not isolate model-object memory
 - **The evidence remains bounded by fixed-split diagnostics.** Three standard datasets and five AutoML
   models have one split each under seeds 42, 2026, 2027, and 2028; each split has two exact-repeat runs
   with save/load equivalence. A comparison-only sklearn matrix, aggregate single-thread probe, per-case
-  two-repeat process resource matrix, and corrected matched candidate-grid study are retained. There is no
-  optimizer/manual-selection budget comparison, model-only memory profile, broad dataset study, or independent
-  replication. Functional CLI/API parity is checked for 15 dataset/model combinations, but serialized model
+  two-repeat process resource matrix, and corrected matched candidate-grid study are retained. The optimizer/manual-selection budget comparison and a persistent loaded-model memory profile now exist but are
+  descriptive; there is no broad dataset study, Rust-library baseline, or independent replication. Functional CLI/API parity is checked for 15 dataset/model combinations, but serialized model
   hashes differ between entry points.
   Further experiments require a declared
   compute budget; retain configurations, seeds, dependency versions, raw metrics, and analysis artifacts.
 
 ## Later
 
-- **Complete the framework-validation program in
-  `plans/07-Benchmarking/03-Comparison/04-framework-validation.md` (ticket #103, after earlier tickets
-  are processed). Its optimizer/manual-selection budget comparison and model-object-only memory measurements must be
-  completed before returning here to update contribution conclusions. Functional CLI/API parity and sampled
-  fit-phase RSS are retained but do not close those gaps.
-- Independent replication remains a separate open acceptance item after #103; repeated processes by the
-  same implementation do not count as an independent replication.
+- **Framework-validation program (#103) is complete in descriptive scope** and supplies the optimizer/manual-selection
+  and memory evidence used here. Add a Rust-library baseline (linfa/smartcore) only under a newly declared protocol.
+- **Independent replication is the blocking acceptance item**: someone other than the author's pipeline must reproduce
+  the retained comparison from the published artifacts; repeated processes by the same implementation do not count.

@@ -1,0 +1,54 @@
+{
+  "schema": "2048-ml.optimizer-vs-manual-sklearn-arm",
+  "schema_version": 1,
+  "created_utc": "2026-10-07T12:06:06Z",
+  "source_revision": "dcdec9dd769d358839302adfc146b0cf0674450b",
+  "runner_sha256": "8dfb71c4b9ca48f2e3cc4273a0a4307df8b3e9ad671ca7e0d07757101cb78df9",
+  "protocol_file": "../reports/framework_validation/optimizer-vs-manual-2026-10-07/seed42/grid/matched-search-protocol.json",
+  "protocol_sha256": "6b3b36e72c5d1d99e5ca2008e47dae66869bf4d75c08f6af3f145a4a5e92170d",
+  "results_file": "../reports/framework_validation/optimizer-vs-manual-2026-10-07/seed42/sklearn/sklearn-randomized-results.json",
+  "results_sha256": "ddda3ed473c8ea9672bdfee19372895f18336ae982411649967193d08bed2215",
+  "n_iter": 6,
+  "param_distributions": {
+    "n_estimators": [
+      16,
+      32,
+      64
+    ],
+    "max_depth": [
+      4,
+      8
+    ]
+  },
+  "python": "3.9.21 (main, May 18 2026, 18:33:34) \n[Clang 17.0.0 (clang-1700.6.3.2)]",
+  "platform": "macOS-26.6.2-arm64-arm-64bit",
+  "packages": {
+    "scikit_learn": "1.6.1",
+    "numpy": "2.0.2",
+    "scipy": "1.13.1",
+    "joblib": "1.5.3",
+    "threadpoolctl": "3.6.0"
+  },
+  "thread_limit": 1,
+  "threadpools": [
+    {
+      "user_api": "blas",
+      "internal_api": "openblas",
+      "num_threads": 1,
+      "prefix": "libopenblas",
+      "filepath": "/Users/evintleovonzko/.pyenv/versions/3.9.21/lib/python3.9/site-packages/scipy/.dylibs/libopenblas.0.dylib",
+      "version": "0.3.27",
+      "threading_layer": "pthreads",
+      "architecture": "neoversen1"
+    },
+    {
+      "user_api": "openmp",
+      "internal_api": "openmp",
+      "num_threads": 1,
+      "prefix": "libomp",
+      "filepath": "/Users/evintleovonzko/.pyenv/versions/3.9.21/lib/python3.9/site-packages/sklearn/.dylibs/libomp.dylib",
+      "version": null
+    }
+  ],
+  "successful_cases": 6
+}

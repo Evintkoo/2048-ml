@@ -1,0 +1,35 @@
+{
+  "automl_commit": "b4b038ef2dd69213555f7dcd6c9f2caefa8397a3",
+  "build_profile": "debug",
+  "created_utc": "2026-10-07T12:06:00.461328+00:00",
+  "host": {
+    "architecture": "aarch64",
+    "os": "macos"
+  },
+  "manual_configuration": {
+    "max_depth": 8,
+    "n_estimators": 32
+  },
+  "protocol_file": "reports/framework_validation/optimizer-vs-manual-2026-10-07/seed42/grid/matched-search-protocol.json",
+  "protocol_sha256": "6b3b36e72c5d1d99e5ca2008e47dae66869bf4d75c08f6af3f145a4a5e92170d",
+  "results_file": "reports/framework_validation/optimizer-vs-manual-2026-10-07/seed42/automl-arms/optimizer-arms-results.json",
+  "results_sha256": "ca88603de19594e7e59b44888491dab6e6831b6a3c8311bdbbf1c041f43c1e31",
+  "schema": "2048-ml.optimizer-vs-manual-automl-arms",
+  "schema_version": 1,
+  "search_space": {
+    "max_depth": [
+      "4",
+      "8"
+    ],
+    "n_estimators": [
+      "16",
+      "32",
+      "64"
+    ]
+  },
+  "selection_rule": "highest inner-validation accuracy; earliest trial breaks ties",
+  "source_revision": "dcdec9dd769d358839302adfc146b0cf0674450b",
+  "successful_cases": 6,
+  "tpe_n_startup_trials": 3,
+  "trial_budget": 6
+}

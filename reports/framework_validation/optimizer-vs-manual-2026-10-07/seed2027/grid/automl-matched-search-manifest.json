@@ -1,0 +1,21 @@
+{
+  "automl_commit": "b4b038ef2dd69213555f7dcd6c9f2caefa8397a3",
+  "created_utc": "2026-10-07T12:06:28.398253+00:00",
+  "host": {
+    "architecture": "aarch64",
+    "os": "macos"
+  },
+  "interpretation_limitations": [
+    "The six shared configurations are a matched grid, not a comparison of the frameworks' optimizer algorithms",
+    "The single inner validation holdout and outer test split are fixed-split diagnostics",
+    "Model implementations and defaults differ even when tree count and depth are equal",
+    "One process and one split do not establish runtime superiority or population-level performance"
+  ],
+  "protocol_file": "reports/framework_validation/optimizer-vs-manual-2026-10-07/seed2027/grid/matched-search-protocol.json",
+  "protocol_sha256": "1f55f7f063bf1df38825f16665da3bf56ccdff490748f9bfab6165e428fbc098",
+  "results_file": "reports/framework_validation/optimizer-vs-manual-2026-10-07/seed2027/grid/automl-matched-search-results.json",
+  "results_sha256": "679d9f68d0205caea836ba866624b862a2e60093282e5fa35e1f3a76d4945a38",
+  "root_worktree_dirty": true,
+  "source_revision": "dcdec9dd769d358839302adfc146b0cf0674450b",
+  "successful_cases": 6
+}
