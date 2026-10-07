@@ -120,6 +120,53 @@ The framework validation gate must pass before the main 2048 training milestone.
 fails, the failure becomes a documented framework result and the affected 2048 claim is not made. The
 final thesis must report both successful capabilities and negative framework findings.
 
+### 8.1 Optimizer-vs-manual-selection protocol (declared 2026-10-07 by the repository owner, before any run)
+
+The owner prospectively declares the following protocol. It was written into this ticket before the runner
+was executed; results are appended only in the Implementation Record and must not alter it.
+
+**Question (descriptive, not confirmatory):** On the three acquired UCI datasets, how do an AutoML HyperOptX
+search, a manually fixed configuration, and a scikit-learn randomized search compare at the same trial budget,
+selecting on the same inner validation rows?
+
+**Fixed design.** Models RandomForest and ExtraTrees; datasets iris, wine, breast_cancer_wisconsin_diagnostic;
+split seeds 42, 2026, 2027; the existing stratified 80/20 outer split and the existing inner fit/validation
+split produced by `framework-search-validate` (fit rows, validation rows, outer test rows are taken verbatim from
+its `matched-search-protocol.json`). That is 3 datasets x 3 seeds x 2 models = 18 cases, 4 arms each. The
+search space is the existing `MATCHED_GRID`: n_estimators in {16, 32, 64} x max_depth in {4, 8} (six points).
+Selection uses inner-validation accuracy only; the outer test rows are scored once, after selection.
+
+| Arm | Selection procedure | Budget |
+|-----|---------------------|--------|
+| (a) `automl_tpe` | `HyperOptX` TPE (`n_startup_trials = 3`, maximize validation accuracy, seeded) over categorical n_estimators and max_depth | 6 trials |
+| (b) `automl_random` | `HyperOptX` random sampler, same space and seed | 6 trials |
+| (c) `manual_default` | no search: 32 estimators, depth 8 (the existing fixed configuration) | 1 fit |
+| (d) `sklearn_randomized` | `RandomizedSearchCV(n_iter=6)` over the same value lists, `PredefinedSplit` on the same fit/validation rows, `refit=False`, then one refit of the best parameters on the fit rows | 6 candidate fits + 1 refit |
+
+**Reported per case and arm:** outer-test accuracy and macro-F1, wall-clock time of the selection procedure,
+trials used, unique configurations evaluated, selected configuration. **Analysis:** per model and pooled, paired
+differences across the (dataset, seed) pairs for (a)-(c), (a)-(b), (a)-(d), (b)-(c), (d)-(c); percentile bootstrap
+95% confidence intervals over those pairs (10,000 resamples, `numpy.random.default_rng(2026)`). With 9 pairs per
+model from 3 datasets x 3 seeds that share data across seeds, intervals are descriptive: no hypothesis test, no
+multiplicity correction, no winner declaration, and no claim about 2048 or about frameworks in general.
+
+**Known protocol consequences recorded in advance (not post-hoc fixes):**
+
+1. The pinned framework's `HyperOptX::new` ignores `OptimizationConfig::n_startup_trials` and always uses a
+   hard-coded 10 random startup trials for TPE, so with a 6-trial budget "TPE" is identical to the random
+   sampler. The framework is therefore fixed (AutoML branch `feature/intermediate-reporting-pruning`, commit
+   "honour n_startup_trials") so that arm (a) can leave startup; arm (a) uses `n_startup_trials = 3`, half the
+   budget. This is a deliberate protocol parameter, not tuned on results.
+2. Six trials sampled with replacement from a six-point grid can repeat configurations; `trials_used` counts
+   evaluations and `unique_configurations` counts distinct configurations. Arm (d) draws without replacement
+   from a six-point product grid, so `n_iter=6` is exhaustive there; that is the declared protocol.
+3. Ties on validation accuracy go to the earliest trial for (a)/(b) and to scikit-learn's first-ranked candidate
+   for (d); this can change which tied configuration reaches the test set.
+4. Arms (a)-(c) use the same AutoML build; arm (d) uses scikit-learn 1.6.1 and is a library comparison, not a
+   search-algorithm comparison. Wall times come from a debug build on a shared host (a background collection
+   uses most CPU cores), so they are indicative only; the sklearn arm performs one extra refit.
+5. Arms (a) and (b) share a seed, so their first startup trials coincide by construction (paired design).
+
 ## 9. Execution Status
 
 The pinned framework's API, model probability shapes, group splitter, optimizer API, model serialization,
