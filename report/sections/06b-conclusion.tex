@@ -1,0 +1,25 @@
+\section{Conclusion}\label{sec:conclusion}
+
+\paragraph{Framework track.}
+Under the pinned AutoML revision, the five candidate models run on three standard tabular datasets at four split seeds, repeat exactly on identical splits, survive a save/load round trip, and give the same predictions through the command-line interface and the library API.
+These results establish determinism and correct plumbing for the study.
+They do not establish predictive or computational superiority.
+At a six-trial budget, TPE and random search did not differ materially from a manual default (\OptCases{} descriptive cases, intervals including zero), and the resource probes support no speed or memory ranking.
+An independent replication and a matched external optimizer-budget comparison remain open.
+
+\paragraph{Case-study track.}
+\ifnum\ConfirmatoryRun=0
+The exploratory evidence is negative and should be read as such: one-fit policies trained on 20- and 50-game corpora scored below random play on training-disjoint seeds (fitted means \FitLoFi--\FitHiFi{} against a random mean of about \RandFi), and far below the local heuristic (about \HeurFi).
+The cause was not isolated.
+No algorithm is declared best, and no hypothesis (H1--H3) is supported or rejected, because the declared confirmatory study has not yet been run on the 20,000-game corpus.
+\else
+The confirmatory protocol declared before fitting was executed on the 20,000-game corpus.
+The decisions on H1--H3, the candidate ranking and the winner-or-none statement are those of Section~\ref{sec:confirmatory-results}; they hold only under that protocol, corpus and seed range, and are not general claims about 2048 or about AutoML.
+\fi
+
+\paragraph{Methodological contribution.}
+The evaluation pipeline now carries an independent game oracle with no mismatches, a coverage gate, retained seeds, hashes and manifests, and a documented review that found and fixed six defects, including a sign-test underflow that had stored $p=0$ in older comparisons.
+Superseded artifacts were kept with warnings rather than overwritten.
+
+\paragraph{Scope.}
+Application scores do not show that the framework is better than other AutoML systems, and no result here supports claims about Rust performance, feature sufficiency or general optimality.
