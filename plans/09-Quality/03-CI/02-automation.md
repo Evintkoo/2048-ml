@@ -1,6 +1,6 @@
 # Plan 02 — Automation: the repository status is explicit and evidence based
 
-> **Status: PARTIAL (2026-09-27).** A local Rust quality-check script and GitHub workflow pass; deployment and research automation remain outside the configured scope.
+> **Status: PARTIAL (2026-10-07).** The local quality-check script now also runs the game-oracle self-test and the API-inventory freshness check, and a coverage script exists; all pass locally. The added steps have not run on a hosted runner, and deployment and research automation remain outside the configured scope.
 
 **Goal:** State the current implementation and evidence boundary for automation.
 **Builds on:** [00](../../00-scope-and-traceability.md) — the project is supervised 4×4 2048 policy learning, and framework evaluation is a separate research track.
@@ -9,7 +9,7 @@
 
 ## Decision and evidence
 
-**A small quality-check script now backs the GitHub workflow.** It runs formatting, Cargo tests, and Clippy; it does not run research benchmarks or deployment.
+**A small quality-check script backs the GitHub workflow.** `scripts/ci-check.sh` runs formatting, Cargo tests, Clippy, the oracle self-test, and the generated-inventory check; `scripts/coverage.sh` measures and gates line coverage; `scripts/run_game_validation.sh` reproduces the manual game-validation evidence. None runs research benchmarks or deployment.
 
 > **See canonical `09-Quality/03-CI/01-ci-pipeline.md` — this doc is a duplicate stub.** Trimmed repetitive mermaid; see canonical for pipeline diagrams.
 
@@ -31,6 +31,8 @@ Define automation procedures for the 2048 ML system development workflow.
 |----------|------|---------|-----------|
 | Build/check | Cargo | GitHub Actions push/PR/manual workflow; local script available | On configured workflow events |
 | Test | Cargo | `scripts/ci-check.sh` and GitHub Actions | On configured workflow events |
+| Coverage | cargo-llvm-cov | `scripts/coverage.sh`, CI `coverage` job | Push, pull request, manual, weekly |
+| Generated docs freshness | Python 3 | `scripts/generate_api_inventory.py --check` | On configured workflow events |
 | Lint | Cargo fmt/clippy | `scripts/ci-check.sh` and GitHub Actions | On configured workflow events |
 | Deploy | None | No deployment target in scope | N/A |
 | Monitor | None | No service monitoring target | N/A |
@@ -61,7 +63,7 @@ No `AutomationConfig` implementation exists. `scripts/ci-check.sh` is the implem
 
 ## Implementation Record
 
-- Redirect/duplicate audited. The repository now contains `scripts/ci-check.sh` and `.github/workflows/ci.yml`; local execution and hosted run [36281445126](https://github.com/Evintkoo/2048-ml/actions/runs/36281445126) pass 39/39 tests, fmt, and Clippy. No deployment or research-benchmark automation exists.
+- `scripts/ci-check.sh` (format, tests, Clippy, oracle self-test, inventory freshness), `scripts/coverage.sh`, `scripts/run_game_validation.sh`, and the updated `.github/workflows/ci.yml` pass or run locally (58 tests, 86.42% line coverage). The hosted run [36281445126](https://github.com/Evintkoo/2048-ml/actions/runs/36281445126) covered only the original three checks. No deployment or research-benchmark automation exists.
 
 ---
 
@@ -79,6 +81,7 @@ No `AutomationConfig` implementation exists. `scripts/ci-check.sh` is the implem
 ## Open questions
 
 - **Broader automation remains out of scope.** The configured checks do not schedule research benchmarks or deploy an application.
+- **Hosted verification of the added steps is pending.** It requires a push, which this work did not perform.
 
 ## Later
 

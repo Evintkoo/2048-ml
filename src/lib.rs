@@ -1,5 +1,6 @@
 //! Public research APIs shared by the command-line application and callers.
 
+pub mod ablation;
 pub mod actions;
 pub mod collection;
 pub mod data_pipeline;

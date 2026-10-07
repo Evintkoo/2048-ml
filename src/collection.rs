@@ -66,6 +66,11 @@ pub fn collect(
         config.rollouts_per_valid_action > 0,
         "rollouts must be greater than zero"
     );
+    anyhow::ensure!(
+        config.rollouts_per_valid_action <= game_engine::MAX_ROLLOUTS_PER_ACTION,
+        "rollouts must not exceed {} (per-move rollout seeds would collide)",
+        game_engine::MAX_ROLLOUTS_PER_ACTION
+    );
     anyhow::ensure!(config.threads > 0, "threads must be greater than zero");
     anyhow::ensure!(
         config.checkpoint_every > 0,

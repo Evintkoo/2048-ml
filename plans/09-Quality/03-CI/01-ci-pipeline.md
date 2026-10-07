@@ -1,6 +1,6 @@
 # Plan 01 — CI Pipeline: the repository status is explicit and evidence based
 
-> **Status: PARTIAL (2026-09-27).** A GitHub Actions workflow passed on the pushed revision; coverage, research validation, and deployment jobs remain outside this workflow.
+> **Status: PARTIAL (2026-10-07).** The workflow passed on a pushed revision (hosted run [36281445126](https://github.com/Evintkoo/2048-ml/actions/runs/36281445126)); a line-coverage job, a weekly schedule, an oracle self-test step, and an API-inventory freshness check are now configured and verified locally but have not yet run on a hosted runner. Research validation and deployment remain outside this workflow.
 
 **Goal:** State the current implementation and evidence boundary for ci pipeline.
 **Builds on:** [00](../../00-scope-and-traceability.md) — the project is supervised 4×4 2048 policy learning, and framework evaluation is a separate research track.
@@ -76,6 +76,8 @@ flowchart TD
 | Build / check | `cargo test` (builds the root package) | Hosted duration not measured | Job fails on nonzero exit |
 | Tests | `cargo test` | Hosted duration not measured | Job fails on nonzero exit |
 | Lint / format | `cargo fmt --check`; `cargo clippy --all-targets -- -D warnings` | Hosted duration not measured | Job fails on nonzero exit |
+| Oracle and inventory checks | `python3 scripts/game_oracle.py selftest`; `python3 scripts/generate_api_inventory.py --check` | Not measured | Job fails on nonzero exit |
+| Coverage (separate job) | `scripts/coverage.sh` (cargo-llvm-cov, 80% line gate, uploads `target/llvm-cov-summary.json`) | Local run of the instrumented suite: not timed on a hosted runner | Job fails below 80% |
 | Research validation | Dataset and benchmark protocols | Not automated | Pending separate evidence |
 | Deploy | No deployment target in current scope | N/A | Out of scope |
 
@@ -167,7 +169,8 @@ Each pipeline run produces:
 
 ## Current Repository Status
 
-`.github/workflows/ci.yml` runs `scripts/ci-check.sh` on GitHub-hosted Ubuntu with stable Rust. The script passed locally and in hosted run [36281445126](https://github.com/Evintkoo/2048-ml/actions/runs/36281445126) on commit `4c0f486`: format check, 39/39 root tests, and Clippy. Coverage reporting, scheduled research/performance jobs, and deployment are not configured; deployment is outside current scope. The older stage and trigger diagrams above are target descriptions where they include validation, scheduling, notifications, or deployment; the workflow configuration is authoritative for current behavior.
+`.github/workflows/ci.yml` defines two jobs on GitHub-hosted Ubuntu with stable Rust, triggered by pushes to `main`, pull requests, manual dispatch, and a weekly schedule (Monday 03:17 UTC). `rust` runs `scripts/ci-check.sh`: format check, all tests, Clippy with warnings denied, the game-oracle self-test, and the API-inventory freshness check. `coverage` installs cargo-llvm-cov and runs `scripts/coverage.sh`, which fails below 80% line coverage of the root crate and uploads the JSON summary as an artifact.
+Evidence so far: hosted run 36281445126 passed the original three checks on commit `4c0f486` (39 tests). All checks, including the 80% gate, pass locally on the current tree (58 tests; 86.42% line coverage); the added steps and the `coverage` job have not run on a hosted runner, and the scheduled trigger has not fired. No pushes were made from this work, so the YAML has not been validated by GitHub. Scheduled research/performance jobs and deployment are not configured; deployment is outside current scope. The older stage and trigger diagrams above are target descriptions where they include validation, notifications, or deployment; the workflow configuration is authoritative for current behavior.
 
 ---
 
@@ -184,7 +187,8 @@ Each pipeline run produces:
 
 ## Open questions
 
-- **Broader CI coverage remains out of scope.** The workflow does not run research benchmarks, coverage measurement, or deployment; add those only with separately defined requirements.
+- **First hosted run of the new steps is pending.** Confirm that the `rust` and `coverage` jobs pass on a pushed revision, that `taiki-e/install-action@cargo-llvm-cov` resolves, and that the instrumented build fits the runner's time budget.
+- **Research benchmarks and deployment remain out of scope.** Add them only with separately defined requirements.
 
 ## Later
 

@@ -1,6 +1,6 @@
 # Plan 02 — Code Review: the repository status is explicit and evidence based
 
-> **Status: PARTIAL.** Code-review guidance exists; no independent review record exists.
+> **Status: PARTIAL.** Code-review guidance exists and an AI-agent adversarial review record exists; no independent (human) review record exists.
 
 **Goal:** State the current implementation and evidence boundary for code review.
 **Builds on:** [00](../../00-scope-and-traceability.md) — the project is supervised 4×4 2048 policy learning, and framework evaluation is a separate research track.
@@ -39,11 +39,11 @@ The reviewer identifies the changed files and intended behavior, inspects releva
 | Readability | Code clarity | Source and documentation review |
 | Maintainability | Future changes | Module and dependency structure |
 | Performance | Efficiency | Retained measurements only; no profiling claimed |
-| Security | Vulnerabilities | No security scan result is recorded |
+| Security | Vulnerabilities | No security scan result is recorded; the adversarial review checked input handling and panics, not dependencies |
 
 ## 5. Tool availability is not execution evidence
 
-`cargo fmt`, `cargo clippy`, and `cargo test` are available Rust commands. The current root suite passed 39/39; `cargo fmt --check` and `cargo clippy --all-targets -- -D warnings` pass locally. Hosted run [36281445126](https://github.com/Evintkoo/2048-ml/actions/runs/36281445126) also passes on commit `4c0f486`. A coverage report is not configured.
+`cargo fmt`, `cargo clippy`, and `cargo test` are available Rust commands. The current root suite passes 58 tests; `cargo fmt --check` and `cargo clippy --all-targets -- -D warnings` pass locally. Hosted run [36281445126](https://github.com/Evintkoo/2048-ml/actions/runs/36281445126) passed on commit `4c0f486`. A coverage report is configured (`scripts/coverage.sh`, 86.42% line coverage locally against an 80% gate) but its hosted job has not run; coverage is a regression signal, not review evidence.
 
 ## 6. The repository has no approved composite code score
 
@@ -61,7 +61,7 @@ The repository has GitHub Actions pull-request checks for formatting, root tests
 | cargo fmt | Formatting | Pre-review |
 | cargo test | Testing | Pre-review |
 | Pull request system | Collaboration | Not configured as an evidenced review path in this repository |
-| Coverage tooling | Metrics | No coverage report is recorded |
+| Coverage tooling | Metrics | `scripts/coverage.sh` locally; hosted job not yet run |
 
 ## 9. Decisions cite findings and their resolution
 
@@ -77,7 +77,8 @@ All code reviews result in one of:
 
 ## Implementation Record
 
-- Code-review checklist audited. The root test suite passed 39/39, formatting and Clippy checks pass locally, and the current source passed the configured GitHub workflow. These checks are not an independent reviewer decision. No independent reviewer decision is recorded.
+- Code-review checklist audited. The root test suite passes 58 tests, formatting and Clippy checks pass locally, and the earlier source passed the configured GitHub workflow. These checks are not an independent reviewer decision.
+- Adversarial review by an AI agent on 2026-10-07 (`reports/review/2026-10-07-adversarial-code-review/README.md`): reviewer, scope, findings by severity (R-01 to R-11), resolutions, and limits are recorded. Fixed with regression tests: a `train` cross-validation-boundary panic, an overflowing sign-test p-value (all stored sign-test p-values for 10,000-game comparisons are 0; exact values recomputed), cwd-dependent provenance, rollout-seed collisions above 250 rollouts, and two game-engine error contracts. Open: `games_above_*` naming, a shared seed offset, `assemble` ordering, `main.rs` structure. The reviewer is not independent of the implementation, so this does not count as one of the decisions listed above; no human reviewer decision is recorded.
 
 ---
 
@@ -87,7 +88,7 @@ All code reviews result in one of:
 2. `grep -q '^> \\*\\*Status: PARTIAL' plans/09-Quality/04-Review/02-code-review.md` exits 0.
 3. `grep -q '^\\*\\*Goal:' plans/09-Quality/04-Review/02-code-review.md` exits 0.
 4. `grep -q '^## 3. The checklist separates correctness from evidence availability$' plans/09-Quality/04-Review/02-code-review.md` exits 0.
-5. `grep -q 'GitHub Actions pull-request checks'  plans/09-Quality/04-Review/02-code-review.md` and `grep -q 'coverage report is not configured' plans/09-Quality/04-Review/02-code-review.md` exit 0.
+5. `grep -q 'GitHub Actions pull-request checks'  plans/09-Quality/04-Review/02-code-review.md` and `grep -q 'coverage report is configured' plans/09-Quality/04-Review/02-code-review.md` exit 0.
 6. `! grep -q 'See canonical\|Trimmed — see' plans/09-Quality/04-Review/02-code-review.md` exits 0.
 7. `grep -q '^## Open questions$' plans/09-Quality/04-Review/02-code-review.md` exits 0.
 8. `grep -q '^## Later$' plans/09-Quality/04-Review/02-code-review.md` exits 0.

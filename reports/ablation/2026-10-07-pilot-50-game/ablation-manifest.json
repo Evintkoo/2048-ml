@@ -1,0 +1,752 @@
+{
+  "automl_commit": "82d848323eed5e2af86d046d529916c448f2442c",
+  "comparisons": [
+    {
+      "ablation": "remove_board",
+      "holm_p": 0.18953499008900943,
+      "mean_difference": 83.36000000000001,
+      "paired_bootstrap_ci95": [
+        -7.582999999999999,
+        174.26049999999998
+      ],
+      "paired_cohens_dz": 0.12642076211935993,
+      "practically_relevant_degradation": false,
+      "relative_difference": 0.10402316062693423,
+      "sign_test_p": 0.010529721671611635,
+      "versus": "full"
+    },
+    {
+      "ablation": "remove_score",
+      "holm_p": 1.0,
+      "mean_difference": -6.8799999999999955,
+      "paired_bootstrap_ci95": [
+        -89.785,
+        72.72749999999988
+      ],
+      "paired_cohens_dz": -0.01180906750163092,
+      "practically_relevant_degradation": false,
+      "relative_difference": -0.0085854048118199,
+      "sign_test_p": 0.32099040312888943,
+      "versus": "full"
+    },
+    {
+      "ablation": "remove_cell_00",
+      "holm_p": 1.0,
+      "mean_difference": -41.120000000000005,
+      "paired_bootstrap_ci95": [
+        -127.7675,
+        45.16349999999995
+      ],
+      "paired_cohens_dz": -0.06606941830946006,
+      "practically_relevant_degradation": false,
+      "relative_difference": -0.05131276829390037,
+      "sign_test_p": 0.943651520990735,
+      "versus": "full"
+    },
+    {
+      "ablation": "remove_cell_01",
+      "holm_p": 1.0,
+      "mean_difference": -33.80000000000007,
+      "paired_bootstrap_ci95": [
+        -123.505,
+        58.804499999999926
+      ],
+      "paired_cohens_dz": -0.05059227357376289,
+      "practically_relevant_degradation": false,
+      "relative_difference": -0.04217829689527811,
+      "sign_test_p": 0.7210848747598948,
+      "versus": "full"
+    },
+    {
+      "ablation": "remove_cell_02",
+      "holm_p": 1.0,
+      "mean_difference": -26.940000000000055,
+      "paired_bootstrap_ci95": [
+        -118.916,
+        65.60049999999998
+      ],
+      "paired_cohens_dz": -0.040141689751215855,
+      "practically_relevant_degradation": false,
+      "relative_difference": -0.03361784965558557,
+      "sign_test_p": 0.3950157781201059,
+      "versus": "full"
+    },
+    {
+      "ablation": "remove_cell_03",
+      "holm_p": 1.0,
+      "mean_difference": -8.200000000000045,
+      "paired_bootstrap_ci95": [
+        -92.76450000000001,
+        74.98499999999993
+      ],
+      "paired_cohens_dz": -0.013574106106606374,
+      "practically_relevant_degradation": false,
+      "relative_difference": -0.01023260457222727,
+      "sign_test_p": 0.522536022090846,
+      "versus": "full"
+    },
+    {
+      "ablation": "remove_cell_04",
+      "holm_p": 1.0,
+      "mean_difference": -88.77999999999997,
+      "paired_bootstrap_ci95": [
+        -172.32099999999997,
+        -8.119000000000014
+      ],
+      "paired_cohens_dz": -0.14699711590317352,
+      "practically_relevant_degradation": false,
+      "relative_difference": -0.11078666267345509,
+      "sign_test_p": 0.15399515472928743,
+      "versus": "full"
+    },
+    {
+      "ablation": "remove_cell_05",
+      "holm_p": 1.0,
+      "mean_difference": -14.080000000000041,
+      "paired_bootstrap_ci95": [
+        -108.58099999999999,
+        79.46649999999991
+      ],
+      "paired_cohens_dz": -0.02090821453798557,
+      "practically_relevant_degradation": false,
+      "relative_difference": -0.017570130777677998,
+      "sign_test_p": 0.8867367256095381,
+      "versus": "full"
+    },
+    {
+      "ablation": "remove_cell_06",
+      "holm_p": 1.0,
+      "mean_difference": 3.0599999999999454,
+      "paired_bootstrap_ci95": [
+        -89.0805,
+        93.48099999999998
+      ],
+      "paired_cohens_dz": 0.0047142502732531975,
+      "practically_relevant_degradation": false,
+      "relative_difference": 0.0038185085354895992,
+      "sign_test_p": 0.5246223557223104,
+      "versus": "full"
+    },
+    {
+      "ablation": "remove_cell_07",
+      "holm_p": 1.0,
+      "mean_difference": 48.48000000000002,
+      "paired_bootstrap_ci95": [
+        -43.08,
+        137.26499999999993
+      ],
+      "paired_cohens_dz": 0.07420833571207193,
+      "practically_relevant_degradation": false,
+      "relative_difference": 0.0604971548367775,
+      "sign_test_p": 0.22690555254947653,
+      "versus": "full"
+    },
+    {
+      "ablation": "remove_cell_08",
+      "holm_p": 1.0,
+      "mean_difference": 16.58000000000004,
+      "paired_bootstrap_ci95": [
+        -66.40050000000001,
+        99.74449999999993
+      ],
+      "paired_cohens_dz": 0.027693204255578408,
+      "practically_relevant_degradation": false,
+      "relative_difference": 0.02068982729360093,
+      "sign_test_p": 0.2839477609963841,
+      "versus": "full"
+    },
+    {
+      "ablation": "remove_cell_09",
+      "holm_p": 1.0,
+      "mean_difference": 19.620000000000005,
+      "paired_bootstrap_ci95": [
+        -78.72999999999999,
+        123.00799999999988
+      ],
+      "paired_cohens_dz": 0.02683138735964072,
+      "practically_relevant_degradation": false,
+      "relative_difference": 0.02448337825696317,
+      "sign_test_p": 0.5668305073491748,
+      "versus": "full"
+    },
+    {
+      "ablation": "remove_cell_10",
+      "holm_p": 1.0,
+      "mean_difference": -36.24000000000001,
+      "paired_bootstrap_ci95": [
+        -131.9415,
+        58.58299999999995
+      ],
+      "paired_cohens_dz": -0.05254686041364985,
+      "practically_relevant_degradation": false,
+      "relative_difference": -0.04522312069481882,
+      "sign_test_p": 0.5182802738139586,
+      "versus": "full"
+    },
+    {
+      "ablation": "remove_cell_11",
+      "holm_p": 1.0,
+      "mean_difference": -39.25999999999999,
+      "paired_bootstrap_ci95": [
+        -134.77449999999996,
+        54.26899999999987
+      ],
+      "paired_cohens_dz": -0.05736700295713526,
+      "practically_relevant_degradation": false,
+      "relative_difference": -0.0489917140860537,
+      "sign_test_p": 0.9999999999999959,
+      "versus": "full"
+    },
+    {
+      "ablation": "remove_cell_12",
+      "holm_p": 1.0,
+      "mean_difference": -31.06000000000006,
+      "paired_bootstrap_ci95": [
+        -121.424,
+        60.0864999999999
+      ],
+      "paired_cohens_dz": -0.047982905895302644,
+      "practically_relevant_degradation": false,
+      "relative_difference": -0.03875910951382657,
+      "sign_test_p": 0.522536022090846,
+      "versus": "full"
+    },
+    {
+      "ablation": "remove_cell_13",
+      "holm_p": 1.0,
+      "mean_difference": -24.399999999999977,
+      "paired_bootstrap_ci95": [
+        -111.5605,
+        61.17299999999981
+      ],
+      "paired_cohens_dz": -0.03887899810246339,
+      "practically_relevant_degradation": false,
+      "relative_difference": -0.030448237995407777,
+      "sign_test_p": 1.0,
+      "versus": "full"
+    },
+    {
+      "ablation": "remove_cell_14",
+      "holm_p": 1.0,
+      "mean_difference": 43.120000000000005,
+      "paired_bootstrap_ci95": [
+        -40.940999999999995,
+        128.8259999999999
+      ],
+      "paired_cohens_dz": 0.0691351037164718,
+      "practically_relevant_degradation": false,
+      "relative_difference": 0.05380852550663872,
+      "sign_test_p": 0.5246223557223104,
+      "versus": "full"
+    },
+    {
+      "ablation": "remove_cell_15",
+      "holm_p": 1.0,
+      "mean_difference": 9.139999999999986,
+      "paired_bootstrap_ci95": [
+        -83.262,
+        101.18349999999995
+      ],
+      "paired_cohens_dz": 0.013759876143797034,
+      "practically_relevant_degradation": false,
+      "relative_difference": 0.011405610462214218,
+      "sign_test_p": 0.7237710263128,
+      "versus": "full"
+    }
+  ],
+  "configurations": [
+    {
+      "eval_seconds": 19.272014,
+      "fit_seconds": 5.126871375,
+      "games": 200,
+      "heldout_accuracy": 0.26988636363636365,
+      "heldout_macro_f1": 0.2455125054849797,
+      "heldout_rows": 704,
+      "mean_ci95": [
+        738.159,
+        872.7805
+      ],
+      "mean_score": 801.36,
+      "median_score": 674.0,
+      "model": "reports/ablation/2026-10-07-pilot-50-game/models/full.json",
+      "n_features": 17,
+      "name": "full",
+      "removed_features": [],
+      "score_sd": 479.9184922421512,
+      "scores_csv": "reports/ablation/2026-10-07-pilot-50-game/scores/full.csv",
+      "train_rows": 4614
+    },
+    {
+      "eval_seconds": 17.099760125,
+      "fit_seconds": 1.3139476669999999,
+      "games": 200,
+      "heldout_accuracy": 0.2471590909090909,
+      "heldout_macro_f1": 0.17408964548068276,
+      "heldout_rows": 704,
+      "mean_ci95": [
+        824.738,
+        946.0384999999999
+      ],
+      "mean_score": 884.72,
+      "median_score": 780.0,
+      "model": "reports/ablation/2026-10-07-pilot-50-game/models/remove_board.json",
+      "n_features": 1,
+      "name": "remove_board",
+      "removed_features": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "score_sd": 443.8765295297068,
+      "scores_csv": "reports/ablation/2026-10-07-pilot-50-game/scores/remove_board.csv",
+      "train_rows": 4614
+    },
+    {
+      "eval_seconds": 31.919909084,
+      "fit_seconds": 4.07887875,
+      "games": 200,
+      "heldout_accuracy": 0.26136363636363635,
+      "heldout_macro_f1": 0.23173370686451647,
+      "heldout_rows": 704,
+      "mean_ci95": [
+        734.8945,
+        855.1210000000001
+      ],
+      "mean_score": 794.48,
+      "median_score": 668.0,
+      "model": "reports/ablation/2026-10-07-pilot-50-game/models/remove_score.json",
+      "n_features": 16,
+      "name": "remove_score",
+      "removed_features": [
+        16
+      ],
+      "score_sd": 442.9083524197935,
+      "scores_csv": "reports/ablation/2026-10-07-pilot-50-game/scores/remove_score.csv",
+      "train_rows": 4614
+    },
+    {
+      "eval_seconds": 32.7663805,
+      "fit_seconds": 4.248314,
+      "games": 200,
+      "heldout_accuracy": 0.2755681818181818,
+      "heldout_macro_f1": 0.25644886134877876,
+      "heldout_rows": 704,
+      "mean_ci95": [
+        701.154,
+        822.9689999999999
+      ],
+      "mean_score": 760.24,
+      "median_score": 662.0,
+      "model": "reports/ablation/2026-10-07-pilot-50-game/models/remove_cell_00.json",
+      "n_features": 16,
+      "name": "remove_cell_00",
+      "removed_features": [
+        0
+      ],
+      "score_sd": 426.4300591854243,
+      "scores_csv": "reports/ablation/2026-10-07-pilot-50-game/scores/remove_cell_00.csv",
+      "train_rows": 4614
+    },
+    {
+      "eval_seconds": 36.277447292,
+      "fit_seconds": 4.37659425,
+      "games": 200,
+      "heldout_accuracy": 0.2727272727272727,
+      "heldout_macro_f1": 0.2507312647795053,
+      "heldout_rows": 704,
+      "mean_ci95": [
+        704.872,
+        831.3245000000001
+      ],
+      "mean_score": 767.56,
+      "median_score": 652.0,
+      "model": "reports/ablation/2026-10-07-pilot-50-game/models/remove_cell_01.json",
+      "n_features": 16,
+      "name": "remove_cell_01",
+      "removed_features": [
+        1
+      ],
+      "score_sd": 459.18061871448253,
+      "scores_csv": "reports/ablation/2026-10-07-pilot-50-game/scores/remove_cell_01.csv",
+      "train_rows": 4614
+    },
+    {
+      "eval_seconds": 35.549252959,
+      "fit_seconds": 5.512727709,
+      "games": 200,
+      "heldout_accuracy": 0.2727272727272727,
+      "heldout_macro_f1": 0.2503317012802609,
+      "heldout_rows": 704,
+      "mean_ci95": [
+        710.2,
+        837.6434999999999
+      ],
+      "mean_score": 774.42,
+      "median_score": 660.0,
+      "model": "reports/ablation/2026-10-07-pilot-50-game/models/remove_cell_02.json",
+      "n_features": 16,
+      "name": "remove_cell_02",
+      "removed_features": [
+        2
+      ],
+      "score_sd": 458.0017594489036,
+      "scores_csv": "reports/ablation/2026-10-07-pilot-50-game/scores/remove_cell_02.csv",
+      "train_rows": 4614
+    },
+    {
+      "eval_seconds": 32.380996375,
+      "fit_seconds": 4.81110275,
+      "games": 200,
+      "heldout_accuracy": 0.28267045454545453,
+      "heldout_macro_f1": 0.2601540916820645,
+      "heldout_rows": 704,
+      "mean_ci95": [
+        734.812,
+        854.9024999999999
+      ],
+      "mean_score": 793.16,
+      "median_score": 688.0,
+      "model": "reports/ablation/2026-10-07-pilot-50-game/models/remove_cell_03.json",
+      "n_features": 16,
+      "name": "remove_cell_03",
+      "removed_features": [
+        3
+      ],
+      "score_sd": 417.3020963258992,
+      "scores_csv": "reports/ablation/2026-10-07-pilot-50-game/scores/remove_cell_03.csv",
+      "train_rows": 4614
+    },
+    {
+      "eval_seconds": 13.687115584,
+      "fit_seconds": 3.819590167,
+      "games": 200,
+      "heldout_accuracy": 0.27982954545454547,
+      "heldout_macro_f1": 0.24406574679811371,
+      "heldout_rows": 704,
+      "mean_ci95": [
+        656.979,
+        769.4605
+      ],
+      "mean_score": 712.58,
+      "median_score": 628.0,
+      "model": "reports/ablation/2026-10-07-pilot-50-game/models/remove_cell_04.json",
+      "n_features": 16,
+      "name": "remove_cell_04",
+      "removed_features": [
+        4
+      ],
+      "score_sd": 405.09784611205134,
+      "scores_csv": "reports/ablation/2026-10-07-pilot-50-game/scores/remove_cell_04.csv",
+      "train_rows": 4614
+    },
+    {
+      "eval_seconds": 11.102686625,
+      "fit_seconds": 3.658852584,
+      "games": 200,
+      "heldout_accuracy": 0.27982954545454547,
+      "heldout_macro_f1": 0.2517047542456916,
+      "heldout_rows": 704,
+      "mean_ci95": [
+        728.856,
+        847.8079999999999
+      ],
+      "mean_score": 787.28,
+      "median_score": 682.0,
+      "model": "reports/ablation/2026-10-07-pilot-50-game/models/remove_cell_05.json",
+      "n_features": 16,
+      "name": "remove_cell_05",
+      "removed_features": [
+        5
+      ],
+      "score_sd": 446.8327867295354,
+      "scores_csv": "reports/ablation/2026-10-07-pilot-50-game/scores/remove_cell_05.csv",
+      "train_rows": 4614
+    },
+    {
+      "eval_seconds": 4.015791125,
+      "fit_seconds": 3.468130166,
+      "games": 200,
+      "heldout_accuracy": 0.26136363636363635,
+      "heldout_macro_f1": 0.2257149392556143,
+      "heldout_rows": 704,
+      "mean_ci95": [
+        742.599,
+        864.906
+      ],
+      "mean_score": 804.42,
+      "median_score": 694.0,
+      "model": "reports/ablation/2026-10-07-pilot-50-game/models/remove_cell_06.json",
+      "n_features": 16,
+      "name": "remove_cell_06",
+      "removed_features": [
+        6
+      ],
+      "score_sd": 444.5181272199545,
+      "scores_csv": "reports/ablation/2026-10-07-pilot-50-game/scores/remove_cell_06.csv",
+      "train_rows": 4614
+    },
+    {
+      "eval_seconds": 9.6919075,
+      "fit_seconds": 2.118926334,
+      "games": 200,
+      "heldout_accuracy": 0.26420454545454547,
+      "heldout_macro_f1": 0.22406102758863497,
+      "heldout_rows": 704,
+      "mean_ci95": [
+        783.879,
+        910.9805
+      ],
+      "mean_score": 849.84,
+      "median_score": 736.0,
+      "model": "reports/ablation/2026-10-07-pilot-50-game/models/remove_cell_07.json",
+      "n_features": 16,
+      "name": "remove_cell_07",
+      "removed_features": [
+        7
+      ],
+      "score_sd": 458.21429056763594,
+      "scores_csv": "reports/ablation/2026-10-07-pilot-50-game/scores/remove_cell_07.csv",
+      "train_rows": 4614
+    },
+    {
+      "eval_seconds": 12.809983417,
+      "fit_seconds": 3.553089625,
+      "games": 200,
+      "heldout_accuracy": 0.26420454545454547,
+      "heldout_macro_f1": 0.2336132708042291,
+      "heldout_rows": 704,
+      "mean_ci95": [
+        765.9125,
+        871.9799999999999
+      ],
+      "mean_score": 817.94,
+      "median_score": 720.0,
+      "model": "reports/ablation/2026-10-07-pilot-50-game/models/remove_cell_08.json",
+      "n_features": 16,
+      "name": "remove_cell_08",
+      "removed_features": [
+        8
+      ],
+      "score_sd": 390.3122270347988,
+      "scores_csv": "reports/ablation/2026-10-07-pilot-50-game/scores/remove_cell_08.csv",
+      "train_rows": 4614
+    },
+    {
+      "eval_seconds": 11.839911,
+      "fit_seconds": 3.496616166,
+      "games": 200,
+      "heldout_accuracy": 0.2713068181818182,
+      "heldout_macro_f1": 0.24503135815161592,
+      "heldout_rows": 704,
+      "mean_ci95": [
+        751.7764999999999,
+        893.1829999999999
+      ],
+      "mean_score": 820.98,
+      "median_score": 696.0,
+      "model": "reports/ablation/2026-10-07-pilot-50-game/models/remove_cell_09.json",
+      "n_features": 16,
+      "name": "remove_cell_09",
+      "removed_features": [
+        9
+      ],
+      "score_sd": 507.6434466677606,
+      "scores_csv": "reports/ablation/2026-10-07-pilot-50-game/scores/remove_cell_09.csv",
+      "train_rows": 4614
+    },
+    {
+      "eval_seconds": 48.33811625,
+      "fit_seconds": 3.580906875,
+      "games": 200,
+      "heldout_accuracy": 0.2599431818181818,
+      "heldout_macro_f1": 0.22977877458802642,
+      "heldout_rows": 704,
+      "mean_ci95": [
+        702.295,
+        832.564
+      ],
+      "mean_score": 765.12,
+      "median_score": 668.0,
+      "model": "reports/ablation/2026-10-07-pilot-50-game/models/remove_cell_10.json",
+      "n_features": 16,
+      "name": "remove_cell_10",
+      "removed_features": [
+        10
+      ],
+      "score_sd": 468.7958975586702,
+      "scores_csv": "reports/ablation/2026-10-07-pilot-50-game/scores/remove_cell_10.csv",
+      "train_rows": 4614
+    },
+    {
+      "eval_seconds": 46.231952542,
+      "fit_seconds": 4.724283125,
+      "games": 200,
+      "heldout_accuracy": 0.2684659090909091,
+      "heldout_macro_f1": 0.24188649262474887,
+      "heldout_rows": 704,
+      "mean_ci95": [
+        704.5169999999999,
+        825.3009999999998
+      ],
+      "mean_score": 762.1,
+      "median_score": 660.0,
+      "model": "reports/ablation/2026-10-07-pilot-50-game/models/remove_cell_11.json",
+      "n_features": 16,
+      "name": "remove_cell_11",
+      "removed_features": [
+        11
+      ],
+      "score_sd": 418.8660332001679,
+      "scores_csv": "reports/ablation/2026-10-07-pilot-50-game/scores/remove_cell_11.csv",
+      "train_rows": 4614
+    },
+    {
+      "eval_seconds": 46.537653792,
+      "fit_seconds": 4.473220625,
+      "games": 200,
+      "heldout_accuracy": 0.265625,
+      "heldout_macro_f1": 0.24011125750256185,
+      "heldout_rows": 704,
+      "mean_ci95": [
+        711.3735,
+        833.1829999999999
+      ],
+      "mean_score": 770.3,
+      "median_score": 668.0,
+      "model": "reports/ablation/2026-10-07-pilot-50-game/models/remove_cell_12.json",
+      "n_features": 16,
+      "name": "remove_cell_12",
+      "removed_features": [
+        12
+      ],
+      "score_sd": 429.8819167068529,
+      "scores_csv": "reports/ablation/2026-10-07-pilot-50-game/scores/remove_cell_12.csv",
+      "train_rows": 4614
+    },
+    {
+      "eval_seconds": 41.322656125,
+      "fit_seconds": 4.563281541,
+      "games": 200,
+      "heldout_accuracy": 0.2755681818181818,
+      "heldout_macro_f1": 0.2428224847400919,
+      "heldout_rows": 704,
+      "mean_ci95": [
+        718.9195,
+        843.7084999999997
+      ],
+      "mean_score": 776.96,
+      "median_score": 694.0,
+      "model": "reports/ablation/2026-10-07-pilot-50-game/models/remove_cell_13.json",
+      "n_features": 16,
+      "name": "remove_cell_13",
+      "removed_features": [
+        13
+      ],
+      "score_sd": 445.6767181325798,
+      "scores_csv": "reports/ablation/2026-10-07-pilot-50-game/scores/remove_cell_13.csv",
+      "train_rows": 4614
+    },
+    {
+      "eval_seconds": 43.230977334,
+      "fit_seconds": 3.036667209,
+      "games": 200,
+      "heldout_accuracy": 0.28551136363636365,
+      "heldout_macro_f1": 0.274944567204383,
+      "heldout_rows": 704,
+      "mean_ci95": [
+        786.3760000000001,
+        903.2645
+      ],
+      "mean_score": 844.48,
+      "median_score": 754.0,
+      "model": "reports/ablation/2026-10-07-pilot-50-game/models/remove_cell_14.json",
+      "n_features": 16,
+      "name": "remove_cell_14",
+      "removed_features": [
+        14
+      ],
+      "score_sd": 415.92085833967263,
+      "scores_csv": "reports/ablation/2026-10-07-pilot-50-game/scores/remove_cell_14.csv",
+      "train_rows": 4614
+    },
+    {
+      "eval_seconds": 53.531907291,
+      "fit_seconds": 4.401655708,
+      "games": 200,
+      "heldout_accuracy": 0.2713068181818182,
+      "heldout_macro_f1": 0.2572984483736324,
+      "heldout_rows": 704,
+      "mean_ci95": [
+        742.375,
+        877.8049999999998
+      ],
+      "mean_score": 810.5,
+      "median_score": 694.0,
+      "model": "reports/ablation/2026-10-07-pilot-50-game/models/remove_cell_15.json",
+      "n_features": 16,
+      "name": "remove_cell_15",
+      "removed_features": [
+        15
+      ],
+      "score_sd": 483.9463299284914,
+      "scores_csv": "reports/ablation/2026-10-07-pilot-50-game/scores/remove_cell_15.csv",
+      "train_rows": 4614
+    }
+  ],
+  "corpus_label": "pilot-50-game-followup-seeds-90652-90701",
+  "declared_budget": {
+    "cap_semantics": "checked before starting each configuration; a started configuration always completes. The run is marked incomplete if configurations remain.",
+    "configurations": 19,
+    "estimate_rule": "rerun with --dry-run on the target corpus, then multiply the pilot's measured fit_seconds by target_rows/pilot_rows (assumes roughly linear tree-fit cost) and its measured eval_seconds by target games/pilot games",
+    "max_moves_per_game": 1000,
+    "model_fits": 19,
+    "policy_games_per_configuration": 200,
+    "policy_games_total": 3800,
+    "wall_clock_cap_seconds": 3000
+  },
+  "development_games": 42,
+  "evaluation_seed_range": [
+    104024,
+    104223
+  ],
+  "global_seed": 42,
+  "heldout_games": 8,
+  "interpretation": "exploratory feature-removal diagnostic; one fitted model per configuration; intervals are conditional on that fit",
+  "manifest_schema": "game2048-ml.ablation-run",
+  "manifest_schema_version": 1,
+  "max_depth": 6,
+  "measured": {
+    "configurations_completed": 19,
+    "wall_seconds": 651.864562
+  },
+  "metadata": "reports/collection_pilots/2026-09-27-50-game-followup/training.metadata.csv",
+  "metadata_sha256": "dd8436222240f372a5f5f0be3610678061f2868b2489453b8b9f391ba612d0ba",
+  "model": "random_forest",
+  "n_estimators": 100,
+  "protocol": {
+    "controls": "same development games, hyperparameters, seed, evaluation seeds for every configuration",
+    "family_alpha": 0.05,
+    "inferential_unit": "evaluation game seed, paired with the full-feature configuration",
+    "interval": "paired percentile bootstrap, 5000 replicates",
+    "practical_relative_threshold": 0.1,
+    "test": "exact two-sided paired sign test (ties ignored), Holm across all ablations vs full"
+  },
+  "spawn_probability_for_four": 0.1,
+  "status": "complete_for_this_corpus",
+  "training_data": "reports/collection_pilots/2026-09-27-50-game-followup/training.csv",
+  "training_data_sha256": "db0c8df0341fdfa998c146d1804fc05b4fe0a812b379ca10fd37e6dbeec5cae7",
+  "training_seed": 42
+}

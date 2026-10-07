@@ -1,6 +1,6 @@
 # Plan 03 — Testing Automation: the repository status is explicit and evidence based
 
-> **Status: PARTIAL (2026-09-27).** Cargo tests pass locally and in the configured GitHub workflow; coverage gate and scheduled reporting are absent.
+> **Status: PARTIAL (2026-10-07).** Cargo tests pass locally (58) and passed in the hosted workflow (39 at that revision); a coverage gate with a machine-readable summary and a weekly scheduled run are configured and verified locally but have not run on a hosted runner. No performance-trend or dashboard reporting exists.
 
 **Goal:** State the current implementation and evidence boundary for testing automation.
 **Builds on:** [00](../../00-scope-and-traceability.md) — the project is supervised 4×4 2048 policy learning, and framework evaluation is a separate research track.
@@ -9,7 +9,7 @@
 
 ## Decision and evidence
 
-**This is an automation plan, not a test inventory.** Existing tests run through `scripts/ci-check.sh`, which is called by the GitHub Actions workflow. Local and hosted run [36281445126](https://github.com/Evintkoo/2048-ml/actions/runs/36281445126) passed 39/39. No coverage gate or scheduled report is configured.
+**This is an automation plan, not a test inventory.** Existing tests run through `scripts/ci-check.sh`, which is called by the GitHub Actions workflow; hosted run [36281445126](https://github.com/Evintkoo/2048-ml/actions/runs/36281445126) passed 39/39 at its revision. A separate `coverage` job runs `scripts/coverage.sh` (80% line gate, JSON summary uploaded as an artifact) and the workflow has a weekly schedule; both are untested on hosted runners.
 
 > **See canonical `09-Quality/03-CI/01-ci-pipeline.md` — duplicate stub.** Repetitive CI mermaid trimmed; see canonical for pipeline.
 
@@ -29,9 +29,9 @@ Define automated testing procedures for the 2048 ML system.
 
 | Category | Tests | Execution Time | Frequency |
 |----------|-------|---------------|-----------|
-| Unit/root suite | Binary crate tests | 39 tests; last local run 1.45 sec | GitHub Actions on push/PR/manual dispatch and local script |
-| Integration | Focused tests; no dedicated suite | Covered by root suite; not a separate target | GitHub Actions workflow and local script |
-| Game | Tests in `game_engine` module | Covered by root suite | GitHub Actions workflow and local script |
+| Unit/root suite | Library and binary unit tests, `tests/library_contracts.rs` | included in 58 total tests across 7 suites; about 41 s for the whole suite locally (debug build) | GitHub Actions on push/PR/manual/weekly and local script |
+| Integration | `tests/end_to_end_pipeline.rs` (6 tests) | about 40 s of the total | GitHub Actions workflow and local script |
+| Game | `game_engine` unit tests; `tests/game_oracle_differential.rs` against fixtures from the independent oracle; `game_oracle.py selftest` | under 1 s | GitHub Actions workflow and local script |
 | Research validation | Not automated | N/A | Requires separate experiment design |
 | Performance | No scheduled suite | N/A | Not configured |
 
@@ -41,7 +41,7 @@ Define automated testing procedures for the 2048 ML system.
 
 ## 6. Test Automation Configuration
 
-No test automation configuration type or coverage threshold is implemented.
+Coverage threshold: `COVERAGE_MIN_LINES`, default 80, in `scripts/coverage.sh`; no test-automation configuration type is implemented.
 
 ## 7. Test Execution Dashboard
 
@@ -57,11 +57,11 @@ No test automation configuration type or coverage threshold is implemented.
 
 ## 10. Reporting
 
-No automated test result dashboards, coverage reports, performance trends, or regression alerts are generated.
+The coverage job uploads `coverage-summary` (`target/llvm-cov-summary.json`) as a workflow artifact on each run; no dashboard, performance-trend history, or regression alert is generated, and the artifact has not yet been produced on a hosted runner.
 
 ## Implementation Record
 
-- Redirect/duplicate audited. The CI script passes locally and in hosted run [36281445126](https://github.com/Evintkoo/2048-ml/actions/runs/36281445126) with 39/39 root tests. No coverage dashboard, scheduled performance suite, or historical report artifact exists.
+- Local verification on the current tree: 58 tests pass; `scripts/coverage.sh` reports 86.42% line coverage (3,882 of 4,492) against the 80% gate. The workflow additions have not been executed by GitHub Actions. No scheduled performance suite or historical report store exists.
 
 ---
 
@@ -78,7 +78,8 @@ No automated test result dashboards, coverage reports, performance trends, or re
 
 ## Open questions
 
-- **Coverage and scheduled performance reporting remain unconfigured.** The hosted workflow runs the correctness suite on push, pull request, or manual dispatch.
+- **Hosted evidence for the coverage job and the weekly schedule is pending.** Until a hosted run uploads the artifact, only local coverage evidence exists.
+- **Scheduled performance reporting remains unconfigured.**
 
 ## Later
 

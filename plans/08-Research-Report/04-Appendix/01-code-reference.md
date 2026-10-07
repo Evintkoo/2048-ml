@@ -1,6 +1,6 @@
 # Plan 01 — Code Reference: the repository status is explicit and evidence based
 
-> **Status: PARTIAL (2026-09-27).** Root crate and submodule paths have been source-audited; this reference is not a complete generated API inventory.
+> **Status: COMPLETE for the root crate (2026-10-07).** Root crate and submodule paths are source-audited and the root crate's public API and CLI surface are listed in a committed, script-generated inventory with a CI freshness check; the `automl/` submodule API is out of scope (its own documentation governs).
 
 **Goal:** State the current implementation and evidence boundary for code reference.
 **Builds on:** [00](../../00-scope-and-traceability.md) — the project is supervised 4×4 2048 policy learning, and framework evaluation is a separate research track.
@@ -9,7 +9,7 @@
 
 ## Decision and evidence
 
-**This is a source map, not an API guarantee.** Root modules below exist; framework APIs should be checked against the pinned submodule revision and its local worktree modifications.
+**This is a source map plus a generated root-crate API inventory, not an API stability guarantee.** Root modules below exist; framework APIs should be checked against the pinned submodule revision and its local worktree modifications.
 
 ## 1. Repository Layout (Source-Audited)
 
@@ -26,7 +26,11 @@
 │   ├── evaluation.rs            # score summaries and statistical helpers
 │   ├── framework_validation.rs  # API/capability smoke paths
 │   ├── seeds.rs                 # seed derivation
+│   ├── ablation.rs              # feature-ablation runner (full / board / score / per-cell)
 │   └── main.rs                  # CLI commands and report output
+├── tests/                       # differential oracle test, end-to-end CLI pipeline, API parity
+├── examples/                    # game_trace (engine traces for the oracle), recompute_action_frequencies
+├── scripts/                     # CI, coverage, game oracle, API inventory, report verifiers
 ├── automl/                      # pinned Git submodule; verify commit/worktree state for each run
 ├── Cargo.toml / Cargo.lock      # root Rust package and locked dependencies
 └── plans/                       # plan tickets and research documentation
@@ -54,7 +58,16 @@ Previous `learning_rate/epochs/batch_size` example deleted — not real automl f
 
 The root manifest declares Rust 1.75 minimum, a local-path AutoML dependency, Polars 0.46, and rand_chacha 0.3. Record the actual compiler and exact submodule commit for each result; manifest constraints alone do not capture the runtime environment.
 
+## 5. Generated API Inventory (root crate)
+
+`scripts/generate_api_inventory.py` scans every `src/**/*.rs` file (stopping at each file's `#[cfg(test)]` tail) and writes `reports/api_inventory/api-inventory.md` and `.json`: every `pub` item and `pub` field with its module, kind, signature, first doc line, and `file:line`, plus the clap command-line surface declared in `src/main.rs`.
+Output is deterministic (no timestamps). `python3 scripts/generate_api_inventory.py --check` exits nonzero when the committed files are stale; `scripts/ci-check.sh` and the CI workflow run it, so a `pub` change without a regenerated inventory fails CI.
+Method limits: it is a line-based source scan, not `cargo doc` output, so macro-generated items and glob re-exports are not discovered; the `automl/` submodule is not inventoried; documentation lines are only as good as the `///` comments (many items have none, shown as blank).
+Committed inventory at this revision: 259 public items and fields across the crate root and 13 modules (including `ablation`), and 17 CLI commands (including the `ablation` command).
+
 ## Implementation Record
+
+- Added the generated root-crate API inventory (section 5), verified by the `--check` mode and by a manual comparison of the module counts with `src/lib.rs`.
 
 - Replaced nonexistent module paths and package layout with the current root modules. Framework internals remain a submodule; this appendix does not promise API stability or reproduce the full capability matrix.
 

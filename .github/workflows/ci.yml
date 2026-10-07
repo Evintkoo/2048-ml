@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   pull_request:
+  schedule:
+    # Weekly coverage/regression baseline (Monday 03:17 UTC), independent of pushes.
+    - cron: "17 3 * * 1"
   workflow_dispatch:
 
 permissions:
@@ -24,5 +27,33 @@ jobs:
         with:
           components: rustfmt, clippy
 
-      - name: Run formatting, tests, and lint checks
+      - name: Run formatting, tests, lint, oracle self-test, and API-inventory freshness checks
         run: ./scripts/ci-check.sh
+
+  coverage:
+    name: Line coverage (root crate)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository and AutoML submodule
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install stable Rust with llvm-tools
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: llvm-tools-preview
+
+      - name: Install cargo-llvm-cov
+        uses: taiki-e/install-action@cargo-llvm-cov
+
+      - name: Measure coverage and enforce the declared line-coverage target
+        run: ./scripts/coverage.sh
+
+      - name: Retain the machine-readable coverage summary
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-summary
+          path: target/llvm-cov-summary.json
+          if-no-files-found: ignore

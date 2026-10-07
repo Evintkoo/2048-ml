@@ -361,22 +361,23 @@ pub fn paired_sign_test_pvalue(first: &[u64], second: &[u64]) -> Option<f64> {
         return Some(1.0);
     }
     let smaller = wins.min(losses);
-    let lower_tail = (0..=smaller)
-        .map(|k| binomial_probability(n, k))
-        .sum::<f64>();
-    Some((2.0 * lower_tail).min(1.0))
+    Some((2.0 * binomial_lower_tail(n, smaller)).min(1.0))
 }
 
-fn binomial_probability(n: u64, k: u64) -> f64 {
-    if k > n {
-        return 0.0;
+/// P(X <= k) for X ~ Binomial(n, 1/2), accumulated in log space. A direct 0.5^n
+/// underflows to zero for n > 1074, which would report p = 0 for any large paired sample.
+fn binomial_lower_tail(n: u64, k: u64) -> f64 {
+    let mut log_term = -(n as f64) * std::f64::consts::LN_2; // ln P(X = 0)
+    let mut log_terms = Vec::with_capacity(k as usize + 1);
+    log_terms.push(log_term);
+    for j in 1..=k.min(n) {
+        log_term += ((n - j + 1) as f64 / j as f64).ln();
+        log_terms.push(log_term);
     }
-    let k = k.min(n - k);
-    let mut probability = 0.5_f64.powi(n as i32);
-    for index in 1..=k {
-        probability *= (n - k + index) as f64 / index as f64;
-    }
-    probability
+    let peak = log_terms.iter().copied().fold(f64::NEG_INFINITY, f64::max);
+    (peak + log_terms.iter().map(|t| (t - peak).exp()).sum::<f64>().ln())
+        .exp()
+        .min(1.0)
 }
 
 /// Holm step-down adjustment, returned in the same order as the input p-values.
@@ -486,10 +487,35 @@ mod tests {
         assert_eq!(adjusted[1], 0.06);
         assert_eq!(adjusted[2], 0.06);
         assert!(cohens_d(&low, &high).unwrap() < 0.0);
-        assert_eq!(
-            paired_sign_test_pvalue(&[1, 3, 2, 4], &[2, 2, 3, 5]),
-            Some(0.625)
+        assert!(
+            (paired_sign_test_pvalue(&[1, 3, 2, 4], &[2, 2, 3, 5]).unwrap() - 0.625).abs() < 1e-12
         );
+    }
+
+    #[test]
+    fn sign_test_does_not_underflow_for_large_paired_samples() {
+        // Regression: 0.5^n underflowed to 0 for n > 1074, reporting p = 0 for any large sample.
+        let n = 5_000_usize;
+        let first: Vec<u64> = (0..n as u64).map(|i| 10 + (i % 2)).collect();
+        let balanced: Vec<u64> = (0..n as u64).map(|i| 10 + ((i + 1) % 2)).collect();
+        // exactly n/2 wins and n/2 losses -> p must be 1, not 0
+        assert!((paired_sign_test_pvalue(&first, &balanced).unwrap() - 1.0).abs() < 1e-9);
+        // 3,000 wins vs 2,000 losses: two-sided p is about 1e-44 from the normal approximation; must be positive
+        let skewed: Vec<u64> = (0..n as u64)
+            .map(|i| if i < 3_000 { 0 } else { 100 })
+            .collect();
+        let p = paired_sign_test_pvalue(&first, &skewed).unwrap();
+        assert!(p > 0.0 && p < 1e-15, "{p}");
+        // Reference values from exact integer arithmetic (Python fractions, scripts/recompute_sign_test_pvalues.py).
+        assert!((p / 1.3002310005203771e-45 - 1.0).abs() < 1e-9, "{p}");
+        // 5,016 wins and 4,955 losses (a committed adaboost vs naive_bayes comparison): p is not 0.
+        let (wins, losses) = (5_016_usize, 4_955_usize);
+        let first: Vec<u64> = (0..wins + losses)
+            .map(|i| if i < wins { 2 } else { 0 })
+            .collect();
+        let second = vec![1_u64; wins + losses];
+        let p = paired_sign_test_pvalue(&first, &second).unwrap();
+        assert!((p / 0.547927450402981 - 1.0).abs() < 1e-9, "{p}");
     }
 
     #[test]

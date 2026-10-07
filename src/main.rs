@@ -1,7 +1,7 @@
 use clap::{Parser, Subcommand};
 use game2048_ml::{
-    collection, data_pipeline, evaluation, framework_validation, game_engine, hyperopt_config,
-    policy, seeds, state, training,
+    ablation, collection, data_pipeline, evaluation, framework_validation, game_engine,
+    hyperopt_config, policy, seeds, state, training,
 };
 
 #[derive(Debug, Parser)]
@@ -78,6 +78,41 @@ enum Commands {
         test_fraction: f64,
         #[arg(long, default_value_t = 0.1)]
         validation_fraction: f64,
+    },
+    /// Run the feature-ablation protocol (full, board-removed, score-removed, optional per-cell) on one corpus.
+    Ablation {
+        #[arg(long)]
+        data: std::path::PathBuf,
+        #[arg(long)]
+        metadata: std::path::PathBuf,
+        #[arg(long, default_value = "reports/ablation/run-1")]
+        output_dir: std::path::PathBuf,
+        #[arg(long, default_value = "random_forest")]
+        model: String,
+        #[arg(long, default_value_t = 42)]
+        seed: u64,
+        #[arg(long, default_value_t = 0.85)]
+        development_fraction: f64,
+        #[arg(long, default_value_t = 100)]
+        n_estimators: usize,
+        #[arg(long, default_value_t = 6)]
+        max_depth: usize,
+        /// Policy games per configuration; every configuration plays the same seeds.
+        #[arg(long, default_value_t = 100)]
+        eval_games: usize,
+        #[arg(long, default_value_t = 104_024)]
+        eval_first_seed: u64,
+        /// Add the 16 exploratory single-cell removals.
+        #[arg(long, default_value_t = false)]
+        per_cell: bool,
+        #[arg(long)]
+        max_wall_seconds: Option<u64>,
+        /// Corpus identity recorded in the manifest (e.g. pilot-50-game or corpus-20k).
+        #[arg(long, default_value = "unlabeled")]
+        corpus_label: String,
+        /// Print the declared budget and exit without fitting.
+        #[arg(long, default_value_t = false)]
+        dry_run: bool,
     },
     /// Train a supervised action classifier through the AutoML framework.
     Train {
@@ -298,9 +333,25 @@ fn sha256_file(path: &std::path::Path) -> anyhow::Result<String> {
     Ok(format!("{:x}", hasher.finalize()))
 }
 
+/// Revision of the source tree this binary was built from. Runs `git -C <manifest dir>` so the
+/// answer does not depend on the caller's working directory (which may be an unrelated repository).
+fn source_revision() -> Option<String> {
+    std::process::Command::new("git")
+        .args(["-C", env!("CARGO_MANIFEST_DIR"), "rev-parse", "HEAD"])
+        .output()
+        .ok()
+        .filter(|result| result.status.success())
+        .map(|result| String::from_utf8_lossy(&result.stdout).trim().to_owned())
+}
+
 fn automl_revision() -> Option<String> {
     std::process::Command::new("git")
-        .args(["-C", "automl", "rev-parse", "HEAD"])
+        .args([
+            "-C",
+            concat!(env!("CARGO_MANIFEST_DIR"), "/automl"),
+            "rev-parse",
+            "HEAD",
+        ])
         .output()
         .ok()
         .filter(|result| result.status.success())
@@ -396,6 +447,43 @@ fn main() {
                 std::process::exit(2);
             }
         }
+        Some(Commands::Ablation {
+            data,
+            metadata,
+            output_dir,
+            model,
+            seed,
+            development_fraction,
+            n_estimators,
+            max_depth,
+            eval_games,
+            eval_first_seed,
+            per_cell,
+            max_wall_seconds,
+            corpus_label,
+            dry_run,
+        }) => {
+            let args = ablation::AblationArgs {
+                data,
+                metadata,
+                output_dir,
+                model,
+                seed,
+                development_fraction,
+                n_estimators,
+                max_depth,
+                eval_games,
+                eval_first_seed,
+                per_cell,
+                max_wall_seconds,
+                corpus_label,
+                dry_run,
+            };
+            if let Err(error) = ablation::run(&args) {
+                eprintln!("ablation failed: {error:#}");
+                std::process::exit(2);
+            }
+        }
         Some(Commands::GameEngine {
             command: GameEngineCommand::Simulate { seed, n_games },
         }) => {
@@ -440,7 +528,10 @@ fn main() {
                 checkpoint_every,
             };
             let summary = collection::collect(&collection_config, &checkpoint_dir, resume, &progress)
-                .expect("rollout collection failed");
+                .unwrap_or_else(|error| {
+                    eprintln!("rollout collection failed: {error:#}");
+                    std::process::exit(2);
+                });
             let metadata_path = output.with_extension("metadata.csv");
             let rows = collection::assemble(&checkpoint_dir, &output, &metadata_path)
                 .expect("failed to assemble or validate collected dataset");
@@ -452,7 +543,7 @@ fn main() {
                 "project_version": env!("CARGO_PKG_VERSION"),
                 "dataset_schema": "2048-action-policy-v2",
                 "automl_commit": automl_revision(),
-                "source_revision": std::process::Command::new("git").args(["rev-parse", "HEAD"]).output().ok().filter(|result| result.status.success()).map(|result| String::from_utf8_lossy(&result.stdout).trim().to_owned()),
+                "source_revision": source_revision(),
                 "global_seed": seed,
                 "game_seeds": {"derivation": "SeedManager::game_seed(game_id) = global_seed.wrapping_add(game_id)", "first": seeds.game_seed(0), "last": seeds.game_seed((n_games - 1) as u64)},
                 "data_sampling_seed": seeds.data_sampling_seed(),
@@ -545,8 +636,9 @@ fn main() {
                     std::process::exit(2);
                 }
                 let distinct: std::collections::BTreeSet<_> = groups.iter().copied().collect();
-                if distinct.len() < cv_folds + 1 {
-                    eprintln!("metadata requires at least cv_folds + 1 distinct games to reserve a chronological test group");
+                // The clamp below needs cv_folds + 1 development games plus >= 1 reserved test game.
+                if distinct.len() < cv_folds + 2 {
+                    eprintln!("metadata requires at least cv_folds + 2 distinct games (cv_folds + 1 development games and one reserved chronological test game)");
                     std::process::exit(2);
                 }
                 let all: Vec<_> = distinct.into_iter().collect();
@@ -726,7 +818,7 @@ fn main() {
                 "created_utc": chrono::Utc::now().to_rfc3339(),
                 "project_version": env!("CARGO_PKG_VERSION"),
                 "automl_commit": automl_revision(),
-                "source_revision": std::process::Command::new("git").args(["rev-parse", "HEAD"]).output().ok().filter(|result| result.status.success()).map(|result| String::from_utf8_lossy(&result.stdout).trim().to_owned()),
+                "source_revision": source_revision(),
                 "model_artifact": output,
                 "model_artifact_sha256": sha256_file(&output).ok(),
                 "training_data": data,
@@ -842,7 +934,7 @@ fn main() {
                 "created_utc": chrono::Utc::now().to_rfc3339(),
                 "project_version": env!("CARGO_PKG_VERSION"),
                 "automl_commit": automl_revision(),
-                "source_revision": std::process::Command::new("git").args(["rev-parse", "HEAD"]).output().ok().filter(|result| result.status.success()).map(|result| String::from_utf8_lossy(&result.stdout).trim().to_owned()),
+                "source_revision": source_revision(),
                 "sha256": sha256_file(&output).ok(),
                 "benchmark": "model_policy",
                 "action_frequency_unit": "selected moves across all games",
@@ -922,7 +1014,7 @@ fn main() {
             write_json_manifest(&output, &serde_json::json!({
                 "created_utc": chrono::Utc::now().to_rfc3339(),
                 "project_version": env!("CARGO_PKG_VERSION"),
-                "source_revision": std::process::Command::new("git").args(["rev-parse", "HEAD"]).output().ok().filter(|result| result.status.success()).map(|result| String::from_utf8_lossy(&result.stdout).trim().to_owned()),
+                "source_revision": source_revision(),
                 "sha256": sha256_file(&output).ok(),
                 "benchmark": "baseline",
                 "agent": agent,
@@ -1015,7 +1107,7 @@ fn main() {
             write_json_manifest(&output, &serde_json::json!({"created_utc": chrono::Utc::now().to_rfc3339(), "project_version": env!("CARGO_PKG_VERSION"), "analysis": "matched seed sets use paired exact sign tests, paired bootstrap intervals, and Cohen's dz; unmatched runs use independent Mann-Whitney U, independent bootstrap intervals, and Cohen's d; Holm adjustment applies to all p-values", "paired_test_limitation": "sign test uses direction and ignores ties; it is conservative and is not Wilcoxon", "bootstrap_replicates": 5000, "seed_sets_checked_for_equality": true, "input_files": datasets.iter().map(|data| &data.input).collect::<Vec<_>>(), "comparison_csv": output})).expect("failed to write comparison manifest");
             let manifest_path = output.with_extension("manifest.json");
             let mut manifest: serde_json::Value = serde_json::from_slice(&std::fs::read(&manifest_path).unwrap()).unwrap();
-            manifest["source_revision"] = serde_json::json!(std::process::Command::new("git").args(["rev-parse", "HEAD"]).output().ok().filter(|result| result.status.success()).map(|result| String::from_utf8_lossy(&result.stdout).trim().to_owned()));
+            manifest["source_revision"] = serde_json::json!(source_revision());
             manifest["sha256"] = serde_json::json!(sha256_file(&output).ok());
             std::fs::write(&manifest_path, serde_json::to_vec_pretty(&manifest).unwrap()).unwrap();
             println!("compared {} runs ({} pairwise comparisons); output={} manifest={}", datasets.len(), comparisons.len(), output.display(), output.with_extension("manifest.json").display());
@@ -1034,7 +1126,7 @@ fn main() {
             write_json_manifest(&output, &serde_json::json!({"created_utc": chrono::Utc::now().to_rfc3339(), "project_version": env!("CARGO_PKG_VERSION"), "analysis": "descriptive game-score statistics with percentile bootstrap mean CI", "bootstrap_replicates": 5000, "inputs": datasets.iter().map(|data| &data.input).collect::<Vec<_>>(), "report_csv": output})).expect("failed to write report manifest");
             let manifest_path = output.with_extension("manifest.json");
             let mut manifest: serde_json::Value = serde_json::from_slice(&std::fs::read(&manifest_path).unwrap()).unwrap();
-            manifest["source_revision"] = serde_json::json!(std::process::Command::new("git").args(["rev-parse", "HEAD"]).output().ok().filter(|result| result.status.success()).map(|result| String::from_utf8_lossy(&result.stdout).trim().to_owned()));
+            manifest["source_revision"] = serde_json::json!(source_revision());
             manifest["sha256"] = serde_json::json!(sha256_file(&output).ok());
             std::fs::write(&manifest_path, serde_json::to_vec_pretty(&manifest).unwrap()).unwrap();
             println!("summarized {} runs to {}", datasets.len(), output.display());
