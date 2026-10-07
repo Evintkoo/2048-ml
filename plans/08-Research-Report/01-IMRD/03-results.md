@@ -1,6 +1,6 @@
 # Plan 03 — Results: the repository status is explicit and evidence based
 
-> **Status: PARTIAL (2026-09-30).** Four-seed UCI diagnostics and two exploratory disjoint-seed 2048 score matrices are retained; matched framework budgets and confirmatory policy results remain pending.
+> **Status: PARTIAL (2026-10-07).** Four-seed UCI diagnostics and exploratory disjoint-seed 2048 score matrices are retained; the LaTeX manuscript and its PDF build now exist (`report/`, `scripts/build_report.sh`) and render every result from retained artifacts. Matched framework budgets and confirmatory policy results remain pending: the confirmatory study has not yet been run, so the manuscript states that plainly.
 
 **Goal:** State the current implementation and evidence boundary for results.
 **Builds on:** [00](../../00-scope-and-traceability.md) — the project is supervised 4×4 2048 policy learning, and framework evaluation is a separate research track.
@@ -31,6 +31,8 @@ Initial named-dataset results are reported in `reports/framework_validation/READ
 No 2048 game score can substitute for this table.
 
 ## Implementation Record
+
+- **LaTeX manuscript built (2026-10-07).** `report/report.tex` plus `report/sections/*.tex` form the maintained source; `report/references.bib` holds only entries marked verified in `01-IMRD/00-literature-review.md` section 8 and `04-Appendix/03-references.md`; `scripts/build_report.sh` runs `scripts/build_report_tables.py` (artifacts -> `report/generated/` LaTeX tables, matplotlib PDF figures and number macros), `scripts/build_report_env.py` (engine/package/source versions -> auto-generated appendix) and `latexmk`, and the rendered draft is committed as `report/report.pdf`. Build intermediates (`report/build/`, `report/generated/`) are git-ignored. Numbering: decimal 1, 1.1, 1.1.1 (ISO 2145 scheme; no formal conformance audit). References: `biblatex-iso690` v0.4.1 (`iso-numeric`), which documents ISO 690:2010; **ISO 690:2021 conformance is not claimed or verified**. Confirmatory section: prints "confirmatory study not yet run" while `reports/confirmatory/2026-10-07/analysis.json` is absent and renders H1/H2/H3 tables, ranking and winner-or-none when it exists (layout-tested against a synthetic file that was not committed). Older sign-test p-values are taken from the exact recomputation CSV in `reports/review/2026-10-07-adversarial-code-review/`, not from the stored zeros. Remaining: select a venue template; spot-check author lists and titles in the bibliography against primary pages; regenerate after the confirmatory run.
 
 - The three-dataset/five-model framework matrix is populated for split seeds 42, 2026, 2027, and 2028. Same-split repeated processes match all 15 prediction sets per seed; save/load predictions match in each run. Fixed-configuration per-case resource probes and a corrected matched candidate-grid diagnostic are available, but optimizer-budget matching remains incomplete. The 2048 comparison reports retain exploratory descriptive outcomes only; the selected-model result table remains unpopulated.
 - Functional CLI/API parity is verified for all 15 framework dataset/model combinations in
@@ -123,7 +125,7 @@ each release build.
 If a target journal, conference, or degree-granting institution supplies a mandatory template,
 that template governs page layout and any conflicting style rules. Record its name and version, and
 retain ISO 2145 and ISO 690 requirements wherever compatible. No target venue or institutional
-template has yet been selected, and report-generation source and PDF artifacts are not implemented.
+template has yet been selected. The report source and a rendered draft PDF are implemented (see the Implementation Record).
 
 ---
 
@@ -150,4 +152,4 @@ template has yet been selected, and report-generation source and PDF artifacts a
 ## Later
 
 - **Complete the remaining research or implementation work recorded above.** It stays deferred until its prerequisites, compute budget, and measurable acceptance evidence are available.
-- **Implement the LaTeX report build after selecting the destination template.** No source tree, build command, or compiled manuscript currently exists.
+- **Re-target the LaTeX manuscript to the selected venue template and rebuild after the confirmatory run.** The generic-article draft, build command (`scripts/build_report.sh`) and PDF exist; the venue template and the confirmatory results do not.
