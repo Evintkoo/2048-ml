@@ -162,6 +162,42 @@ Declare the comparison family and correction before analysis. The CLI currently 
 4. **Sample size:** Sample size is justified using a predeclared minimum practical effect and the experimental unit, not only the number of games.
 5. **Test assumptions:** Non-parametric does not mean assumption-free; tie handling, exchangeability, dependence, and sampling design must be addressed.
 
+## 12. Declared confirmatory protocol (declared 2026-10-07, before any fit on the 20k corpus)
+
+This section is the prospective declaration for the application hypotheses H1–H3 and the best-algorithm
+question. It was committed before any model was fitted on `data/raw/corpus-20k-2026-10-07/`.
+
+- **Corpus and split:** 20,000 random-play games, collector seed 5,000,000, 100 rollouts per valid action.
+  The shared `split_boundaries` 70/15/15 chronological game partition applies: games 0–13,999 train,
+  14,000–16,999 validation, 17,000–19,999 test. Test games are used for the label-level holdout report only.
+- **Candidates:** RandomForest, ExtraTrees, AdaBoost, KNN, NaiveBayes, each trained through AutoML on the 17-value
+  state. Hyperparameters: `--tune-trials 12` TPE over RandomForest/ExtraTrees `n_estimators`/`max_depth`
+  (others use the fixed pilot configuration); grouped 5-fold CV on development games selects configurations.
+- **Repeated fits:** each candidate is fitted with 5 training seeds (42–46). Deterministic models (KNN,
+  NaiveBayes) are expected to repeat exactly and are reported as such.
+- **Estimand:** mean final game score of the policy over game seeds 6,000,000–6,001,999 (2,000 games, seeds
+  disjoint from every training seed 5,000,000–5,019,999 and from all prior evaluation ranges), default 90/10
+  spawn, 1,000-move limit. Candidate score per game seed = mean across its 5 fits. Baselines: random and the
+  existing heuristic, same seeds.
+- **Selection rule (best algorithm):** candidate with the highest mean score; it is called the winner only if
+  its paired difference from every other candidate has a Holm-adjusted two-sided exact sign-test p < 0.05 AND
+  a practical difference of at least 5% of the runner-up mean; otherwise the result is "no distinguishable
+  winner" and ties are reported.
+- **H1 (policy beats heuristic):** for each candidate, paired score difference against the heuristic; supported
+  if the lower 95% paired-bootstrap bound exceeds +10% of the heuristic mean and the Holm-adjusted (family: 5
+  candidate-vs-heuristic tests, alpha 0.05) sign-test p < 0.05.
+- **H2 (candidates differ):** 10 pairwise comparisons, Holm family of 10, practical threshold 5% of the lower mean.
+- **H3 (tuning helps):** RandomForest/ExtraTrees tuned (12 trials) vs the fixed default configuration fitted on
+  the same data and evaluated on the same seeds; practical threshold 5%, family of 2.
+- **Power rationale:** with 2,000 paired games and an assumed SD of the paired difference of 60% of the mean,
+  the standard error is about 1.3% of the mean, so a 5% difference is about 3.7 SE. Assumption is checked
+  post hoc and reported; it is not a formal power analysis.
+- **Dependence:** fits share data, so fit-level variability is reported separately (min/max across fits) and
+  inference is over game seeds conditional on the fitted models; it does not generalise to other corpora.
+- **Reporting:** all results, including failures to support a hypothesis, are reported with retained CSVs,
+  manifests, hashes, and dependency versions. No protocol parameter is changed after seeing results; any
+  deviation is recorded as a deviation.
+
 ## Implementation Record
 
 - An exploratory disjoint-seed score matrix for five one-fit pilot candidates and two baselines is retained in `reports/action-frequency/disjoint-seeds/README.md`. It is not confirmatory evidence for any application hypothesis; paired bootstrap intervals and Cohen's dz are reported.
