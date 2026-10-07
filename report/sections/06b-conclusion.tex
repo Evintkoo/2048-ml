@@ -1,25 +1,41 @@
 \section{Conclusion}\label{sec:conclusion}
+This section answers each research question of Section~\ref{sec:rqs} with what the retained evidence supports, and says where it does not.
 
-\paragraph{Framework track.}
-Under the pinned AutoML revision, the five candidate models run on three standard tabular datasets at four split seeds, repeat exactly on identical splits, survive a save/load round trip, and give the same predictions through the command-line interface and the library API.
-These results establish determinism and correct plumbing for the study.
-They do not establish predictive or computational superiority.
-At a six-trial budget, TPE and random search did not differ materially from a manual default (\OptCases{} descriptive cases, intervals including zero), and the resource probes support no speed or memory ranking.
-An independent replication and a matched external optimizer-budget comparison remain open.
+\paragraph{RQ1: architecture and data contracts.}
+The study integrates the pinned Rust AutoML framework through a single root crate whose contracts are explicit: a canonical 17-value state (16 board cells plus score), a four-action label, a game-level metadata sidecar, game-disjoint 70/15/15 splitting from one shared definition, CSV and Parquet storage with a content-addressed registry, and versioned configuration files (YAML training, JSON search).
+The architecture is documented and source-audited; it works end to end through the command-line interface.
+This answers the design question descriptively.
+It is not a claim that the architecture is better than alternatives, because no design trade-off was tested against another architecture.
 
-\paragraph{Case-study track.}
+\paragraph{RQ2: framework validity on standard tabular tasks.}
+Partly answered, positively for correctness and negatively for efficiency claims.
+Under the pinned revision the five candidates run on three standard datasets at four split seeds, repeat exactly on identical splits, survive a save/load round trip, and give the same predictions through the command-line interface and the library API.
+At a six-trial budget, TPE and random search did not differ materially from a manual default (\OptCases{} descriptive cases, intervals including zero), and a corrected equal-fit-count grid showed no basis for ranking AutoML against scikit-learn.
+The resource probes support no speed or memory ranking.
+The criteria are therefore met for determinism and plumbing; they are not met, and cannot yet be judged, for matched-budget efficiency against external frameworks, which also needs an independent replication.
+
+\paragraph{RQ3: policy versus baselines and among candidates.}
 \ifnum\ConfirmatoryRun=0
-The exploratory evidence is negative and should be read as such: one-fit policies trained on 20- and 50-game corpora scored below random play on training-disjoint seeds (fitted means \FitLoFi--\FitHiFi{} against a random mean of about \RandFi), and far below the local heuristic (about \HeurFi).
-The cause was not isolated.
-No algorithm is declared best, and no hypothesis (H1--H3) is supported or rejected, because the declared confirmatory study has not yet been run on the 20,000-game corpus.
+Not answered confirmatively.
+The only evidence is exploratory and negative: one-fit policies trained on 20- and 50-game corpora scored below random play on training-disjoint seeds (fitted means \FitLoFi--\FitHiFi{} against a random mean of about \RandFi), and far below the local heuristic (about \HeurFi).
+The reason was not isolated, so this is not evidence against supervised learning for 2048.
+No candidate is called best, and H1 (policy beats the heuristic), H2 (candidates differ) and H3 (tuning helps) are neither supported nor rejected, because the declared confirmatory study on the 20{,}000-game corpus has not yet been run.
 \else
-The confirmatory protocol declared before fitting was executed on the 20,000-game corpus.
-The decisions on H1--H3, the candidate ranking and the winner-or-none statement are those of Section~\ref{sec:confirmatory-results}; they hold only under that protocol, corpus and seed range, and are not general claims about 2048 or about AutoML.
+The confirmatory protocol declared before fitting was executed on the 20{,}000-game corpus.
+The decisions on H1--H3, the candidate ranking and the winner-or-none statement are those of Section~\ref{sec:confirmatory-results}; they hold only under that protocol, corpus and seed range, and answer ``best model'' only in that sense.
 \fi
 
-\paragraph{Methodological contribution.}
-The evaluation pipeline now carries an independent game oracle with no mismatches, a coverage gate, retained seeds, hashes and manifests, and a documented review that found and fixed six defects, including a sign-test underflow that had stored $p=0$ in older comparisons.
-Superseded artifacts were kept with warnings rather than overwritten.
+\paragraph{RQ4: uncertainty and seed sensitivity.}
+\ifnum\ConfirmatoryRun=0
+Not answered.
+The exploratory matrices give paired bootstrap intervals over evaluation seeds, but each candidate is a single fit on one corpus, so fit-to-fit and corpus-to-corpus variability is unmeasured, and the ordering among candidates changes between matrices.
+Sensitivity to training seed, data size and corpus is the purpose of the five-fit design in the confirmatory protocol.
+\else
+Fit-level variability across the five training seeds, reported separately from the paired game-seed inference, is given in Section~\ref{sec:confirmatory-results}.
+Inference is over evaluation seeds conditional on the fitted models and does not generalise to other corpora; a second independent corpus has not been collected.
+\fi
 
-\paragraph{Scope.}
-Application scores do not show that the framework is better than other AutoML systems, and no result here supports claims about Rust performance, feature sufficiency or general optimality.
+\paragraph{Overall.}
+The work supports a reproducible, validated pipeline and a bounded statement about framework correctness, and withholds any application or comparative conclusion that the evidence does not carry.
+Application scores do not show that the framework is better than other AutoML systems; no result here supports claims about Rust performance, feature sufficiency or general optimality.
+The evaluation process also contributed an independent game oracle with no mismatches, a coverage gate, and a review that found and fixed six defects, including a sign-test underflow that had stored $p=0$ in older comparisons.

@@ -18,15 +18,15 @@ The study has two linked layers that answer different questions and are never me
 \end{description}
 A 2048 result cannot be interpreted as evidence about AutoML quality unless the framework capabilities it relies on have passed validation.
 
-\subsection{Research questions}
+\subsection{Research questions}\label{sec:rqs}
+The four canonical research questions follow the plan in \code{plans/08-Research-Report/02-Methodology/02-research-questions.md}.
 \begin{itemize}
-  \item \textbf{RQ1 (primary).} How can a Rust-native AutoML architecture be designed and validated to provide reproducible preprocessing,
-  model training, validation, optimization, inference and artifact management?
-  \item \textbf{RQ2 (case study).} Under a predeclared protocol, how does the supervised policy perform relative to measured baselines, and how
-  do the supported model types compare?
-  \item \textbf{RQ3.} Is the selected policy reproducible across independently declared training and evaluation seeds? No complete robustness matrix exists yet.
-  \item \textbf{RQ4.} Which declared feature subsets of the 17-value state affect case-study performance? This remains a proposal without a frozen protocol or a completed run.
+  \item \textbf{RQ1 (architecture).} What Rust-native architecture and data contracts integrate the documented AutoML capabilities?
+  \item \textbf{RQ2 (framework validity).} Does the framework satisfy declared correctness and usability criteria on standard tabular tasks?
+  \item \textbf{RQ3 (policy comparison).} How does the framework-trained supervised policy compare with locally measured baselines and the supported model candidates?
+  \item \textbf{RQ4 (uncertainty and seed sensitivity).} What uncertainty and seed sensitivity characterize the 2048 case-study result?
 \end{itemize}
+Feature-group contribution (the ablation), label quality, learning curves and framework search efficiency are secondary diagnostics, not separate research questions.
 
 \subsection{Contributions and their current status}
 The manuscript contributes (i) a documented architecture and its validation record, (ii) a formal game-rule validation against an independent oracle,
