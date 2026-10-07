@@ -1,0 +1,403 @@
+{
+  "trials": [
+    {
+      "trial_id": 0,
+      "params": {
+        "max_depth": {
+          "Int": 2
+        },
+        "n_estimators": {
+          "Int": 7
+        }
+      },
+      "value": 0.171875,
+      "duration_secs": 0.070603208,
+      "pruned": false,
+      "metrics": {},
+      "intermediate_values": [
+        [
+          0,
+          0.0625
+        ],
+        [
+          1,
+          0.125
+        ],
+        [
+          2,
+          0.1875
+        ],
+        [
+          3,
+          0.171875
+        ]
+      ]
+    },
+    {
+      "trial_id": 1,
+      "params": {
+        "max_depth": {
+          "Int": 2
+        },
+        "n_estimators": {
+          "Int": 12
+        }
+      },
+      "value": 0.21875,
+      "duration_secs": 0.11460875,
+      "pruned": false,
+      "metrics": {},
+      "intermediate_values": [
+        [
+          0,
+          0.1875
+        ],
+        [
+          1,
+          0.21875
+        ],
+        [
+          2,
+          0.25
+        ],
+        [
+          3,
+          0.21875
+        ]
+      ]
+    },
+    {
+      "trial_id": 2,
+      "params": {
+        "max_depth": {
+          "Int": 2
+        },
+        "n_estimators": {
+          "Int": 2
+        }
+      },
+      "value": 0.265625,
+      "duration_secs": 0.038363708,
+      "pruned": false,
+      "metrics": {},
+      "intermediate_values": [
+        [
+          0,
+          0.25
+        ],
+        [
+          1,
+          0.375
+        ],
+        [
+          2,
+          0.3125
+        ],
+        [
+          3,
+          0.265625
+        ]
+      ]
+    },
+    {
+      "trial_id": 3,
+      "params": {
+        "n_estimators": {
+          "Int": 2
+        },
+        "max_depth": {
+          "Int": 6
+        }
+      },
+      "value": 0.234375,
+      "duration_secs": 0.048604042,
+      "pruned": false,
+      "metrics": {},
+      "intermediate_values": [
+        [
+          0,
+          0.25
+        ],
+        [
+          1,
+          0.25
+        ],
+        [
+          2,
+          0.22916666666666666
+        ],
+        [
+          3,
+          0.234375
+        ]
+      ]
+    },
+    {
+      "trial_id": 4,
+      "params": {
+        "max_depth": {
+          "Int": 2
+        },
+        "n_estimators": {
+          "Int": 11
+        }
+      },
+      "value": 0.125,
+      "duration_secs": 0.050755333,
+      "pruned": false,
+      "metrics": {},
+      "intermediate_values": [
+        [
+          0,
+          0.125
+        ],
+        [
+          1,
+          0.15625
+        ],
+        [
+          2,
+          0.14583333333333334
+        ],
+        [
+          3,
+          0.125
+        ]
+      ]
+    },
+    {
+      "trial_id": 5,
+      "params": {
+        "n_estimators": {
+          "Int": 4
+        },
+        "max_depth": {
+          "Int": 3
+        }
+      },
+      "value": 0.21875,
+      "duration_secs": 0.104458584,
+      "pruned": false,
+      "metrics": {},
+      "intermediate_values": [
+        [
+          0,
+          0.1875
+        ],
+        [
+          1,
+          0.25
+        ],
+        [
+          2,
+          0.22916666666666666
+        ],
+        [
+          3,
+          0.21875
+        ]
+      ]
+    },
+    {
+      "trial_id": 6,
+      "params": {
+        "n_estimators": {
+          "Int": 2
+        },
+        "max_depth": {
+          "Int": 5
+        }
+      },
+      "value": 0.203125,
+      "duration_secs": 0.048446333,
+      "pruned": false,
+      "metrics": {},
+      "intermediate_values": [
+        [
+          0,
+          0.1875
+        ],
+        [
+          1,
+          0.1875
+        ],
+        [
+          2,
+          0.20833333333333334
+        ],
+        [
+          3,
+          0.203125
+        ]
+      ]
+    },
+    {
+      "trial_id": 7,
+      "params": {
+        "n_estimators": {
+          "Int": 2
+        },
+        "max_depth": {
+          "Int": 6
+        }
+      },
+      "value": 0.234375,
+      "duration_secs": 0.078091958,
+      "pruned": false,
+      "metrics": {},
+      "intermediate_values": [
+        [
+          0,
+          0.25
+        ],
+        [
+          1,
+          0.25
+        ],
+        [
+          2,
+          0.22916666666666666
+        ],
+        [
+          3,
+          0.234375
+        ]
+      ]
+    },
+    {
+      "trial_id": 8,
+      "params": {
+        "n_estimators": {
+          "Int": 2
+        },
+        "max_depth": {
+          "Int": 2
+        }
+      },
+      "value": 0.265625,
+      "duration_secs": 0.013397625,
+      "pruned": false,
+      "metrics": {},
+      "intermediate_values": [
+        [
+          0,
+          0.25
+        ],
+        [
+          1,
+          0.375
+        ],
+        [
+          2,
+          0.3125
+        ],
+        [
+          3,
+          0.265625
+        ]
+      ]
+    },
+    {
+      "trial_id": 9,
+      "params": {
+        "n_estimators": {
+          "Int": 3
+        },
+        "max_depth": {
+          "Int": 3
+        }
+      },
+      "value": 0.234375,
+      "duration_secs": 0.021405208,
+      "pruned": false,
+      "metrics": {},
+      "intermediate_values": [
+        [
+          0,
+          0.375
+        ],
+        [
+          1,
+          0.28125
+        ],
+        [
+          2,
+          0.22916666666666666
+        ],
+        [
+          3,
+          0.234375
+        ]
+      ]
+    },
+    {
+      "trial_id": 10,
+      "params": {
+        "max_depth": {
+          "Int": 1
+        },
+        "n_estimators": {
+          "Int": 2
+        }
+      },
+      "value": 0.234375,
+      "duration_secs": 0.023419917,
+      "pruned": false,
+      "metrics": {},
+      "intermediate_values": [
+        [
+          0,
+          0.1875
+        ],
+        [
+          1,
+          0.25
+        ],
+        [
+          2,
+          0.25
+        ],
+        [
+          3,
+          0.234375
+        ]
+      ]
+    },
+    {
+      "trial_id": 11,
+      "params": {
+        "n_estimators": {
+          "Int": 2
+        },
+        "max_depth": {
+          "Int": 3
+        }
+      },
+      "value": 0.28125,
+      "duration_secs": 0.016407792,
+      "pruned": false,
+      "metrics": {},
+      "intermediate_values": [
+        [
+          0,
+          0.375
+        ],
+        [
+          1,
+          0.34375
+        ],
+        [
+          2,
+          0.3125
+        ],
+        [
+          3,
+          0.28125
+        ]
+      ]
+    }
+  ],
+  "best_trial_idx": 11,
+  "total_duration_secs": 0.6286795,
+  "direction": "Maximize"
+}

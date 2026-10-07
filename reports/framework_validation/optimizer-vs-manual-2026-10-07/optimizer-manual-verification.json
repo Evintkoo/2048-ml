@@ -1,0 +1,20 @@
+{
+  "schema": "2048-ml.optimizer-vs-manual-verification",
+  "passed": true,
+  "cases": 18,
+  "seeds": {
+    "42": {
+      "protocol_sha256": "6b3b36e72c5d1d99e5ca2008e47dae66869bf4d75c08f6af3f145a4a5e92170d",
+      "automl_commit": "b4b038ef2dd69213555f7dcd6c9f2caefa8397a3"
+    },
+    "2026": {
+      "protocol_sha256": "ebc2d8dda80a20bbaf0629605ca3e31d9d2c2bcd3d53f806ce402e0785fdbfdd",
+      "automl_commit": "b4b038ef2dd69213555f7dcd6c9f2caefa8397a3"
+    },
+    "2027": {
+      "protocol_sha256": "1f55f7f063bf1df38825f16665da3bf56ccdff490748f9bfab6165e428fbc098",
+      "automl_commit": "b4b038ef2dd69213555f7dcd6c9f2caefa8397a3"
+    }
+  },
+  "tpe_equals_random_trial_sequence_cases": 0
+}

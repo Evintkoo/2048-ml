@@ -1,6 +1,6 @@
 # Plan 01 — Hyperparameter Search: the repository status is explicit and evidence based
 
-> **Status: PARTIAL (2026-09-30).** Versioned HyperOptX search is wired for RandomForest/ExtraTrees over grouped-CV accuracy and has a repeated CLI smoke; pruning, retained objective-error details, and broader candidates remain unsupported.
+> **Status: PARTIAL (2026-10-07).** Versioned HyperOptX search is wired for RandomForest/ExtraTrees over grouped-CV accuracy with repeated CLI smokes and opt-in fold-level pruning; research results on the canonical corpus, retained objective-error details, and broader candidates remain unsupported.
 
 **Goal:** State the current implementation and evidence boundary for hyperparameter search.
 **Builds on:** [00](../../00-scope-and-traceability.md) — the project is supervised 4×4 2048 policy learning, and framework evaluation is a separate research track.
@@ -9,7 +9,7 @@
 
 ## Decision and evidence
 
-**This plan treats grouped-CV search integration as implemented with bounded scope.** The `train` command reads schema-v1 JSON or `--tune-trials`, searches `n_estimators` and `max_depth` for RandomForest or ExtraTrees, evaluates root grouped-CV accuracy, and saves the study. Trials run serially with pruning disabled. This is exploratory model tuning; no general AutoML claim follows.
+**This plan treats grouped-CV search integration as implemented with bounded scope.** The `train` command reads schema-v1 JSON or `--tune-trials`, searches `n_estimators` and `max_depth` for RandomForest or ExtraTrees, evaluates root grouped-CV accuracy, and saves the study. Trials run serially; fold-level median pruning is opt-in through a `pruner` in the search configuration (default off). This is exploratory model tuning; no general AutoML claim follows.
 
 ## 1. Purpose
 
@@ -37,7 +37,7 @@ flowchart TD
     Best --> |Best Params| Model[Final AutoML Fit]
 ```
 
-Each objective returns one completed grouped-CV accuracy value. Intermediate pruning is not wired; the root explicitly disables the framework's separate pruner flag.
+Each objective returns one completed grouped-CV accuracy value. When the search configuration has a `pruner`, the objective also reports the running-mean fold accuracy after every fold and stops early when the pruner says so; otherwise pruning is disabled.
 
 ## 3. Search Space Definition
 
@@ -66,7 +66,9 @@ flowchart TD
     Trial[Trial Running]
     Trial --> Objective[Compute complete grouped-CV score]
     Objective --> Record[Record scalar trial result]
-    Unsupported[No intermediate-reporting hook] --> Disabled[Root sets pruning=false]
+    Trial --> Fold[Report running-mean fold accuracy] --> Pruner{Pruner configured?}
+    Pruner -->|yes, prune| Stop[Stop trial; record pruned]
+    Pruner -->|no| Objective
 ```
 
 ## 6. Search Configuration
@@ -80,7 +82,8 @@ let mut opt_config = OptimizationConfig::default()
     .with_sampler(SamplerType::TPE)
     .with_metric("grouped_cv_accuracy");
 opt_config.n_jobs = 1;       // HyperOptX objective calls are currently serial
-opt_config.pruning = false;  // no intermediate objective-reporting hook
+opt_config.pruning = false;  // true only when the search config carries a `pruner`
+// optimizer.optimize_with_pruner(PrunerConfig::default(), |params, reporter| { ... reporter.report(fold, running_accuracy) ... })
 
 let search_space = SearchSpace::new()
     .int("n_estimators", 50, 300)
@@ -110,16 +113,16 @@ flowchart LR
 
 ## 9. Next Steps
 
-The root integration maps sampled `n_estimators` and `max_depth` into grouped-CV fitting for RandomForest and ExtraTrees. The optimizer objective returns a completed scalar score, so intermediate reporting/pruning is unavailable; broader model-specific parameters are not wired.
+The root integration maps sampled `n_estimators` and `max_depth` into grouped-CV fitting for RandomForest and ExtraTrees. Intermediate reporting/pruning is available through the AutoML `optimize_with_pruner` API (unpublished local commit); broader model-specific parameters are not wired.
 
 1. Preserve the exact search configuration, seed, grouped-CV score, and study artifact for each run.
 2. Expand to other candidates only with supported model-specific parameters and probability contracts.
-3. Add pruning only when trials expose comparable intermediate metrics.
+3. Enable pruning for model selection only after pruned and unpruned search are compared on the real corpus (see #069).
 
 ## Implementation Record
 
 - HyperOptX trains grouped-CV objectives for RandomForest/ExtraTrees and applies the selected integer parameters to final fitting. It saves a study artifact and records configuration/seed data in the manifest. The retained two-trial/two-fold synthetic smoke ran twice with matching parameters, scores, and 16-row held-out predictions (accuracy 0.3125, macro-F1 0.2053); this is wiring evidence only.
-- Pruning is disabled because there is no intermediate-reporting hook. The pinned optimizer marks objective errors as pruned trials with a worst-value score but does not retain the error text in `TrialResult`; trial failure diagnostics remain limited. No best configuration is claimed beyond each exploratory run.
+- Pruning is opt-in. The pinned `HyperOptX` also ignored `n_startup_trials` for TPE (hard-coded 10 random startup trials), now fixed in the same local AutoML branch; the root passes `max(1, n_trials / 2)`, which changes `--tune-trials` behaviour for budgets below 20 relative to the 2026-09-27 smoke. The pinned optimizer marks objective errors as pruned trials with a worst-value score but does not retain the error text in `TrialResult`; trial failure diagnostics remain limited. No best configuration is claimed beyond each exploratory run.
 
 ---
 

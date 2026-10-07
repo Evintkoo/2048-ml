@@ -1,0 +1,320 @@
+{
+  "automl_commit": "b4b038ef2dd69213555f7dcd6c9f2caefa8397a3",
+  "component_seeds": {
+    "cross_validation": 90632,
+    "data_sampling": 90631,
+    "game_base": 90628,
+    "hyperopt": 90630,
+    "training": 90628
+  },
+  "created_utc": "2026-10-07T11:59:12.088951+00:00",
+  "cv_folds": 4,
+  "dataset_schema": "2048-action-policy-v2",
+  "development_fraction": 0.8,
+  "global_seed": 90628,
+  "grouped_cv_evaluation": {
+    "fold_accuracy": [
+      0.25,
+      0.5,
+      0.1875,
+      0.125
+    ],
+    "fold_classification_metrics": [
+      {
+        "accuracy": 0.25,
+        "confusion_matrix_actual_rows_predicted_columns": [
+          [
+            0,
+            2,
+            2,
+            0
+          ],
+          [
+            0,
+            2,
+            1,
+            1
+          ],
+          [
+            1,
+            2,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            2,
+            1
+          ]
+        ],
+        "macro_f1": 0.22424242424242424,
+        "macro_precision": 0.23809523809523808,
+        "macro_recall": 0.25,
+        "n_rows": 16,
+        "per_action_f1": [
+          0.0,
+          0.36363636363636365,
+          0.2,
+          0.3333333333333333
+        ]
+      },
+      {
+        "accuracy": 0.5,
+        "confusion_matrix_actual_rows_predicted_columns": [
+          [
+            0,
+            2,
+            1,
+            1
+          ],
+          [
+            0,
+            3,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            1,
+            3
+          ],
+          [
+            0,
+            0,
+            0,
+            4
+          ]
+        ],
+        "macro_f1": 0.40384615384615374,
+        "macro_precision": 0.3861111111111111,
+        "macro_recall": 0.5,
+        "n_rows": 16,
+        "per_action_f1": [
+          0.0,
+          0.6666666666666665,
+          0.3333333333333333,
+          0.6153846153846153
+        ]
+      },
+      {
+        "accuracy": 0.1875,
+        "confusion_matrix_actual_rows_predicted_columns": [
+          [
+            0,
+            1,
+            2,
+            1
+          ],
+          [
+            0,
+            2,
+            2,
+            0
+          ],
+          [
+            0,
+            1,
+            1,
+            2
+          ],
+          [
+            0,
+            2,
+            2,
+            0
+          ]
+        ],
+        "macro_f1": 0.14545454545454545,
+        "macro_precision": 0.11904761904761904,
+        "macro_recall": 0.1875,
+        "n_rows": 16,
+        "per_action_f1": [
+          0.0,
+          0.4,
+          0.18181818181818182,
+          0.0
+        ]
+      },
+      {
+        "accuracy": 0.125,
+        "confusion_matrix_actual_rows_predicted_columns": [
+          [
+            0,
+            1,
+            0,
+            3
+          ],
+          [
+            0,
+            0,
+            0,
+            4
+          ],
+          [
+            0,
+            2,
+            0,
+            2
+          ],
+          [
+            0,
+            2,
+            0,
+            2
+          ]
+        ],
+        "macro_f1": 0.06666666666666667,
+        "macro_precision": 0.045454545454545456,
+        "macro_recall": 0.125,
+        "n_rows": 16,
+        "per_action_f1": [
+          0.0,
+          0.0,
+          0.0,
+          0.26666666666666666
+        ]
+      }
+    ],
+    "mean_accuracy": 0.265625,
+    "mean_macro_f1": 0.2100524475524475,
+    "n_splits": 4,
+    "std_accuracy": 0.14235052467412967,
+    "std_macro_f1": 0.12498972673102844,
+    "strategy": "GroupKFold"
+  },
+  "held_out_evaluation": {
+    "accuracy": 0.3125,
+    "actions": [
+      "up",
+      "down",
+      "left",
+      "right"
+    ],
+    "confusion_matrix_actual_rows_predicted_columns": [
+      [
+        0,
+        0,
+        0,
+        4
+      ],
+      [
+        0,
+        4,
+        0,
+        0
+      ],
+      [
+        0,
+        2,
+        1,
+        1
+      ],
+      [
+        1,
+        3,
+        0,
+        0
+      ]
+    ],
+    "game_ids": [
+      8,
+      9
+    ],
+    "interpretation": "development diagnostic on chronological held-out games; not a confirmatory policy-quality estimate",
+    "macro_f1": 0.25384615384615383,
+    "macro_precision": 0.3611111111111111,
+    "macro_recall": 0.3125,
+    "n_rows": 16,
+    "per_action_f1": [
+      0.0,
+      0.6153846153846153,
+      0.4,
+      0.0
+    ],
+    "predictions_csv": "reports/configuration_smokes/2026-10-07/policy.model.holdout-predictions.csv",
+    "predictions_csv_sha256": "2ca84c9a1dcf3fdd90c4569ad29ce6d5996ae0aab4fb014af8e04a1351869856"
+  },
+  "hyperparameter_optimization": {
+    "cv_folds": 4,
+    "cv_strategy": "GroupKFold",
+    "direction": "maximize",
+    "enabled": true,
+    "input_config": null,
+    "input_config_sha256": null,
+    "n_jobs": 1,
+    "n_startup_trials": 6,
+    "n_trials": 12,
+    "objective": "grouped_cv_accuracy",
+    "optimizer": "HyperOptX",
+    "pruner": {
+      "api": "HyperOptX::optimize_with_pruner (AutoML feature/intermediate-reporting-pruning)",
+      "enabled": true,
+      "kind": "median",
+      "n_startup_trials": 2,
+      "n_warmup_steps": 0,
+      "pruned_trials": 7,
+      "reported_value": "running mean of fold accuracy; maximize",
+      "step": "grouped-CV fold index"
+    },
+    "sampler": "tpe",
+    "schema_version": 1,
+    "search_space": {
+      "max_depth": {
+        "high": 6,
+        "low": 1
+      },
+      "n_estimators": {
+        "high": 12,
+        "low": 2
+      },
+      "n_trials": 12,
+      "pruner": {
+        "kind": "median",
+        "n_startup_trials": 2,
+        "n_warmup_steps": 0
+      },
+      "sampler": "tpe",
+      "schema_version": 1
+    },
+    "seed": 90630,
+    "selected_parameters": {
+      "max_depth": 2,
+      "n_estimators": 2
+    }
+  },
+  "manifest_schema": "game2048-ml.training-run",
+  "manifest_schema_version": 1,
+  "metadata": "reports/configuration_smokes/2026-09-27/synthetic-metadata.csv",
+  "metadata_sha256": "74494588cc8bf47c7eabedcef1bc451d588017e2e382d1d38905dadc60620228",
+  "model": "random_forest",
+  "model_artifact": "reports/configuration_smokes/2026-10-07/policy.model.json",
+  "model_artifact_sha256": "d0b49d02402be56ef59c52899af91a9a6e8b658cc41318fa3af88f76b0864f88",
+  "project_version": "0.1.0",
+  "selected_max_depth": 2,
+  "selected_n_estimators": 2,
+  "source_revision": "c03e74816de9ea7694d607baef5453f45d774613",
+  "state_feature_count": 17,
+  "study_artifact": "reports/configuration_smokes/2026-10-07/policy.model.study.json",
+  "training_config": "reports/configuration_smokes/2026-10-07/training-config.yaml",
+  "training_config_sha256": "01c92ccdfe35e92c8508172428d54258f2ef9c7dd4471ce552edd17f4fcce193",
+  "training_configuration": {
+    "cv_folds": 4,
+    "cv_strategy": "GroupKFold",
+    "development_fraction": 0.8,
+    "early_stopping_enabled": false,
+    "feature_preprocessing": "canonical state encoder; deterministic scaling",
+    "final_fit_seed": 90628,
+    "model": "random_forest",
+    "schema_version": 1,
+    "selected_max_depth": 2,
+    "selected_n_estimators": 2,
+    "state_feature_count": 17,
+    "target_column": "action",
+    "task_type": "MultiClassification"
+  },
+  "training_data": "reports/configuration_smokes/2026-09-27/synthetic-training.csv",
+  "training_data_sha256": "490b916e326306d8e2e23e394d4dbacc915a3de44cbf999dfd2cdad8c7ee9d52",
+  "tune_trials": 12
+}

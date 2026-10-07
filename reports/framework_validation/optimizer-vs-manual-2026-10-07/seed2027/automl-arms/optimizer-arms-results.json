@@ -1,0 +1,1346 @@
+[
+  {
+    "arms": [
+      {
+        "arm": "automl_tpe",
+        "fits_run": 6,
+        "outer_test": {
+          "accuracy": 1.0,
+          "confusion_matrix": [
+            [
+              10,
+              0,
+              0
+            ],
+            [
+              0,
+              10,
+              0
+            ],
+            [
+              0,
+              0,
+              10
+            ]
+          ],
+          "macro_f1": 1.0,
+          "model_file": "reports/framework_validation/optimizer-vs-manual-2026-10-07/seed2027/automl-arms/iris/random_forest/automl_tpe/model.json",
+          "n_rows": 30,
+          "predict_seconds": 0.001281209,
+          "predictions_file": "reports/framework_validation/optimizer-vs-manual-2026-10-07/seed2027/automl-arms/iris/random_forest/automl_tpe/predictions.csv",
+          "predictions_sha256": "c741f734df0024d4dd6d33cb564e4cb7c35e64804a4c55e1cef0d85039772d07"
+        },
+        "search_wall_seconds": 0.302739291,
+        "selected_configuration": {
+          "max_depth": 8,
+          "n_estimators": 64,
+          "validation_accuracy": 1.0
+        },
+        "trials": [
+          {
+            "fit_and_validation_predict_seconds": 0.048391583,
+            "max_depth": 8,
+            "n_estimators": 64,
+            "trial": 0,
+            "validation_accuracy": 1.0,
+            "validation_macro_f1": 1.0
+          },
+          {
+            "fit_and_validation_predict_seconds": 0.024051708,
+            "max_depth": 4,
+            "n_estimators": 64,
+            "trial": 1,
+            "validation_accuracy": 1.0,
+            "validation_macro_f1": 1.0
+          },
+          {
+            "fit_and_validation_predict_seconds": 0.090512833,
+            "max_depth": 4,
+            "n_estimators": 32,
+            "trial": 2,
+            "validation_accuracy": 1.0,
+            "validation_macro_f1": 1.0
+          },
+          {
+            "fit_and_validation_predict_seconds": 0.01843325,
+            "max_depth": 8,
+            "n_estimators": 64,
+            "trial": 3,
+            "validation_accuracy": 1.0,
+            "validation_macro_f1": 1.0
+          },
+          {
+            "fit_and_validation_predict_seconds": 0.017931583,
+            "max_depth": 8,
+            "n_estimators": 64,
+            "trial": 4,
+            "validation_accuracy": 1.0,
+            "validation_macro_f1": 1.0
+          },
+          {
+            "fit_and_validation_predict_seconds": 0.102822833,
+            "max_depth": 4,
+            "n_estimators": 64,
+            "trial": 5,
+            "validation_accuracy": 1.0,
+            "validation_macro_f1": 1.0
+          }
+        ],
+        "trials_used": 6,
+        "unique_configurations": 3
+      },
+      {
+        "arm": "automl_random",
+        "fits_run": 6,
+        "outer_test": {
+          "accuracy": 1.0,
+          "confusion_matrix": [
+            [
+              10,
+              0,
+              0
+            ],
+            [
+              0,
+              10,
+              0
+            ],
+            [
+              0,
+              0,
+              10
+            ]
+          ],
+          "macro_f1": 1.0,
+          "model_file": "reports/framework_validation/optimizer-vs-manual-2026-10-07/seed2027/automl-arms/iris/random_forest/automl_random/model.json",
+          "n_rows": 30,
+          "predict_seconds": 0.079753417,
+          "predictions_file": "reports/framework_validation/optimizer-vs-manual-2026-10-07/seed2027/automl-arms/iris/random_forest/automl_random/predictions.csv",
+          "predictions_sha256": "c741f734df0024d4dd6d33cb564e4cb7c35e64804a4c55e1cef0d85039772d07"
+        },
+        "search_wall_seconds": 0.4360455,
+        "selected_configuration": {
+          "max_depth": 8,
+          "n_estimators": 64,
+          "validation_accuracy": 1.0
+        },
+        "trials": [
+          {
+            "fit_and_validation_predict_seconds": 0.116647459,
+            "max_depth": 8,
+            "n_estimators": 64,
+            "trial": 0,
+            "validation_accuracy": 1.0,
+            "validation_macro_f1": 1.0
+          },
+          {
+            "fit_and_validation_predict_seconds": 0.023911,
+            "max_depth": 4,
+            "n_estimators": 64,
+            "trial": 1,
+            "validation_accuracy": 1.0,
+            "validation_macro_f1": 1.0
+          },
+          {
+            "fit_and_validation_predict_seconds": 0.083422167,
+            "max_depth": 4,
+            "n_estimators": 32,
+            "trial": 2,
+            "validation_accuracy": 1.0,
+            "validation_macro_f1": 1.0
+          },
+          {
+            "fit_and_validation_predict_seconds": 0.060853542,
+            "max_depth": 4,
+            "n_estimators": 16,
+            "trial": 3,
+            "validation_accuracy": 1.0,
+            "validation_macro_f1": 1.0
+          },
+          {
+            "fit_and_validation_predict_seconds": 0.022956417,
+            "max_depth": 8,
+            "n_estimators": 64,
+            "trial": 4,
+            "validation_accuracy": 1.0,
+            "validation_macro_f1": 1.0
+          },
+          {
+            "fit_and_validation_predict_seconds": 0.12815775,
+            "max_depth": 8,
+            "n_estimators": 64,
+            "trial": 5,
+            "validation_accuracy": 1.0,
+            "validation_macro_f1": 1.0
+          }
+        ],
+        "trials_used": 6,
+        "unique_configurations": 4
+      },
+      {
+        "arm": "manual_default",
+        "fits_run": 1,
+        "outer_test": {
+          "accuracy": 0.9666666666666667,
+          "confusion_matrix": [
+            [
+              10,
+              0,
+              0
+            ],
+            [
+              0,
+              10,
+              0
+            ],
+            [
+              0,
+              1,
+              9
+            ]
+          ],
+          "macro_f1": 0.9665831244778613,
+          "model_file": "reports/framework_validation/optimizer-vs-manual-2026-10-07/seed2027/automl-arms/iris/random_forest/manual_default/model.json",
+          "n_rows": 30,
+          "predict_seconds": 0.027719042,
+          "predictions_file": "reports/framework_validation/optimizer-vs-manual-2026-10-07/seed2027/automl-arms/iris/random_forest/manual_default/predictions.csv",
+          "predictions_sha256": "9f78fe4184cda2675f6266aa2e7ff4ff6cbd19c28a32ff0e876fb9dfcdf46738"
+        },
+        "search_wall_seconds": 0.155027208,
+        "selected_configuration": {
+          "max_depth": 8,
+          "n_estimators": 32,
+          "validation_accuracy": 1.0
+        },
+        "trials": [
+          {
+            "fit_and_validation_predict_seconds": 0.155027208,
+            "max_depth": 8,
+            "n_estimators": 32,
+            "trial": 0,
+            "validation_accuracy": 1.0,
+            "validation_macro_f1": 1.0
+          }
+        ],
+        "trials_used": 1,
+        "unique_configurations": 1
+      }
+    ],
+    "dataset": "iris",
+    "model": "random_forest",
+    "seed": 3027
+  },
+  {
+    "arms": [
+      {
+        "arm": "automl_tpe",
+        "fits_run": 6,
+        "outer_test": {
+          "accuracy": 1.0,
+          "confusion_matrix": [
+            [
+              10,
+              0,
+              0
+            ],
+            [
+              0,
+              10,
+              0
+            ],
+            [
+              0,
+              0,
+              10
+            ]
+          ],
+          "macro_f1": 1.0,
+          "model_file": "reports/framework_validation/optimizer-vs-manual-2026-10-07/seed2027/automl-arms/iris/extra_trees/automl_tpe/model.json",
+          "n_rows": 30,
+          "predict_seconds": 0.000150542,
+          "predictions_file": "reports/framework_validation/optimizer-vs-manual-2026-10-07/seed2027/automl-arms/iris/extra_trees/automl_tpe/predictions.csv",
+          "predictions_sha256": "c741f734df0024d4dd6d33cb564e4cb7c35e64804a4c55e1cef0d85039772d07"
+        },
+        "search_wall_seconds": 0.049626375,
+        "selected_configuration": {
+          "max_depth": 8,
+          "n_estimators": 16,
+          "validation_accuracy": 1.0
+        },
+        "trials": [
+          {
+            "fit_and_validation_predict_seconds": 0.022802333,
+            "max_depth": 8,
+            "n_estimators": 16,
+            "trial": 0,
+            "validation_accuracy": 1.0,
+            "validation_macro_f1": 1.0
+          },
+          {
+            "fit_and_validation_predict_seconds": 0.004885709,
+            "max_depth": 8,
+            "n_estimators": 16,
+            "trial": 1,
+            "validation_accuracy": 1.0,
+            "validation_macro_f1": 1.0
+          },
+          {
+            "fit_and_validation_predict_seconds": 0.011669291,
+            "max_depth": 4,
+            "n_estimators": 64,
+            "trial": 2,
+            "validation_accuracy": 0.9166666666666666,
+            "validation_macro_f1": 0.9153439153439153
+          },
+          {
+            "fit_and_validation_predict_seconds": 0.002778875,
+            "max_depth": 8,
+            "n_estimators": 16,
+            "trial": 3,
+            "validation_accuracy": 1.0,
+            "validation_macro_f1": 1.0
+          },
+          {
+            "fit_and_validation_predict_seconds": 0.002901083,
+            "max_depth": 8,
+            "n_estimators": 16,
+            "trial": 4,
+            "validation_accuracy": 1.0,
+            "validation_macro_f1": 1.0
+          },
+          {
+            "fit_and_validation_predict_seconds": 0.004036834,
+            "max_depth": 8,
+            "n_estimators": 16,
+            "trial": 5,
+            "validation_accuracy": 1.0,
+            "validation_macro_f1": 1.0
+          }
+        ],
+        "trials_used": 6,
+        "unique_configurations": 2
+      },
+      {
+        "arm": "automl_random",
+        "fits_run": 6,
+        "outer_test": {
+          "accuracy": 1.0,
+          "confusion_matrix": [
+            [
+              10,
+              0,
+              0
+            ],
+            [
+              0,
+              10,
+              0
+            ],
+            [
+              0,
+              0,
+              10
+            ]
+          ],
+          "macro_f1": 1.0,
+          "model_file": "reports/framework_validation/optimizer-vs-manual-2026-10-07/seed2027/automl-arms/iris/extra_trees/automl_random/model.json",
+          "n_rows": 30,
+          "predict_seconds": 0.003273333,
+          "predictions_file": "reports/framework_validation/optimizer-vs-manual-2026-10-07/seed2027/automl-arms/iris/extra_trees/automl_random/predictions.csv",
+          "predictions_sha256": "c741f734df0024d4dd6d33cb564e4cb7c35e64804a4c55e1cef0d85039772d07"
+        },
+        "search_wall_seconds": 0.037515708,
+        "selected_configuration": {
+          "max_depth": 8,
+          "n_estimators": 16,
+          "validation_accuracy": 1.0
+        },
+        "trials": [
+          {
+            "fit_and_validation_predict_seconds": 0.004674166,
+            "max_depth": 8,
+            "n_estimators": 16,
+            "trial": 0,
+            "validation_accuracy": 1.0,
+            "validation_macro_f1": 1.0
+          },
+          {
+            "fit_and_validation_predict_seconds": 0.008029625,
+            "max_depth": 8,
+            "n_estimators": 16,
+            "trial": 1,
+            "validation_accuracy": 1.0,
+            "validation_macro_f1": 1.0
+          },
+          {
+            "fit_and_validation_predict_seconds": 0.0069885,
+            "max_depth": 4,
+            "n_estimators": 64,
+            "trial": 2,
+            "validation_accuracy": 0.9166666666666666,
+            "validation_macro_f1": 0.9153439153439153
+          },
+          {
+            "fit_and_validation_predict_seconds": 0.006981084,
+            "max_depth": 4,
+            "n_estimators": 16,
+            "trial": 3,
+            "validation_accuracy": 1.0,
+            "validation_macro_f1": 1.0
+          },
+          {
+            "fit_and_validation_predict_seconds": 0.003899875,
+            "max_depth": 4,
+            "n_estimators": 32,
+            "trial": 4,
+            "validation_accuracy": 0.9166666666666666,
+            "validation_macro_f1": 0.9153439153439153
+          },
+          {
+            "fit_and_validation_predict_seconds": 0.00686725,
+            "max_depth": 4,
+            "n_estimators": 64,
+            "trial": 5,
+            "validation_accuracy": 0.9166666666666666,
+            "validation_macro_f1": 0.9153439153439153
+          }
+        ],
+        "trials_used": 6,
+        "unique_configurations": 4
+      },
+      {
+        "arm": "manual_default",
+        "fits_run": 1,
+        "outer_test": {
+          "accuracy": 1.0,
+          "confusion_matrix": [
+            [
+              10,
+              0,
+              0
+            ],
+            [
+              0,
+              10,
+              0
+            ],
+            [
+              0,
+              0,
+              10
+            ]
+          ],
+          "macro_f1": 1.0,
+          "model_file": "reports/framework_validation/optimizer-vs-manual-2026-10-07/seed2027/automl-arms/iris/extra_trees/manual_default/model.json",
+          "n_rows": 30,
+          "predict_seconds": 0.000778833,
+          "predictions_file": "reports/framework_validation/optimizer-vs-manual-2026-10-07/seed2027/automl-arms/iris/extra_trees/manual_default/predictions.csv",
+          "predictions_sha256": "c741f734df0024d4dd6d33cb564e4cb7c35e64804a4c55e1cef0d85039772d07"
+        },
+        "search_wall_seconds": 0.012781875,
+        "selected_configuration": {
+          "max_depth": 8,
+          "n_estimators": 32,
+          "validation_accuracy": 1.0
+        },
+        "trials": [
+          {
+            "fit_and_validation_predict_seconds": 0.012781875,
+            "max_depth": 8,
+            "n_estimators": 32,
+            "trial": 0,
+            "validation_accuracy": 1.0,
+            "validation_macro_f1": 1.0
+          }
+        ],
+        "trials_used": 1,
+        "unique_configurations": 1
+      }
+    ],
+    "dataset": "iris",
+    "model": "extra_trees",
+    "seed": 4027
+  },
+  {
+    "arms": [
+      {
+        "arm": "automl_tpe",
+        "fits_run": 6,
+        "outer_test": {
+          "accuracy": 0.9722222222222222,
+          "confusion_matrix": [
+            [
+              12,
+              0,
+              0
+            ],
+            [
+              0,
+              13,
+              1
+            ],
+            [
+              0,
+              0,
+              10
+            ]
+          ],
+          "macro_f1": 0.9717813051146384,
+          "model_file": "reports/framework_validation/optimizer-vs-manual-2026-10-07/seed2027/automl-arms/wine/random_forest/automl_tpe/model.json",
+          "n_rows": 36,
+          "predict_seconds": 0.001828042,
+          "predictions_file": "reports/framework_validation/optimizer-vs-manual-2026-10-07/seed2027/automl-arms/wine/random_forest/automl_tpe/predictions.csv",
+          "predictions_sha256": "9d310cfdd74219eb1a8cbf466def2f7cb4aebbe7a600f8d22aed7ea10ec44bee"
+        },
+        "search_wall_seconds": 0.411531667,
+        "selected_configuration": {
+          "max_depth": 4,
+          "n_estimators": 64,
+          "validation_accuracy": 1.0
+        },
+        "trials": [
+          {
+            "fit_and_validation_predict_seconds": 0.039355667,
+            "max_depth": 4,
+            "n_estimators": 64,
+            "trial": 0,
+            "validation_accuracy": 1.0,
+            "validation_macro_f1": 1.0
+          },
+          {
+            "fit_and_validation_predict_seconds": 0.230324,
+            "max_depth": 4,
+            "n_estimators": 64,
+            "trial": 1,
+            "validation_accuracy": 1.0,
+            "validation_macro_f1": 1.0
+          },
+          {
+            "fit_and_validation_predict_seconds": 0.018237625,
+            "max_depth": 4,
+            "n_estimators": 16,
+            "trial": 2,
+            "validation_accuracy": 1.0,
+            "validation_macro_f1": 1.0
+          },
+          {
+            "fit_and_validation_predict_seconds": 0.044604292,
+            "max_depth": 4,
+            "n_estimators": 64,
+            "trial": 3,
+            "validation_accuracy": 1.0,
+            "validation_macro_f1": 1.0
+          },
+          {
+            "fit_and_validation_predict_seconds": 0.040828709,
+            "max_depth": 4,
+            "n_estimators": 64,
+            "trial": 4,
+            "validation_accuracy": 1.0,
+            "validation_macro_f1": 1.0
+          },
+          {
+            "fit_and_validation_predict_seconds": 0.037684542,
+            "max_depth": 4,
+            "n_estimators": 64,
+            "trial": 5,
+            "validation_accuracy": 1.0,
+            "validation_macro_f1": 1.0
+          }
+        ],
+        "trials_used": 6,
+        "unique_configurations": 2
+      },
+      {
+        "arm": "automl_random",
+        "fits_run": 6,
+        "outer_test": {
+          "accuracy": 0.9722222222222222,
+          "confusion_matrix": [
+            [
+              12,
+              0,
+              0
+            ],
+            [
+              0,
+              13,
+              1
+            ],
+            [
+              0,
+              0,
+              10
+            ]
+          ],
+          "macro_f1": 0.9717813051146384,
+          "model_file": "reports/framework_validation/optimizer-vs-manual-2026-10-07/seed2027/automl-arms/wine/random_forest/automl_random/model.json",
+          "n_rows": 36,
+          "predict_seconds": 0.001110041,
+          "predictions_file": "reports/framework_validation/optimizer-vs-manual-2026-10-07/seed2027/automl-arms/wine/random_forest/automl_random/predictions.csv",
+          "predictions_sha256": "9d310cfdd74219eb1a8cbf466def2f7cb4aebbe7a600f8d22aed7ea10ec44bee"
+        },
+        "search_wall_seconds": 0.277306292,
+        "selected_configuration": {
+          "max_depth": 4,
+          "n_estimators": 64,
+          "validation_accuracy": 1.0
+        },
+        "trials": [
+          {
+            "fit_and_validation_predict_seconds": 0.048611125,
+            "max_depth": 4,
+            "n_estimators": 64,
+            "trial": 0,
+            "validation_accuracy": 1.0,
+            "validation_macro_f1": 1.0
+          },
+          {
+            "fit_and_validation_predict_seconds": 0.053407792,
+            "max_depth": 4,
+            "n_estimators": 64,
+            "trial": 1,
+            "validation_accuracy": 1.0,
+            "validation_macro_f1": 1.0
+          },
+          {
+            "fit_and_validation_predict_seconds": 0.02134575,
+            "max_depth": 4,
+            "n_estimators": 16,
+            "trial": 2,
+            "validation_accuracy": 1.0,
+            "validation_macro_f1": 1.0
+          },
+          {
+            "fit_and_validation_predict_seconds": 0.055318083,
+            "max_depth": 8,
+            "n_estimators": 64,
+            "trial": 3,
+            "validation_accuracy": 1.0,
+            "validation_macro_f1": 1.0
+          },
+          {
+            "fit_and_validation_predict_seconds": 0.030907208,
+            "max_depth": 8,
+            "n_estimators": 16,
+            "trial": 4,
+            "validation_accuracy": 1.0,
+            "validation_macro_f1": 1.0
+          },
+          {
+            "fit_and_validation_predict_seconds": 0.067620458,
+            "max_depth": 8,
+            "n_estimators": 64,
+            "trial": 5,
+            "validation_accuracy": 1.0,
+            "validation_macro_f1": 1.0
+          }
+        ],
+        "trials_used": 6,
+        "unique_configurations": 4
+      },
+      {
+        "arm": "manual_default",
+        "fits_run": 1,
+        "outer_test": {
+          "accuracy": 0.9722222222222222,
+          "confusion_matrix": [
+            [
+              12,
+              0,
+              0
+            ],
+            [
+              0,
+              13,
+              1
+            ],
+            [
+              0,
+              0,
+              10
+            ]
+          ],
+          "macro_f1": 0.9717813051146384,
+          "model_file": "reports/framework_validation/optimizer-vs-manual-2026-10-07/seed2027/automl-arms/wine/random_forest/manual_default/model.json",
+          "n_rows": 36,
+          "predict_seconds": 0.000506292,
+          "predictions_file": "reports/framework_validation/optimizer-vs-manual-2026-10-07/seed2027/automl-arms/wine/random_forest/manual_default/predictions.csv",
+          "predictions_sha256": "9d310cfdd74219eb1a8cbf466def2f7cb4aebbe7a600f8d22aed7ea10ec44bee"
+        },
+        "search_wall_seconds": 0.018494542,
+        "selected_configuration": {
+          "max_depth": 8,
+          "n_estimators": 32,
+          "validation_accuracy": 1.0
+        },
+        "trials": [
+          {
+            "fit_and_validation_predict_seconds": 0.018494542,
+            "max_depth": 8,
+            "n_estimators": 32,
+            "trial": 0,
+            "validation_accuracy": 1.0,
+            "validation_macro_f1": 1.0
+          }
+        ],
+        "trials_used": 1,
+        "unique_configurations": 1
+      }
+    ],
+    "dataset": "wine",
+    "model": "random_forest",
+    "seed": 3028
+  },
+  {
+    "arms": [
+      {
+        "arm": "automl_tpe",
+        "fits_run": 6,
+        "outer_test": {
+          "accuracy": 0.9722222222222222,
+          "confusion_matrix": [
+            [
+              12,
+              0,
+              0
+            ],
+            [
+              0,
+              13,
+              1
+            ],
+            [
+              0,
+              0,
+              10
+            ]
+          ],
+          "macro_f1": 0.9717813051146384,
+          "model_file": "reports/framework_validation/optimizer-vs-manual-2026-10-07/seed2027/automl-arms/wine/extra_trees/automl_tpe/model.json",
+          "n_rows": 36,
+          "predict_seconds": 0.021516709,
+          "predictions_file": "reports/framework_validation/optimizer-vs-manual-2026-10-07/seed2027/automl-arms/wine/extra_trees/automl_tpe/predictions.csv",
+          "predictions_sha256": "9d310cfdd74219eb1a8cbf466def2f7cb4aebbe7a600f8d22aed7ea10ec44bee"
+        },
+        "search_wall_seconds": 0.200952292,
+        "selected_configuration": {
+          "max_depth": 8,
+          "n_estimators": 64,
+          "validation_accuracy": 1.0
+        },
+        "trials": [
+          {
+            "fit_and_validation_predict_seconds": 0.017576208,
+            "max_depth": 8,
+            "n_estimators": 64,
+            "trial": 0,
+            "validation_accuracy": 1.0,
+            "validation_macro_f1": 1.0
+          },
+          {
+            "fit_and_validation_predict_seconds": 0.03940275,
+            "max_depth": 4,
+            "n_estimators": 16,
+            "trial": 1,
+            "validation_accuracy": 1.0,
+            "validation_macro_f1": 1.0
+          },
+          {
+            "fit_and_validation_predict_seconds": 0.018943167,
+            "max_depth": 8,
+            "n_estimators": 32,
+            "trial": 2,
+            "validation_accuracy": 1.0,
+            "validation_macro_f1": 1.0
+          },
+          {
+            "fit_and_validation_predict_seconds": 0.099476125,
+            "max_depth": 8,
+            "n_estimators": 64,
+            "trial": 3,
+            "validation_accuracy": 1.0,
+            "validation_macro_f1": 1.0
+          },
+          {
+            "fit_and_validation_predict_seconds": 0.020103167,
+            "max_depth": 8,
+            "n_estimators": 64,
+            "trial": 4,
+            "validation_accuracy": 1.0,
+            "validation_macro_f1": 1.0
+          },
+          {
+            "fit_and_validation_predict_seconds": 0.004807,
+            "max_depth": 4,
+            "n_estimators": 16,
+            "trial": 5,
+            "validation_accuracy": 1.0,
+            "validation_macro_f1": 1.0
+          }
+        ],
+        "trials_used": 6,
+        "unique_configurations": 3
+      },
+      {
+        "arm": "automl_random",
+        "fits_run": 6,
+        "outer_test": {
+          "accuracy": 0.9722222222222222,
+          "confusion_matrix": [
+            [
+              12,
+              0,
+              0
+            ],
+            [
+              0,
+              13,
+              1
+            ],
+            [
+              0,
+              0,
+              10
+            ]
+          ],
+          "macro_f1": 0.9717813051146384,
+          "model_file": "reports/framework_validation/optimizer-vs-manual-2026-10-07/seed2027/automl-arms/wine/extra_trees/automl_random/model.json",
+          "n_rows": 36,
+          "predict_seconds": 0.003453875,
+          "predictions_file": "reports/framework_validation/optimizer-vs-manual-2026-10-07/seed2027/automl-arms/wine/extra_trees/automl_random/predictions.csv",
+          "predictions_sha256": "9d310cfdd74219eb1a8cbf466def2f7cb4aebbe7a600f8d22aed7ea10ec44bee"
+        },
+        "search_wall_seconds": 0.202458583,
+        "selected_configuration": {
+          "max_depth": 8,
+          "n_estimators": 64,
+          "validation_accuracy": 1.0
+        },
+        "trials": [
+          {
+            "fit_and_validation_predict_seconds": 0.027831958,
+            "max_depth": 8,
+            "n_estimators": 64,
+            "trial": 0,
+            "validation_accuracy": 1.0,
+            "validation_macro_f1": 1.0
+          },
+          {
+            "fit_and_validation_predict_seconds": 0.03146325,
+            "max_depth": 4,
+            "n_estimators": 16,
+            "trial": 1,
+            "validation_accuracy": 1.0,
+            "validation_macro_f1": 1.0
+          },
+          {
+            "fit_and_validation_predict_seconds": 0.018705167,
+            "max_depth": 8,
+            "n_estimators": 32,
+            "trial": 2,
+            "validation_accuracy": 1.0,
+            "validation_macro_f1": 1.0
+          },
+          {
+            "fit_and_validation_predict_seconds": 0.0643225,
+            "max_depth": 8,
+            "n_estimators": 32,
+            "trial": 3,
+            "validation_accuracy": 1.0,
+            "validation_macro_f1": 1.0
+          },
+          {
+            "fit_and_validation_predict_seconds": 0.016429042,
+            "max_depth": 4,
+            "n_estimators": 16,
+            "trial": 4,
+            "validation_accuracy": 1.0,
+            "validation_macro_f1": 1.0
+          },
+          {
+            "fit_and_validation_predict_seconds": 0.043610542,
+            "max_depth": 8,
+            "n_estimators": 64,
+            "trial": 5,
+            "validation_accuracy": 1.0,
+            "validation_macro_f1": 1.0
+          }
+        ],
+        "trials_used": 6,
+        "unique_configurations": 3
+      },
+      {
+        "arm": "manual_default",
+        "fits_run": 1,
+        "outer_test": {
+          "accuracy": 0.9722222222222222,
+          "confusion_matrix": [
+            [
+              12,
+              0,
+              0
+            ],
+            [
+              0,
+              13,
+              1
+            ],
+            [
+              0,
+              0,
+              10
+            ]
+          ],
+          "macro_f1": 0.9717813051146384,
+          "model_file": "reports/framework_validation/optimizer-vs-manual-2026-10-07/seed2027/automl-arms/wine/extra_trees/manual_default/model.json",
+          "n_rows": 36,
+          "predict_seconds": 0.006163375,
+          "predictions_file": "reports/framework_validation/optimizer-vs-manual-2026-10-07/seed2027/automl-arms/wine/extra_trees/manual_default/predictions.csv",
+          "predictions_sha256": "9d310cfdd74219eb1a8cbf466def2f7cb4aebbe7a600f8d22aed7ea10ec44bee"
+        },
+        "search_wall_seconds": 0.089086083,
+        "selected_configuration": {
+          "max_depth": 8,
+          "n_estimators": 32,
+          "validation_accuracy": 1.0
+        },
+        "trials": [
+          {
+            "fit_and_validation_predict_seconds": 0.089086083,
+            "max_depth": 8,
+            "n_estimators": 32,
+            "trial": 0,
+            "validation_accuracy": 1.0,
+            "validation_macro_f1": 1.0
+          }
+        ],
+        "trials_used": 1,
+        "unique_configurations": 1
+      }
+    ],
+    "dataset": "wine",
+    "model": "extra_trees",
+    "seed": 4028
+  },
+  {
+    "arms": [
+      {
+        "arm": "automl_tpe",
+        "fits_run": 6,
+        "outer_test": {
+          "accuracy": 0.9380530973451328,
+          "confusion_matrix": [
+            [
+              70,
+              1
+            ],
+            [
+              6,
+              36
+            ]
+          ],
+          "macro_f1": 0.9318866787221218,
+          "model_file": "reports/framework_validation/optimizer-vs-manual-2026-10-07/seed2027/automl-arms/breast_cancer_wisconsin_diagnostic/random_forest/automl_tpe/model.json",
+          "n_rows": 113,
+          "predict_seconds": 0.028283459,
+          "predictions_file": "reports/framework_validation/optimizer-vs-manual-2026-10-07/seed2027/automl-arms/breast_cancer_wisconsin_diagnostic/random_forest/automl_tpe/predictions.csv",
+          "predictions_sha256": "033a6d8824d56ea42d7a78145075ea61bf319f6a8b202c2255e3f6809ae05012"
+        },
+        "search_wall_seconds": 1.6668401670000002,
+        "selected_configuration": {
+          "max_depth": 4,
+          "n_estimators": 16,
+          "validation_accuracy": 0.9777777777777777
+        },
+        "trials": [
+          {
+            "fit_and_validation_predict_seconds": 0.10652775,
+            "max_depth": 4,
+            "n_estimators": 16,
+            "trial": 0,
+            "validation_accuracy": 0.9777777777777777,
+            "validation_macro_f1": 0.9760765550239234
+          },
+          {
+            "fit_and_validation_predict_seconds": 0.369727167,
+            "max_depth": 8,
+            "n_estimators": 64,
+            "trial": 1,
+            "validation_accuracy": 0.9777777777777777,
+            "validation_macro_f1": 0.9760765550239234
+          },
+          {
+            "fit_and_validation_predict_seconds": 0.496360958,
+            "max_depth": 8,
+            "n_estimators": 64,
+            "trial": 2,
+            "validation_accuracy": 0.9777777777777777,
+            "validation_macro_f1": 0.9760765550239234
+          },
+          {
+            "fit_and_validation_predict_seconds": 0.202207333,
+            "max_depth": 4,
+            "n_estimators": 16,
+            "trial": 3,
+            "validation_accuracy": 0.9777777777777777,
+            "validation_macro_f1": 0.9760765550239234
+          },
+          {
+            "fit_and_validation_predict_seconds": 0.121606375,
+            "max_depth": 4,
+            "n_estimators": 16,
+            "trial": 4,
+            "validation_accuracy": 0.9777777777777777,
+            "validation_macro_f1": 0.9760765550239234
+          },
+          {
+            "fit_and_validation_predict_seconds": 0.36979425,
+            "max_depth": 8,
+            "n_estimators": 64,
+            "trial": 5,
+            "validation_accuracy": 0.9777777777777777,
+            "validation_macro_f1": 0.9760765550239234
+          }
+        ],
+        "trials_used": 6,
+        "unique_configurations": 2
+      },
+      {
+        "arm": "automl_random",
+        "fits_run": 6,
+        "outer_test": {
+          "accuracy": 0.9380530973451328,
+          "confusion_matrix": [
+            [
+              70,
+              1
+            ],
+            [
+              6,
+              36
+            ]
+          ],
+          "macro_f1": 0.9318866787221218,
+          "model_file": "reports/framework_validation/optimizer-vs-manual-2026-10-07/seed2027/automl-arms/breast_cancer_wisconsin_diagnostic/random_forest/automl_random/model.json",
+          "n_rows": 113,
+          "predict_seconds": 0.001123583,
+          "predictions_file": "reports/framework_validation/optimizer-vs-manual-2026-10-07/seed2027/automl-arms/breast_cancer_wisconsin_diagnostic/random_forest/automl_random/predictions.csv",
+          "predictions_sha256": "033a6d8824d56ea42d7a78145075ea61bf319f6a8b202c2255e3f6809ae05012"
+        },
+        "search_wall_seconds": 2.033397125,
+        "selected_configuration": {
+          "max_depth": 4,
+          "n_estimators": 16,
+          "validation_accuracy": 0.9777777777777777
+        },
+        "trials": [
+          {
+            "fit_and_validation_predict_seconds": 0.11145925,
+            "max_depth": 4,
+            "n_estimators": 16,
+            "trial": 0,
+            "validation_accuracy": 0.9777777777777777,
+            "validation_macro_f1": 0.9760765550239234
+          },
+          {
+            "fit_and_validation_predict_seconds": 0.538428709,
+            "max_depth": 8,
+            "n_estimators": 64,
+            "trial": 1,
+            "validation_accuracy": 0.9777777777777777,
+            "validation_macro_f1": 0.9760765550239234
+          },
+          {
+            "fit_and_validation_predict_seconds": 0.42997075,
+            "max_depth": 8,
+            "n_estimators": 64,
+            "trial": 2,
+            "validation_accuracy": 0.9777777777777777,
+            "validation_macro_f1": 0.9760765550239234
+          },
+          {
+            "fit_and_validation_predict_seconds": 0.394775625,
+            "max_depth": 4,
+            "n_estimators": 64,
+            "trial": 3,
+            "validation_accuracy": 0.9777777777777777,
+            "validation_macro_f1": 0.9760765550239234
+          },
+          {
+            "fit_and_validation_predict_seconds": 0.372406667,
+            "max_depth": 8,
+            "n_estimators": 64,
+            "trial": 4,
+            "validation_accuracy": 0.9777777777777777,
+            "validation_macro_f1": 0.9760765550239234
+          },
+          {
+            "fit_and_validation_predict_seconds": 0.186237625,
+            "max_depth": 4,
+            "n_estimators": 16,
+            "trial": 5,
+            "validation_accuracy": 0.9777777777777777,
+            "validation_macro_f1": 0.9760765550239234
+          }
+        ],
+        "trials_used": 6,
+        "unique_configurations": 3
+      },
+      {
+        "arm": "manual_default",
+        "fits_run": 1,
+        "outer_test": {
+          "accuracy": 0.9380530973451328,
+          "confusion_matrix": [
+            [
+              70,
+              1
+            ],
+            [
+              6,
+              36
+            ]
+          ],
+          "macro_f1": 0.9318866787221218,
+          "model_file": "reports/framework_validation/optimizer-vs-manual-2026-10-07/seed2027/automl-arms/breast_cancer_wisconsin_diagnostic/random_forest/manual_default/model.json",
+          "n_rows": 113,
+          "predict_seconds": 0.00195325,
+          "predictions_file": "reports/framework_validation/optimizer-vs-manual-2026-10-07/seed2027/automl-arms/breast_cancer_wisconsin_diagnostic/random_forest/manual_default/predictions.csv",
+          "predictions_sha256": "033a6d8824d56ea42d7a78145075ea61bf319f6a8b202c2255e3f6809ae05012"
+        },
+        "search_wall_seconds": 0.387716083,
+        "selected_configuration": {
+          "max_depth": 8,
+          "n_estimators": 32,
+          "validation_accuracy": 0.9777777777777777
+        },
+        "trials": [
+          {
+            "fit_and_validation_predict_seconds": 0.387716083,
+            "max_depth": 8,
+            "n_estimators": 32,
+            "trial": 0,
+            "validation_accuracy": 0.9777777777777777,
+            "validation_macro_f1": 0.9760765550239234
+          }
+        ],
+        "trials_used": 1,
+        "unique_configurations": 1
+      }
+    ],
+    "dataset": "breast_cancer_wisconsin_diagnostic",
+    "model": "random_forest",
+    "seed": 3029
+  },
+  {
+    "arms": [
+      {
+        "arm": "automl_tpe",
+        "fits_run": 6,
+        "outer_test": {
+          "accuracy": 0.9469026548672567,
+          "confusion_matrix": [
+            [
+              70,
+              1
+            ],
+            [
+              5,
+              37
+            ]
+          ],
+          "macro_f1": 0.9419520547945206,
+          "model_file": "reports/framework_validation/optimizer-vs-manual-2026-10-07/seed2027/automl-arms/breast_cancer_wisconsin_diagnostic/extra_trees/automl_tpe/model.json",
+          "n_rows": 113,
+          "predict_seconds": 0.000654958,
+          "predictions_file": "reports/framework_validation/optimizer-vs-manual-2026-10-07/seed2027/automl-arms/breast_cancer_wisconsin_diagnostic/extra_trees/automl_tpe/predictions.csv",
+          "predictions_sha256": "3a826b18ef6ab0a0986bec82c7b4aa8317a340ad2242da10813efd517a503067"
+        },
+        "search_wall_seconds": 0.577678167,
+        "selected_configuration": {
+          "max_depth": 4,
+          "n_estimators": 64,
+          "validation_accuracy": 0.9555555555555556
+        },
+        "trials": [
+          {
+            "fit_and_validation_predict_seconds": 0.05654225,
+            "max_depth": 4,
+            "n_estimators": 64,
+            "trial": 0,
+            "validation_accuracy": 0.9555555555555556,
+            "validation_macro_f1": 0.9515086206896552
+          },
+          {
+            "fit_and_validation_predict_seconds": 0.071891584,
+            "max_depth": 4,
+            "n_estimators": 32,
+            "trial": 1,
+            "validation_accuracy": 0.9333333333333333,
+            "validation_macro_f1": 0.9282296650717703
+          },
+          {
+            "fit_and_validation_predict_seconds": 0.099423791,
+            "max_depth": 4,
+            "n_estimators": 64,
+            "trial": 2,
+            "validation_accuracy": 0.9555555555555556,
+            "validation_macro_f1": 0.9515086206896552
+          },
+          {
+            "fit_and_validation_predict_seconds": 0.0994825,
+            "max_depth": 4,
+            "n_estimators": 64,
+            "trial": 3,
+            "validation_accuracy": 0.9555555555555556,
+            "validation_macro_f1": 0.9515086206896552
+          },
+          {
+            "fit_and_validation_predict_seconds": 0.10984275,
+            "max_depth": 4,
+            "n_estimators": 64,
+            "trial": 4,
+            "validation_accuracy": 0.9555555555555556,
+            "validation_macro_f1": 0.9515086206896552
+          },
+          {
+            "fit_and_validation_predict_seconds": 0.139787792,
+            "max_depth": 4,
+            "n_estimators": 64,
+            "trial": 5,
+            "validation_accuracy": 0.9555555555555556,
+            "validation_macro_f1": 0.9515086206896552
+          }
+        ],
+        "trials_used": 6,
+        "unique_configurations": 2
+      },
+      {
+        "arm": "automl_random",
+        "fits_run": 6,
+        "outer_test": {
+          "accuracy": 0.9469026548672567,
+          "confusion_matrix": [
+            [
+              70,
+              1
+            ],
+            [
+              5,
+              37
+            ]
+          ],
+          "macro_f1": 0.9419520547945206,
+          "model_file": "reports/framework_validation/optimizer-vs-manual-2026-10-07/seed2027/automl-arms/breast_cancer_wisconsin_diagnostic/extra_trees/automl_random/model.json",
+          "n_rows": 113,
+          "predict_seconds": 0.000965,
+          "predictions_file": "reports/framework_validation/optimizer-vs-manual-2026-10-07/seed2027/automl-arms/breast_cancer_wisconsin_diagnostic/extra_trees/automl_random/predictions.csv",
+          "predictions_sha256": "3a826b18ef6ab0a0986bec82c7b4aa8317a340ad2242da10813efd517a503067"
+        },
+        "search_wall_seconds": 0.507261791,
+        "selected_configuration": {
+          "max_depth": 8,
+          "n_estimators": 16,
+          "validation_accuracy": 0.9777777777777777
+        },
+        "trials": [
+          {
+            "fit_and_validation_predict_seconds": 0.149686791,
+            "max_depth": 4,
+            "n_estimators": 64,
+            "trial": 0,
+            "validation_accuracy": 0.9555555555555556,
+            "validation_macro_f1": 0.9515086206896552
+          },
+          {
+            "fit_and_validation_predict_seconds": 0.03315325,
+            "max_depth": 4,
+            "n_estimators": 32,
+            "trial": 1,
+            "validation_accuracy": 0.9333333333333333,
+            "validation_macro_f1": 0.9282296650717703
+          },
+          {
+            "fit_and_validation_predict_seconds": 0.0971935,
+            "max_depth": 4,
+            "n_estimators": 64,
+            "trial": 2,
+            "validation_accuracy": 0.9555555555555556,
+            "validation_macro_f1": 0.9515086206896552
+          },
+          {
+            "fit_and_validation_predict_seconds": 0.035144667,
+            "max_depth": 8,
+            "n_estimators": 16,
+            "trial": 3,
+            "validation_accuracy": 0.9777777777777777,
+            "validation_macro_f1": 0.9760765550239234
+          },
+          {
+            "fit_and_validation_predict_seconds": 0.14584975,
+            "max_depth": 8,
+            "n_estimators": 64,
+            "trial": 4,
+            "validation_accuracy": 0.9777777777777777,
+            "validation_macro_f1": 0.9760765550239234
+          },
+          {
+            "fit_and_validation_predict_seconds": 0.046111625,
+            "max_depth": 8,
+            "n_estimators": 16,
+            "trial": 5,
+            "validation_accuracy": 0.9777777777777777,
+            "validation_macro_f1": 0.9760765550239234
+          }
+        ],
+        "trials_used": 6,
+        "unique_configurations": 4
+      },
+      {
+        "arm": "manual_default",
+        "fits_run": 1,
+        "outer_test": {
+          "accuracy": 0.9380530973451328,
+          "confusion_matrix": [
+            [
+              70,
+              1
+            ],
+            [
+              6,
+              36
+            ]
+          ],
+          "macro_f1": 0.9318866787221218,
+          "model_file": "reports/framework_validation/optimizer-vs-manual-2026-10-07/seed2027/automl-arms/breast_cancer_wisconsin_diagnostic/extra_trees/manual_default/model.json",
+          "n_rows": 113,
+          "predict_seconds": 0.003005833,
+          "predictions_file": "reports/framework_validation/optimizer-vs-manual-2026-10-07/seed2027/automl-arms/breast_cancer_wisconsin_diagnostic/extra_trees/manual_default/predictions.csv",
+          "predictions_sha256": "2c73e2bb398fb9dd27dfd6bc8b3a435bff92b5a03fe3fa7404bf7698469c7518"
+        },
+        "search_wall_seconds": 0.061870916,
+        "selected_configuration": {
+          "max_depth": 8,
+          "n_estimators": 32,
+          "validation_accuracy": 1.0
+        },
+        "trials": [
+          {
+            "fit_and_validation_predict_seconds": 0.061870916,
+            "max_depth": 8,
+            "n_estimators": 32,
+            "trial": 0,
+            "validation_accuracy": 1.0,
+            "validation_macro_f1": 1.0
+          }
+        ],
+        "trials_used": 1,
+        "unique_configurations": 1
+      }
+    ],
+    "dataset": "breast_cancer_wisconsin_diagnostic",
+    "model": "extra_trees",
+    "seed": 4029
+  }
+]

@@ -1,6 +1,6 @@
 # Plan 01 — AutoML Configuration: the repository status is explicit and evidence based
 
-> **Status: PARTIAL (2026-09-30).** Optional HyperOptX tuning runs grouped CV for RandomForest/ExtraTrees with a versioned JSON search contract and retained repeat smoke; pruner integration remains pending because the pinned optimizer exposes no intermediate reporting hook.
+> **Status: PARTIAL (2026-10-07).** Optional HyperOptX tuning runs grouped CV for RandomForest/ExtraTrees with a versioned JSON search contract, opt-in fold-level median pruning through a new AutoML intermediate-reporting API, and retained repeat/pruning smokes; matched tuning on the canonical 2048 corpus and publication of the AutoML commit remain pending.
 
 **Goal:** State the current implementation and evidence boundary for automl configuration.
 **Builds on:** [00](../../00-scope-and-traceability.md) — the project is supervised 4×4 2048 policy learning, and framework evaluation is a separate research track.
@@ -11,7 +11,7 @@
 
 ## Decision and evidence
 
-**This plan treats tuning as an implemented optional workflow, not as a research finding.** Optional TPE tuning is available through `train --tune-trials N` or `train --hyperopt-config config/hyperopt-search.example.json` for RandomForest and ExtraTrees. The JSON input has schema version 1, validates its trial count and supported integer ranges, and is recorded with its digest in a versioned sibling training manifest. Collection, training, and model-benchmark manifests resolve the actual checked-out AutoML revision at runtime; a focused regression check verifies this lookup. Each trial evaluates grouped-CV accuracy on development games, and the best trial's parameters are used for the final fit; the study is saved beside the model as `<model-stem>.study.json`. The tuning trials do not access the reserved chronological test tail; after final fitting, the CLI scores that tail for classification diagnostics. The optimizer runs serially and does not integrate its standalone pruner API. A retained repeated synthetic smoke verifies this path on AutoML `82d8483`, but its scores are fixture behavior only and do not establish model or framework quality.
+**This plan treats tuning as an implemented optional workflow, not as a research finding.** Optional TPE tuning is available through `train --tune-trials N` or `train --hyperopt-config config/hyperopt-search.example.json` for RandomForest and ExtraTrees. The JSON input has schema version 1, validates its trial count and supported integer ranges, and is recorded with its digest in a versioned sibling training manifest. Collection, training, and model-benchmark manifests resolve the actual checked-out AutoML revision at runtime; a focused regression check verifies this lookup. Each trial evaluates grouped-CV accuracy on development games, and the best trial's parameters are used for the final fit; the study is saved beside the model as `<model-stem>.study.json`. The tuning trials do not access the reserved chronological test tail; after final fitting, the CLI scores that tail for classification diagnostics. The optimizer runs serially. Pruning is opt-in: a `pruner` object (median; `n_startup_trials`, `n_warmup_steps`) in the schema-v1 JSON, or in the YAML `optimizer` section, enables `HyperOptX::optimize_with_pruner`, and each grouped-CV fold reports its running-mean accuracy as one pruner step; a pruned trial stops before its remaining folds, is recorded with `pruned = true` and its intermediate values, and is not fed back to the sampler. TPE uses `n_startup_trials = max(1, n_trials / 2)` because the pinned HyperOptX ignored that setting (see below). A retained repeated synthetic smoke verifies this path on AutoML `82d8483`, but its scores are fixture behavior only and do not establish model or framework quality.
 
 ## 1. Overview
 
@@ -73,11 +73,13 @@ let opt_config = OptimizationConfig::default()
 // Verified in automl/src/optimizer/pruners.rs:85,93 — `minimize: bool` field, false keeps higher values
 let pruner = MedianPruner::new(false); // false = maximize → prunes trials below median; true would be for minimize (loss)
 
-// Capability note: the pinned HyperOptX::optimize API accepts an objective
-// returning one completed scalar per trial. It does not provide an
-// intermediate-reporting callback for this standalone pruner. The root sets
-// OptimizationConfig.pruning=false and cannot wire fold values into pruning
-// without a framework API change.
+// Capability note: the pinned HyperOptX::optimize accepts only a completed
+// scalar objective. The root therefore uses HyperOptX::optimize_with_pruner
+// (AutoML branch feature/intermediate-reporting-pruning, a local commit that
+// is not published upstream): the objective receives a TrialReporter and
+// reports each grouped-CV fold; reporter.report(step, value) returns true when
+// the pruner wants the trial stopped. The root sets OptimizationConfig.pruning
+// only when the search configuration contains a `pruner`.
 
 let search_space = SearchSpace::new()
     .int("n_estimators", 50, 300)
@@ -101,7 +103,7 @@ Alternatively, use the tracked, versioned search contract with `--hyperopt-confi
 
 Current wiring smoke (2026-09-27): the deterministic fixture generator in `scripts/create_hyperopt_smoke_data.py` selected source states from the retained two-game rollout pilot and reused them across ten synthetic game IDs. The 80-row fixture has eight rows per group and two rows per action in each group; it is explicitly not ten independent trajectories. Two trials on two grouped folds ran twice on pinned AutoML `82d8483`, reserved synthetic groups 8–9 as the test tail, selected `n_estimators=2` and `max_depth=1` both times, and reproduced trial scores (0.28125 and 0.296875). The selected model's semantic JSON matched after ignoring elapsed-training time; study parameters and values matched after ignoring measured durations. The current CLI also emitted identical held-out metrics and 16-row prediction sidecars across runs (accuracy 0.3125, macro-F1 0.2053). Data, metadata, config, study/model files, holdout predictions, runner hashes, and manifests are retained under `reports/configuration_smokes/2026-09-27/`. This verifies plumbing only. Reused rows across groups make all fixture scores unsuitable as evaluation evidence.
 
-The trial score is grouped-CV row accuracy, not held-out game score. The earlier intermittent RandomForest repeatability defect was found on a prior AutoML revision and is fixed at `82d8483`; the seed-42 and seed-2026 standard-dataset process repeats each match predictions 15/15; seed 2027 also has repeated exact process results. This does not demonstrate broad tuning reproducibility, and the synthetic fixture does not support policy-quality claims. The optimizer's completed-scalar objective still cannot report fold-level intermediate values to a pruner.
+The trial score is grouped-CV row accuracy, not held-out game score. The earlier intermittent RandomForest repeatability defect was found on a prior AutoML revision and is fixed at `82d8483`; the seed-42 and seed-2026 standard-dataset process repeats each match predictions 15/15; seed 2027 also has repeated exact process results. This does not demonstrate broad tuning reproducibility, and the synthetic fixture does not support policy-quality claims. Pruning wiring is exercised by a second retained smoke, `reports/configuration_smokes/2026-10-07/` (12 trials, 4 folds, median pruner with 2 startup trials, YAML-configured): 7 of 12 trials were pruned, 32 of 48 fold fits ran, the repeat run is identical ignoring durations, and an unpruned run with the same seed found a higher best score (0.28125 versus 0.265625). Pruned search therefore did not preserve the best configuration on this fixture; the fixture reuses rows across groups, so this is plumbing evidence only. `scripts/verify_pruning_smoke.py` rechecks it.
 
 ## 4. Inference Configuration
 
@@ -159,8 +161,8 @@ All configuration changes will be tracked via git. Configuration files will incl
 
 ## Open questions
 
-- **The tuning evidence remains bounded by implementation smokes.** The versioned JSON contract, grouped-CV objective, study persistence, runtime AutoML provenance, and repeatable synthetic command path are retained. The fixture reuses states across synthetic groups and cannot support model-quality claims. Matched 2048 tuning on canonical training data is absent, and the pinned optimizer has no intermediate reporting hook for pruner integration.
+- **The tuning evidence remains bounded by implementation smokes.** The versioned JSON contract, grouped-CV objective, fold-level pruning, study persistence, runtime AutoML provenance, and repeatable synthetic command paths are retained. The fixture reuses states across synthetic groups and cannot support model-quality claims. Matched 2048 tuning on the canonical training corpus is absent (the large collection is still running), and the AutoML intermediate-reporting API exists only as an unpublished local commit (`feature/intermediate-reporting-pruning`); the root pin points at that commit until it is pushed or merged upstream.
 
 ## Later
 
-- **Add supported pruner wiring after the framework optimizer contract is clarified.** Preserve the recorded trial space, seed, dataset digest, submodule revision, and analysis output for every reportable run.
+- **Validate pruned versus unpruned search on the real corpus, then publish the AutoML commit.** Preserve the recorded trial space, seed, dataset digest, submodule revision, and analysis output for every reportable run.

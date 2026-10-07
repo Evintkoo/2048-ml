@@ -6,8 +6,8 @@ This index lists ordered tickets, their evidence, and remaining acceptance work.
 
 | Plan | Subject | Status |
 |---|---|---|
-| [01-automl-config](01-automl-config.md) | AutoML Configuration | PARTIAL — versioned grouped-CV HyperOptX wired for RF/ExtraTrees; pruning needs framework intermediate reporting |
-| [02-training-config](02-training-config.md) | Training Pipeline Configuration | PARTIAL — canonical 17-value encoding and CLI/JSON configuration documented; illustrative YAML and fitted preprocessing remain unimplemented |
+| [01-automl-config](01-automl-config.md) | AutoML Configuration | PARTIAL — versioned grouped-CV HyperOptX with opt-in fold-level pruning (unpublished AutoML commit); canonical-corpus tuning pending |
+| [02-training-config](02-training-config.md) | Training Pipeline Configuration | COMPLETE — versioned YAML training config loaded by `train`; tree early stopping unsupported and rejected; fitted preprocessing out of scope |
 
 ## Reading paths
 

@@ -1,6 +1,6 @@
 # Plan 03 — Pruning Strategy: the repository status is explicit and evidence based
 
-> **Status: PARTIAL (2026-09-30).** The AutoML submodule exposes standalone pruner types, but the root HyperOptX objective has no intermediate reporting or pruning integration.
+> **Status: PARTIAL (2026-10-07).** Fold-level pruning is implemented and tested end to end through a new AutoML intermediate-reporting API, but the AutoML commit is unpublished and pruned-versus-unpruned search is validated only on a synthetic fixture.
 
 **Goal:** State the current implementation and evidence boundary for pruning strategy.
 **Builds on:** [00](../../00-scope-and-traceability.md) — the project is supervised 4×4 2048 policy learning, and framework evaluation is a separate research track.
@@ -9,7 +9,7 @@
 
 ## Decision and evidence
 
-**This plan treats pruning integration as pending.** The root objective currently computes grouped-CV accuracy and returns one completed scalar per trial. Its `OptimizationConfig.pruning` is disabled, and no comparable intermediate fold/resource report is connected to a pruner. The diagrams and examples below describe a possible future design and available framework APIs, not active root behavior.
+**Pruning is implemented as an opt-in, bounded integration; its benefit is not validated.** The AutoML submodule gained `HyperOptX::optimize_with_pruner` and `TrialReporter` (branch `feature/intermediate-reporting-pruning`, commits `886ce8d` and `b4b038e` in the local submodule clone; not pushed upstream, so the root pin points at an unpublished commit until it is). The root grouped-CV objective (`training::grouped_cross_validate_with_progress`) reports the running-mean accuracy after each game-group fold; step = fold index, trial IDs are the study's trial indices, and the median pruner (`n_startup_trials`, `n_warmup_steps`) is selected by a `pruner` object in the search configuration. A pruned trial is stored with `pruned = true`, its intermediate values, and its last value, and is not fed to the sampler; the manifest records the pruner settings and pruned-trial count. Pruning touches only development groups, never the chronological test tail. A retained synthetic smoke pruned 7 of 12 trials and ran 32 of 48 fold fits, but the unpruned search with the same seed found a better score, so pruning must stay off for model selection until it is compared on the real corpus. The diagrams below describe the general design.
 
 ## 1. Purpose
 
@@ -166,13 +166,13 @@ flowchart LR
 
 ## 9. Next Steps
 
-1. Add an intermediate-reporting interface to the optimizer objective.
-2. Define comparable group-fold steps, stable trial IDs, and retained prune reasons.
-3. Validate pruned and unpruned search under a declared compute budget before enabling it for model selection.
+1. Done: intermediate-reporting interface (`optimize_with_pruner`, `TrialReporter`) with unit tests in the AutoML submodule.
+2. Done: group-fold steps, trial IDs, retained intermediate values and pruner settings; the prune reason is implied by the recorded pruner and values rather than stored as text.
+3. Pending: validate pruned and unpruned search on the canonical corpus under a declared compute budget before enabling it for model selection; publish the AutoML commit.
 
 ## Implementation Record
 
-- The pinned framework exposes `Pruner` types with `report` and `should_prune` methods. The root optimizer callback receives no trial context or reporter, and the current grouped-CV helper returns a final aggregate. The root explicitly disables pruning; no trial is pruned or evaluated early.
+- `HyperOptX::optimize_with_pruner` passes the objective a `TrialReporter`; `report(step, value)` returns true when the `Pruner` says to stop. AutoML tests cover pruning, intermediate-value retention, and the pruning-disabled path (`cargo test --lib optimizer` passes 39/39). Root tests cover the YAML/JSON pruner settings and the end-to-end `train` run (`tests/train_training_config.rs`). Retained smoke: `reports/configuration_smokes/2026-10-07/` (7/12 pruned, 32/48 fold fits, repeat identical ignoring durations, `scripts/verify_pruning_smoke.py`).
 
 ---
 
@@ -189,8 +189,8 @@ flowchart LR
 
 ## Open questions
 
-- A future implementation must define a comparable intermediate step (for example, each group fold), assign stable trial IDs, retain prune reasons, and verify that pruning does not touch held-out test games.
+- **Does pruning preserve the best configuration on real data?** The synthetic smoke says no for one seed; only a comparison on the canonical corpus under a declared budget can answer it. The pinned optimizer also does not feed pruned trials to TPE, which can slow its convergence.
 
 ## Later
 
-- **Complete the remaining research or implementation work recorded above.** It stays deferred until its prerequisites, compute budget, and measurable acceptance evidence are available.
+- **Run the pruned-versus-unpruned comparison and publish the AutoML commit.** Deferred until the canonical corpus exists and the compute budget is declared.

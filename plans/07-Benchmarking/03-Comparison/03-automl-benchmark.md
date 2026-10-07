@@ -1,6 +1,6 @@
 # Plan 03 — Rust-Native AutoML Benchmark: the repository status is explicit and evidence based
 
-> **Status: PARTIAL (2026-09-30).** Fixed-protocol diagnostics on three acquired UCI datasets cover four repeated split seeds; fixed-configuration resource matrices and corrected matched-grid diagnostics exist, while matched search-budget comparisons remain pending.
+> **Status: PARTIAL (2026-10-07).** The framework track is complete in descriptive scope: four repeated split seeds, a corrected matched grid, and an optimizer-vs-manual-selection comparison (HyperOptX TPE and random, manual default, scikit-learn randomized search) run under a pre-declared protocol. The 2048 application track (default versus tuned models, H1-H3) is not run.
 
 **Goal:** State the current implementation and evidence boundary for rust-native automl benchmark.
 **Builds on:** [00](../../00-scope-and-traceability.md) — the project is supervised 4×4 2048 policy learning, and framework evaluation is a separate research track.
@@ -9,7 +9,7 @@
 
 ## Decision and evidence
 
-**Capability checks and bounded standard-dataset diagnostics are implemented; matched-budget framework benchmarking remains pending.** The root tests check selected AutoML APIs, model output shapes, grouped CV, optimization primitives, and model save/load. Retained fixed-protocol runs cover Iris, Wine, and Wisconsin Diagnostic with five models and split seeds 42, 2026, 2027, and 2028, each with exact two-process repeat predictions. Fixed-configuration per-case resource probes and a corrected matched candidate-grid diagnostic also exist; these do not establish matched optimizer-budget or framework superiority.
+**Capability checks and bounded standard-dataset diagnostics are implemented; the framework-track optimizer-vs-manual comparison has been run descriptively; the 2048 application track remains pending.** The root tests check selected AutoML APIs, model output shapes, grouped CV, optimization primitives, and model save/load. Retained fixed-protocol runs cover Iris, Wine, and Wisconsin Diagnostic with five models and split seeds 42, 2026, 2027, and 2028, each with exact two-process repeat predictions. Fixed-configuration per-case resource probes and a corrected matched candidate-grid diagnostic also exist; these do not establish framework superiority. The framework-track optimizer-vs-manual comparison declared in `04-framework-validation.md` section 8.1 has now been run on all 18 cases; Descriptive result (n = 3 datasets x 3 seeds per model; not confirmatory): at a six-trial budget the AutoML HyperOptX TPE and random arms differ from the 32-tree/depth-8 manual default by a pooled mean test-accuracy difference of +0.0034 (bootstrap 95% interval -0.0005 to +0.0086, 3 cases better, 14 equal, 1 worse); the scikit-learn randomized arm differs by -0.0035 (-0.0146 to +0.0085); TPE and random search have identical test metrics in all 18 cases. The 2048 application track (H1-H3, default versus tuned 2048 models) has not been run.
 
 ## 1. Purpose
 
@@ -162,7 +162,7 @@ Findings are filled post-training only.
 
 ## Implementation Record
 
-- Framework capability checks, standard-dataset diagnostics, and 2048 model benchmarks are separate. Fixed-protocol diagnostics on the three acquired named datasets and five compatible models are retained for seeds 42, 2026, and 2027. Matched-budget external comparison, per-model resource profiling, and independent search-efficiency results remain absent. Hypotheses are untested.
+- Framework capability checks, standard-dataset diagnostics, and 2048 model benchmarks are separate. Fixed-protocol diagnostics on the three acquired named datasets and five compatible models are retained for seeds 42, 2026, and 2027. Hypotheses F1-F3 have a first descriptive reading (2026-10-07): F1 capability/correctness checks pass; F2 and F3 are only descriptively addressed at a six-trial budget on three small datasets (see `reports/framework_validation/optimizer-vs-manual-2026-10-07/README.md`), with intervals that include zero, so neither is supported or refuted. Hypotheses H1-H3 (2048 application) remain untested; independent replication is absent.
 
 ## 12. Benchmark Reproducibility
 
@@ -194,8 +194,9 @@ flowchart LR
 
 ## Open questions
 
-- Declare fixed splits, supported models, baseline capability, hardware/resource capture, and compute budget, then execute the acquired dataset matrix. Keep raw outcomes, predictions, seeds, manifests, and analysis scripts.
+- **Framework track: done descriptively.** Splits, models, baseline capability, resource capture, and a six-trial budget were declared in `04-framework-validation.md` section 8.1 and executed; raw outcomes, predictions, seeds, manifests, and analysis/verifier scripts are retained.
+- **Application track: open.** The 2048 default-versus-tuned comparison (scenario table, H1-H3) needs the canonical 2048 corpus (the 20k-game collection is still running), a declared budget, and the tuned-model pipeline; it must stay separate from framework evidence.
 
 ## Later
 
-- **Complete the remaining research or implementation work recorded above.** It stays deferred until its prerequisites, compute budget, and measurable acceptance evidence are available.
+- **Run the 2048 application-track benchmark** once the canonical corpus and trained models exist, then fill hypotheses H1-H3.

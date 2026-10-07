@@ -26,6 +26,8 @@ pub struct GroupedCvResult {
     pub std_accuracy: f64,
     pub mean_macro_f1: f64,
     pub std_macro_f1: f64,
+    /// True when a progress callback stopped CV early; scores then cover only the completed folds.
+    pub pruned: bool,
 }
 
 /// Builds the canonical tree-policy training configuration. Classical tree
@@ -71,6 +73,32 @@ pub fn grouped_cross_validate_configured(
     n_estimators: usize,
     max_depth: usize,
 ) -> Result<GroupedCvResult, TrainingError> {
+    grouped_cross_validate_with_progress(
+        data,
+        groups,
+        model,
+        seed,
+        n_splits,
+        n_estimators,
+        max_depth,
+        &mut |_, _| false,
+    )
+}
+
+/// Like [`grouped_cross_validate_configured`], but after each completed fold calls
+/// `on_fold(fold_index, running_mean_accuracy)`. Returning `true` stops CV early
+/// (used to feed a HyperOptX pruner); the result then has `pruned = true`.
+#[allow(clippy::too_many_arguments)]
+pub fn grouped_cross_validate_with_progress(
+    data: &DataFrame,
+    groups: &[i64],
+    model: ModelType,
+    seed: u64,
+    n_splits: usize,
+    n_estimators: usize,
+    max_depth: usize,
+    on_fold: &mut dyn FnMut(usize, f64) -> bool,
+) -> Result<GroupedCvResult, TrainingError> {
     if groups.len() != data.height() {
         return Err(TrainingError::GroupLength {
             groups: groups.len(),
@@ -87,7 +115,8 @@ pub fn grouped_cross_validate_configured(
     let folds = validator.split(data.height(), None, Some(&group_array))?;
     let mut fold_accuracy = Vec::with_capacity(folds.len());
     let mut fold_metrics = Vec::with_capacity(folds.len());
-    for fold in folds {
+    let mut pruned = false;
+    for (fold_index, fold) in folds.into_iter().enumerate() {
         let train_groups: std::collections::HashSet<i64> =
             fold.train_indices.iter().map(|&i| groups[i]).collect();
         if fold
@@ -123,6 +152,11 @@ pub fn grouped_cross_validate_configured(
             })?;
         fold_accuracy.push(summary.accuracy);
         fold_metrics.push(summary);
+        let running = fold_accuracy.iter().sum::<f64>() / fold_accuracy.len() as f64;
+        if on_fold(fold_index, running) {
+            pruned = true;
+            break;
+        }
     }
     let mean_accuracy = fold_accuracy.iter().sum::<f64>() / fold_accuracy.len() as f64;
     let variance = fold_accuracy
@@ -147,6 +181,7 @@ pub fn grouped_cross_validate_configured(
         std_accuracy: variance.sqrt(),
         mean_macro_f1,
         std_macro_f1: variance_macro_f1.sqrt(),
+        pruned,
     })
 }
 

@@ -14,3 +14,4 @@ pub mod registry;
 pub mod seeds;
 pub mod state;
 pub mod training;
+pub mod training_config;

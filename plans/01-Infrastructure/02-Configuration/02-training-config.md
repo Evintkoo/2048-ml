@@ -1,6 +1,6 @@
 # Plan 02 — Training Pipeline Configuration: the repository status is explicit and evidence based
 
-> **Status: PARTIAL (2026-09-30).** Root policy fitting and grouped CV explicitly disable unsupported tree early stopping and record this in the manifest; illustrative YAML loading and fitted preprocessing remain unimplemented.
+> **Status: COMPLETE (2026-10-07).** YAML training-config loading is implemented, versioned, wired into `train`, and tested; tree early stopping is documented as unsupported by the framework and rejected in YAML, and fitted preprocessing is out of scope under Plan 00's deterministic 17-value encoding.
 
 **Goal:** State the current implementation and evidence boundary for training pipeline configuration.
 **Builds on:** [00](../../00-scope-and-traceability.md) — the project is supervised 4×4 2048 policy learning, and framework evaluation is a separate research track.
@@ -11,7 +11,7 @@
 
 ## Decision and evidence
 
-**The runtime configuration is the CSV schema plus explicit CLI arguments.** The YAML example is a field sketch, not a supported input contract, and is not parsed. Canonical features are generated directly by the 17-value state encoder; no fitted preprocessor is used. Optional RandomForest/ExtraTrees tuning is configured through the separate schema-v1 JSON contract, and its training manifest records configuration/data digests, checked-out AutoML revision, and disabled tree early stopping. Adding YAML or fitted preprocessing would require a separately specified schema and leakage-safe fold behavior; neither is implemented here.
+**The runtime configuration is the CSV schema plus explicit CLI arguments, optionally defaulted from a versioned YAML file.** `train --training-config <file.yaml>` loads the schema-v1 contract in `src/training_config.rs` (unknown keys are rejected, so unwired settings cannot be silently ignored); explicit CLI flags override YAML values, and the file's path and SHA-256 are recorded in the training manifest. `validation.early_stopping: true` is rejected with exit code 2: the framework's tree, KNN, and NaiveBayes adapters never read `early_stopping` (only the neural-network trainer does), so the root keeps it disabled and records `early_stopping_enabled: false`. Canonical features are generated directly by the 17-value state encoder; no fitted preprocessor is used. Optional RandomForest/ExtraTrees tuning is configured through the schema-v1 JSON contract or the YAML `optimizer` section, and its training manifest records configuration/data digests, checked-out AutoML revision, and disabled tree early stopping. Fitted preprocessing is intentionally not implemented: Plan 00's canonical input is the deterministic 17-value encoding, and any fitted scaler would need a separately specified leakage-safe fold design.
 
 ## 1. Pipeline Stages
 
@@ -82,39 +82,34 @@ The root applies this setting through `training::policy_training_config` for gro
 fitting. Enabling early stopping on the current RandomForest/ExtraTrees/AdaBoost/KNN/NaiveBayes policy
 path is unsupported and must not be inferred from the framework config fields.
 
-## 5. Experiment Configuration Template (illustrative YAML; not consumed)
+## 5. Experiment Configuration (YAML, schema version 1)
 
 ```yaml
-experiment:
-  name: "2048-random-forest-v1"
-  version: "1.0"
-  
+schema_version: 1
+experiment: {name: "2048-random-forest-v1", version: "1.0"}   # recorded, not interpreted
 training:
-  task_type: multiclassification
-  model_type: RandomForest  # current verified four-class output shape; root CLI does not parse YAML
-  n_estimators: 100
+  task_type: MultiClassification   # only value accepted
+  model: random_forest             # random_forest | extra_trees | adaboost | knn | naive_bayes
+  n_estimators: 100                # used when the optimizer is disabled
   max_depth: 6
-  
 validation:
   cv_folds: 5
-  validation_split: 0.2 # framework-internal fit split; grouped CV owns evaluation
-  early_stopping: false # unsupported by the current root TrainEngine integration
-  
+  development_fraction: 0.85
+  early_stopping: false            # true is rejected: unsupported by the framework adapters
 optimizer:
-  enabled: false # YAML is illustrative only; use the separate JSON CLI contract
-  
+  enabled: false                   # true needs exactly one of n_trials / hyperopt_config
+  # n_trials: 20
+  # pruner: {kind: median, n_startup_trials: 5, n_warmup_steps: 0}   # with n_trials only
+  # hyperopt_config: hyperopt-search.json   # relative to this file; carries its own pruner
 seed: 42
 ```
 
-The YAML block is not loaded by the root CLI and is not a runnable experiment
-configuration. It is a field illustration, not an executable contract; in
-particular, early stopping must remain false because the root does not wire its
-validation semantics. The implemented tuning input is `config/hyperopt-search.example.json`;
-it controls `n_trials`, TPE, and integer ranges for `n_estimators` and
-`max_depth` only. The root currently accepts this search for RandomForest and
-ExtraTrees; other shown training settings are descriptive, not parser-backed.
-Do not infer that `validation_split`, `early_stopping`, or preprocessing
-examples are consumed from this YAML.
+Every key is optional except `schema_version`. A CLI flag (`--model`, `--seed`, `--cv-folds`,
+`--development-fraction`, `--tune-trials`, `--hyperopt-config`) takes precedence over the file; the
+`optimizer` section applies only when neither search flag is given. Keys that the root does not consume
+(for example `validation_split` or preprocessing) are rejected rather than ignored. A retained example run is
+`reports/configuration_smokes/2026-10-07/training-config.yaml`; `tests/train_training_config.rs` and the
+`training_config` unit tests cover parsing, rejection, CLI wiring, and manifest provenance.
 
 ## 6. Reproducibility Configuration
 
@@ -158,9 +153,9 @@ exporter.export_json(&model, "model.onnx.json")?;
 
 ## Open questions
 
-- **The plan-scale evidence remains bounded by current results.** The root does not use fitted preprocessing or consume YAML configs. The separate JSON tuning path was rerun twice with two trials over eight synthetic development groups; its 16-row synthetic holdout produced identical predictions (accuracy 0.3125, macro-F1 0.2053). This verifies command repeatability only, not model quality. The AutoML optimizer has no intermediate-reporting hook for its standalone pruner. Any larger corpus or external benchmark needs a declared resource budget and retained artifacts.
-- **Current root configuration check:** `policy_training_config` disables tree early stopping for both final fits and grouped-CV folds, and the training manifest records `early_stopping_enabled: false`. The targeted configuration regression and root suite pass; no YAML parser or fitted preprocessing is introduced.
+- **The plan-scale evidence remains bounded by current results.** The root does not use fitted preprocessing (deliberately; see the decision). The JSON tuning path was rerun twice with two trials over eight synthetic development groups (identical 16-row holdout predictions, accuracy 0.3125, macro-F1 0.2053), and the YAML-configured pruning smoke in `reports/configuration_smokes/2026-10-07/` repeats identically. This verifies command repeatability only, not model quality. Any larger corpus or external benchmark needs a declared resource budget and retained artifacts.
+- **Current root configuration check:** `policy_training_config` disables tree early stopping for both final fits and grouped-CV folds, and the training manifest records `early_stopping_enabled: false`. The targeted configuration regression and root suite pass; the YAML loader is wired into `train` and tested, and no fitted preprocessing is introduced.
 
 ## Later
 
-- **Complete the remaining research or implementation work recorded above.** It stays deferred until its prerequisites, compute budget, and measurable acceptance evidence are available.
+- **Specify a leakage-safe fitted-preprocessing contract only if a separately scoped study needs one.** It would be fitted per training fold and recorded in the manifest.

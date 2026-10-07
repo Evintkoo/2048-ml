@@ -1,0 +1,3845 @@
+{
+  "config": {
+    "task_type": "MultiClassification",
+    "model_type": "ExtraTrees",
+    "target_column": "cultivar",
+    "feature_columns": null,
+    "validation_split": 0.1,
+    "cv_folds": 5,
+    "random_seed": 4027,
+    "early_stopping": true,
+    "early_stopping_rounds": 50,
+    "metric": "auto",
+    "n_jobs": null,
+    "verbose": false,
+    "max_depth": 8,
+    "min_samples_leaf": 5,
+    "n_estimators": 16,
+    "learning_rate": 0.1,
+    "max_iter": 1000,
+    "n_neighbors": 5,
+    "subsample": 0.8,
+    "colsample_bytree": 0.8,
+    "reg_alpha": 0.01,
+    "reg_lambda": 1.0
+  },
+  "feature_names": [
+    "feature_0",
+    "feature_1",
+    "feature_2",
+    "feature_3",
+    "feature_4",
+    "feature_5",
+    "feature_6",
+    "feature_7",
+    "feature_8",
+    "feature_9",
+    "feature_10",
+    "feature_11",
+    "feature_12"
+  ],
+  "model": {
+    "ExtraTreesClassifier": {
+      "trees": [
+        {
+          "Split": {
+            "feature": 12,
+            "threshold": 419.3953715785764,
+            "left": {
+              "Split": {
+                "feature": 5,
+                "threshold": 1.2383989765001049,
+                "left": {
+                  "Leaf": {
+                    "value": 2.0
+                  }
+                },
+                "right": {
+                  "Leaf": {
+                    "value": 1.0
+                  }
+                }
+              }
+            },
+            "right": {
+              "Split": {
+                "feature": 12,
+                "threshold": 924.9089661667022,
+                "left": {
+                  "Split": {
+                    "feature": 4,
+                    "threshold": 88.61400812063773,
+                    "left": {
+                      "Split": {
+                        "feature": 9,
+                        "threshold": 4.774676514199535,
+                        "left": {
+                          "Leaf": {
+                            "value": 1.0
+                          }
+                        },
+                        "right": {
+                          "Split": {
+                            "feature": 11,
+                            "threshold": 1.9187313484427881,
+                            "left": {
+                              "Leaf": {
+                                "value": 2.0
+                              }
+                            },
+                            "right": {
+                              "Leaf": {
+                                "value": 1.0
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "right": {
+                      "Split": {
+                        "feature": 3,
+                        "threshold": 19.721111025402642,
+                        "left": {
+                          "Split": {
+                            "feature": 6,
+                            "threshold": 2.738599000875803,
+                            "left": {
+                              "Split": {
+                                "feature": 9,
+                                "threshold": 9.631902825125788,
+                                "left": {
+                                  "Split": {
+                                    "feature": 3,
+                                    "threshold": 19.487104499409313,
+                                    "left": {
+                                      "Split": {
+                                        "feature": 12,
+                                        "threshold": 850.8870795556137,
+                                        "left": {
+                                          "Leaf": {
+                                            "value": 1.0
+                                          }
+                                        },
+                                        "right": {
+                                          "Leaf": {
+                                            "value": 0.0
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "right": {
+                                      "Split": {
+                                        "feature": 0,
+                                        "threshold": 12.597725874492657,
+                                        "left": {
+                                          "Leaf": {
+                                            "value": 1.0
+                                          }
+                                        },
+                                        "right": {
+                                          "Leaf": {
+                                            "value": 2.0
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                },
+                                "right": {
+                                  "Leaf": {
+                                    "value": 2.0
+                                  }
+                                }
+                              }
+                            },
+                            "right": {
+                              "Leaf": {
+                                "value": 0.0
+                              }
+                            }
+                          }
+                        },
+                        "right": {
+                          "Split": {
+                            "feature": 0,
+                            "threshold": 12.313829405284272,
+                            "left": {
+                              "Split": {
+                                "feature": 8,
+                                "threshold": 0.995547408477249,
+                                "left": {
+                                  "Leaf": {
+                                    "value": 2.0
+                                  }
+                                },
+                                "right": {
+                                  "Leaf": {
+                                    "value": 1.0
+                                  }
+                                }
+                              }
+                            },
+                            "right": {
+                              "Split": {
+                                "feature": 2,
+                                "threshold": 2.84077858036218,
+                                "left": {
+                                  "Split": {
+                                    "feature": 9,
+                                    "threshold": 2.8330815116755357,
+                                    "left": {
+                                      "Leaf": {
+                                        "value": 1.0
+                                      }
+                                    },
+                                    "right": {
+                                      "Split": {
+                                        "feature": 10,
+                                        "threshold": 1.1116066419046668,
+                                        "left": {
+                                          "Leaf": {
+                                            "value": 2.0
+                                          }
+                                        },
+                                        "right": {
+                                          "Leaf": {
+                                            "value": 0.0
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                },
+                                "right": {
+                                  "Leaf": {
+                                    "value": 0.0
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "Split": {
+                    "feature": 11,
+                    "threshold": 3.3375699919674684,
+                    "left": {
+                      "Leaf": {
+                        "value": 0.0
+                      }
+                    },
+                    "right": {
+                      "Split": {
+                        "feature": 4,
+                        "threshold": 106.76352177961279,
+                        "left": {
+                          "Leaf": {
+                            "value": 0.0
+                          }
+                        },
+                        "right": {
+                          "Split": {
+                            "feature": 10,
+                            "threshold": 1.2635055232337953,
+                            "left": {
+                              "Leaf": {
+                                "value": 0.0
+                              }
+                            },
+                            "right": {
+                              "Leaf": {
+                                "value": 1.0
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "Split": {
+            "feature": 12,
+            "threshold": 1446.397198168443,
+            "left": {
+              "Split": {
+                "feature": 12,
+                "threshold": 471.77336940004176,
+                "left": {
+                  "Split": {
+                    "feature": 1,
+                    "threshold": 4.008631152195043,
+                    "left": {
+                      "Leaf": {
+                        "value": 1.0
+                      }
+                    },
+                    "right": {
+                      "Leaf": {
+                        "value": 2.0
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "Split": {
+                    "feature": 11,
+                    "threshold": 2.2467941106260345,
+                    "left": {
+                      "Split": {
+                        "feature": 1,
+                        "threshold": 3.362235268772411,
+                        "left": {
+                          "Split": {
+                            "feature": 1,
+                            "threshold": 1.1487227969751854,
+                            "left": {
+                              "Leaf": {
+                                "value": 1.0
+                              }
+                            },
+                            "right": {
+                              "Split": {
+                                "feature": 2,
+                                "threshold": 2.4517110766081642,
+                                "left": {
+                                  "Split": {
+                                    "feature": 6,
+                                    "threshold": 1.3426008972941124,
+                                    "left": {
+                                      "Split": {
+                                        "feature": 0,
+                                        "threshold": 12.82423743606033,
+                                        "left": {
+                                          "Leaf": {
+                                            "value": 2.0
+                                          }
+                                        },
+                                        "right": {
+                                          "Leaf": {
+                                            "value": 2.0
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "right": {
+                                      "Leaf": {
+                                        "value": 1.0
+                                      }
+                                    }
+                                  }
+                                },
+                                "right": {
+                                  "Leaf": {
+                                    "value": 2.0
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "right": {
+                          "Split": {
+                            "feature": 7,
+                            "threshold": 0.5400294205123858,
+                            "left": {
+                              "Leaf": {
+                                "value": 2.0
+                              }
+                            },
+                            "right": {
+                              "Split": {
+                                "feature": 6,
+                                "threshold": 1.4348569874400343,
+                                "left": {
+                                  "Leaf": {
+                                    "value": 2.0
+                                  }
+                                },
+                                "right": {
+                                  "Leaf": {
+                                    "value": 1.0
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "right": {
+                      "Split": {
+                        "feature": 4,
+                        "threshold": 96.33186565530059,
+                        "left": {
+                          "Split": {
+                            "feature": 3,
+                            "threshold": 17.0284812652086,
+                            "left": {
+                              "Leaf": {
+                                "value": 0.0
+                              }
+                            },
+                            "right": {
+                              "Split": {
+                                "feature": 10,
+                                "threshold": 0.8108949434680663,
+                                "left": {
+                                  "Split": {
+                                    "feature": 8,
+                                    "threshold": 1.7719094898315326,
+                                    "left": {
+                                      "Leaf": {
+                                        "value": 2.0
+                                      }
+                                    },
+                                    "right": {
+                                      "Leaf": {
+                                        "value": 1.0
+                                      }
+                                    }
+                                  }
+                                },
+                                "right": {
+                                  "Split": {
+                                    "feature": 12,
+                                    "threshold": 844.0955780567074,
+                                    "left": {
+                                      "Leaf": {
+                                        "value": 1.0
+                                      }
+                                    },
+                                    "right": {
+                                      "Leaf": {
+                                        "value": 0.0
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "right": {
+                          "Split": {
+                            "feature": 2,
+                            "threshold": 2.2682654252170216,
+                            "left": {
+                              "Split": {
+                                "feature": 3,
+                                "threshold": 17.473630999456873,
+                                "left": {
+                                  "Split": {
+                                    "feature": 8,
+                                    "threshold": 2.217879866477369,
+                                    "left": {
+                                      "Leaf": {
+                                        "value": 0.0
+                                      }
+                                    },
+                                    "right": {
+                                      "Leaf": {
+                                        "value": 1.0
+                                      }
+                                    }
+                                  }
+                                },
+                                "right": {
+                                  "Leaf": {
+                                    "value": 1.0
+                                  }
+                                }
+                              }
+                            },
+                            "right": {
+                              "Split": {
+                                "feature": 4,
+                                "threshold": 129.236000621067,
+                                "left": {
+                                  "Split": {
+                                    "feature": 8,
+                                    "threshold": 1.9225518220184046,
+                                    "left": {
+                                      "Leaf": {
+                                        "value": 0.0
+                                      }
+                                    },
+                                    "right": {
+                                      "Split": {
+                                        "feature": 5,
+                                        "threshold": 2.4657553070709524,
+                                        "left": {
+                                          "Leaf": {
+                                            "value": 0.0
+                                          }
+                                        },
+                                        "right": {
+                                          "Leaf": {
+                                            "value": 0.0
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                },
+                                "right": {
+                                  "Leaf": {
+                                    "value": 1.0
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "right": {
+              "Leaf": {
+                "value": 0.0
+              }
+            }
+          }
+        },
+        {
+          "Split": {
+            "feature": 12,
+            "threshold": 878.1116010276696,
+            "left": {
+              "Split": {
+                "feature": 5,
+                "threshold": 1.7038399389906016,
+                "left": {
+                  "Split": {
+                    "feature": 0,
+                    "threshold": 13.377519371826438,
+                    "left": {
+                      "Split": {
+                        "feature": 0,
+                        "threshold": 12.498128523545414,
+                        "left": {
+                          "Split": {
+                            "feature": 9,
+                            "threshold": 3.6854573004883626,
+                            "left": {
+                              "Leaf": {
+                                "value": 1.0
+                              }
+                            },
+                            "right": {
+                              "Split": {
+                                "feature": 1,
+                                "threshold": 2.5608062069593767,
+                                "left": {
+                                  "Leaf": {
+                                    "value": 1.0
+                                  }
+                                },
+                                "right": {
+                                  "Leaf": {
+                                    "value": 2.0
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "right": {
+                          "Split": {
+                            "feature": 4,
+                            "threshold": 80.89422636673847,
+                            "left": {
+                              "Leaf": {
+                                "value": 1.0
+                              }
+                            },
+                            "right": {
+                              "Split": {
+                                "feature": 10,
+                                "threshold": 0.8065631334612737,
+                                "left": {
+                                  "Leaf": {
+                                    "value": 2.0
+                                  }
+                                },
+                                "right": {
+                                  "Split": {
+                                    "feature": 0,
+                                    "threshold": 12.99918123692866,
+                                    "left": {
+                                      "Leaf": {
+                                        "value": 2.0
+                                      }
+                                    },
+                                    "right": {
+                                      "Leaf": {
+                                        "value": 1.0
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "right": {
+                      "Leaf": {
+                        "value": 2.0
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "Split": {
+                    "feature": 7,
+                    "threshold": 0.3455255195953486,
+                    "left": {
+                      "Split": {
+                        "feature": 9,
+                        "threshold": 2.935314873564211,
+                        "left": {
+                          "Leaf": {
+                            "value": 1.0
+                          }
+                        },
+                        "right": {
+                          "Split": {
+                            "feature": 10,
+                            "threshold": 1.1356615419065186,
+                            "left": {
+                              "Split": {
+                                "feature": 11,
+                                "threshold": 3.13295398823741,
+                                "left": {
+                                  "Leaf": {
+                                    "value": 1.0
+                                  }
+                                },
+                                "right": {
+                                  "Split": {
+                                    "feature": 4,
+                                    "threshold": 89.51779341048267,
+                                    "left": {
+                                      "Leaf": {
+                                        "value": 1.0
+                                      }
+                                    },
+                                    "right": {
+                                      "Leaf": {
+                                        "value": 0.0
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            },
+                            "right": {
+                              "Leaf": {
+                                "value": 1.0
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "right": {
+                      "Split": {
+                        "feature": 4,
+                        "threshold": 113.41572163321378,
+                        "left": {
+                          "Split": {
+                            "feature": 9,
+                            "threshold": 4.3874748364055405,
+                            "left": {
+                              "Leaf": {
+                                "value": 1.0
+                              }
+                            },
+                            "right": {
+                              "Split": {
+                                "feature": 10,
+                                "threshold": 1.022005600508133,
+                                "left": {
+                                  "Leaf": {
+                                    "value": 2.0
+                                  }
+                                },
+                                "right": {
+                                  "Leaf": {
+                                    "value": 1.0
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "right": {
+                          "Split": {
+                            "feature": 9,
+                            "threshold": 4.1719919100513,
+                            "left": {
+                              "Split": {
+                                "feature": 2,
+                                "threshold": 2.8011375771448854,
+                                "left": {
+                                  "Leaf": {
+                                    "value": 1.0
+                                  }
+                                },
+                                "right": {
+                                  "Leaf": {
+                                    "value": 0.0
+                                  }
+                                }
+                              }
+                            },
+                            "right": {
+                              "Leaf": {
+                                "value": 0.0
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "right": {
+              "Split": {
+                "feature": 3,
+                "threshold": 22.38046607231344,
+                "left": {
+                  "Leaf": {
+                    "value": 0.0
+                  }
+                },
+                "right": {
+                  "Split": {
+                    "feature": 0,
+                    "threshold": 13.216651212414176,
+                    "left": {
+                      "Split": {
+                        "feature": 1,
+                        "threshold": 1.9209625288786052,
+                        "left": {
+                          "Leaf": {
+                            "value": 1.0
+                          }
+                        },
+                        "right": {
+                          "Leaf": {
+                            "value": 2.0
+                          }
+                        }
+                      }
+                    },
+                    "right": {
+                      "Leaf": {
+                        "value": 0.0
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "Split": {
+            "feature": 10,
+            "threshold": 0.6560701987921632,
+            "left": {
+              "Leaf": {
+                "value": 2.0
+              }
+            },
+            "right": {
+              "Split": {
+                "feature": 12,
+                "threshold": 469.6095741183068,
+                "left": {
+                  "Leaf": {
+                    "value": 1.0
+                  }
+                },
+                "right": {
+                  "Split": {
+                    "feature": 6,
+                    "threshold": 2.2341828054954607,
+                    "left": {
+                      "Split": {
+                        "feature": 10,
+                        "threshold": 1.1367790755173863,
+                        "left": {
+                          "Split": {
+                            "feature": 6,
+                            "threshold": 0.7502812487852375,
+                            "left": {
+                              "Split": {
+                                "feature": 10,
+                                "threshold": 0.9164021004347694,
+                                "left": {
+                                  "Leaf": {
+                                    "value": 2.0
+                                  }
+                                },
+                                "right": {
+                                  "Split": {
+                                    "feature": 2,
+                                    "threshold": 1.612844592905718,
+                                    "left": {
+                                      "Leaf": {
+                                        "value": 1.0
+                                      }
+                                    },
+                                    "right": {
+                                      "Leaf": {
+                                        "value": 2.0
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            },
+                            "right": {
+                              "Split": {
+                                "feature": 7,
+                                "threshold": 0.4825108874603152,
+                                "left": {
+                                  "Split": {
+                                    "feature": 10,
+                                    "threshold": 1.0373252071789134,
+                                    "left": {
+                                      "Split": {
+                                        "feature": 2,
+                                        "threshold": 2.24942060697232,
+                                        "left": {
+                                          "Leaf": {
+                                            "value": 1.0
+                                          }
+                                        },
+                                        "right": {
+                                          "Leaf": {
+                                            "value": 2.0
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "right": {
+                                      "Leaf": {
+                                        "value": 1.0
+                                      }
+                                    }
+                                  }
+                                },
+                                "right": {
+                                  "Leaf": {
+                                    "value": 1.0
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "right": {
+                          "Leaf": {
+                            "value": 1.0
+                          }
+                        }
+                      }
+                    },
+                    "right": {
+                      "Split": {
+                        "feature": 10,
+                        "threshold": 0.8308595844270463,
+                        "left": {
+                          "Leaf": {
+                            "value": 1.0
+                          }
+                        },
+                        "right": {
+                          "Split": {
+                            "feature": 3,
+                            "threshold": 28.15208247603007,
+                            "left": {
+                              "Split": {
+                                "feature": 0,
+                                "threshold": 11.873356667797598,
+                                "left": {
+                                  "Leaf": {
+                                    "value": 1.0
+                                  }
+                                },
+                                "right": {
+                                  "Split": {
+                                    "feature": 8,
+                                    "threshold": 1.7379163622153273,
+                                    "left": {
+                                      "Leaf": {
+                                        "value": 0.0
+                                      }
+                                    },
+                                    "right": {
+                                      "Split": {
+                                        "feature": 12,
+                                        "threshold": 929.5748260764758,
+                                        "left": {
+                                          "Leaf": {
+                                            "value": 0.0
+                                          }
+                                        },
+                                        "right": {
+                                          "Leaf": {
+                                            "value": 0.0
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            },
+                            "right": {
+                              "Leaf": {
+                                "value": 1.0
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "Split": {
+            "feature": 1,
+            "threshold": 2.460099494034446,
+            "left": {
+              "Split": {
+                "feature": 4,
+                "threshold": 101.76924933468061,
+                "left": {
+                  "Split": {
+                    "feature": 6,
+                    "threshold": 2.8660224413136115,
+                    "left": {
+                      "Split": {
+                        "feature": 9,
+                        "threshold": 8.828249647769123,
+                        "left": {
+                          "Split": {
+                            "feature": 3,
+                            "threshold": 18.940193197168647,
+                            "left": {
+                              "Split": {
+                                "feature": 12,
+                                "threshold": 838.0494214843366,
+                                "left": {
+                                  "Leaf": {
+                                    "value": 1.0
+                                  }
+                                },
+                                "right": {
+                                  "Leaf": {
+                                    "value": 0.0
+                                  }
+                                }
+                              }
+                            },
+                            "right": {
+                              "Split": {
+                                "feature": 2,
+                                "threshold": 2.5979463362261965,
+                                "left": {
+                                  "Split": {
+                                    "feature": 10,
+                                    "threshold": 0.679421162424025,
+                                    "left": {
+                                      "Leaf": {
+                                        "value": 2.0
+                                      }
+                                    },
+                                    "right": {
+                                      "Leaf": {
+                                        "value": 1.0
+                                      }
+                                    }
+                                  }
+                                },
+                                "right": {
+                                  "Split": {
+                                    "feature": 12,
+                                    "threshold": 670.3774860013577,
+                                    "left": {
+                                      "Leaf": {
+                                        "value": 1.0
+                                      }
+                                    },
+                                    "right": {
+                                      "Leaf": {
+                                        "value": 0.0
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "right": {
+                          "Leaf": {
+                            "value": 2.0
+                          }
+                        }
+                      }
+                    },
+                    "right": {
+                      "Split": {
+                        "feature": 1,
+                        "threshold": 1.5263790715065426,
+                        "left": {
+                          "Split": {
+                            "feature": 11,
+                            "threshold": 3.3227749679993064,
+                            "left": {
+                              "Split": {
+                                "feature": 1,
+                                "threshold": 1.3523487653160138,
+                                "left": {
+                                  "Leaf": {
+                                    "value": 1.0
+                                  }
+                                },
+                                "right": {
+                                  "Leaf": {
+                                    "value": 0.0
+                                  }
+                                }
+                              }
+                            },
+                            "right": {
+                              "Leaf": {
+                                "value": 0.0
+                              }
+                            }
+                          }
+                        },
+                        "right": {
+                          "Leaf": {
+                            "value": 0.0
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "Split": {
+                    "feature": 0,
+                    "threshold": 12.994881746667941,
+                    "left": {
+                      "Split": {
+                        "feature": 9,
+                        "threshold": 4.320462414444856,
+                        "left": {
+                          "Leaf": {
+                            "value": 1.0
+                          }
+                        },
+                        "right": {
+                          "Leaf": {
+                            "value": 2.0
+                          }
+                        }
+                      }
+                    },
+                    "right": {
+                      "Split": {
+                        "feature": 6,
+                        "threshold": 1.577280172569095,
+                        "left": {
+                          "Leaf": {
+                            "value": 1.0
+                          }
+                        },
+                        "right": {
+                          "Leaf": {
+                            "value": 0.0
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "right": {
+              "Split": {
+                "feature": 12,
+                "threshold": 818.0507532129853,
+                "left": {
+                  "Split": {
+                    "feature": 6,
+                    "threshold": 1.6356581772684606,
+                    "left": {
+                      "Split": {
+                        "feature": 6,
+                        "threshold": 1.304180678741552,
+                        "left": {
+                          "Leaf": {
+                            "value": 2.0
+                          }
+                        },
+                        "right": {
+                          "Split": {
+                            "feature": 11,
+                            "threshold": 1.494758149347505,
+                            "left": {
+                              "Leaf": {
+                                "value": 2.0
+                              }
+                            },
+                            "right": {
+                              "Leaf": {
+                                "value": 1.0
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "right": {
+                      "Split": {
+                        "feature": 12,
+                        "threshold": 748.010437021758,
+                        "left": {
+                          "Split": {
+                            "feature": 9,
+                            "threshold": 4.215942290318697,
+                            "left": {
+                              "Leaf": {
+                                "value": 1.0
+                              }
+                            },
+                            "right": {
+                              "Leaf": {
+                                "value": 0.0
+                              }
+                            }
+                          }
+                        },
+                        "right": {
+                          "Leaf": {
+                            "value": 0.0
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "Split": {
+                    "feature": 3,
+                    "threshold": 20.99701111103802,
+                    "left": {
+                      "Leaf": {
+                        "value": 0.0
+                      }
+                    },
+                    "right": {
+                      "Leaf": {
+                        "value": 2.0
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "Split": {
+            "feature": 6,
+            "threshold": 1.5594826103332455,
+            "left": {
+              "Split": {
+                "feature": 3,
+                "threshold": 17.25334730701656,
+                "left": {
+                  "Leaf": {
+                    "value": 1.0
+                  }
+                },
+                "right": {
+                  "Split": {
+                    "feature": 1,
+                    "threshold": 2.510928395431301,
+                    "left": {
+                      "Split": {
+                        "feature": 11,
+                        "threshold": 2.1427663323850674,
+                        "left": {
+                          "Split": {
+                            "feature": 6,
+                            "threshold": 1.3517073144132699,
+                            "left": {
+                              "Split": {
+                                "feature": 0,
+                                "threshold": 12.361224792616689,
+                                "left": {
+                                  "Leaf": {
+                                    "value": 1.0
+                                  }
+                                },
+                                "right": {
+                                  "Leaf": {
+                                    "value": 2.0
+                                  }
+                                }
+                              }
+                            },
+                            "right": {
+                              "Leaf": {
+                                "value": 1.0
+                              }
+                            }
+                          }
+                        },
+                        "right": {
+                          "Leaf": {
+                            "value": 1.0
+                          }
+                        }
+                      }
+                    },
+                    "right": {
+                      "Split": {
+                        "feature": 11,
+                        "threshold": 2.427759448437012,
+                        "left": {
+                          "Leaf": {
+                            "value": 2.0
+                          }
+                        },
+                        "right": {
+                          "Split": {
+                            "feature": 3,
+                            "threshold": 18.459354454837225,
+                            "left": {
+                              "Leaf": {
+                                "value": 1.0
+                              }
+                            },
+                            "right": {
+                              "Leaf": {
+                                "value": 2.0
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "right": {
+              "Split": {
+                "feature": 12,
+                "threshold": 942.2489790306223,
+                "left": {
+                  "Split": {
+                    "feature": 0,
+                    "threshold": 12.850492030210184,
+                    "left": {
+                      "Leaf": {
+                        "value": 1.0
+                      }
+                    },
+                    "right": {
+                      "Split": {
+                        "feature": 5,
+                        "threshold": 1.9553430860033452,
+                        "left": {
+                          "Split": {
+                            "feature": 2,
+                            "threshold": 2.310707798250097,
+                            "left": {
+                              "Leaf": {
+                                "value": 1.0
+                              }
+                            },
+                            "right": {
+                              "Split": {
+                                "feature": 1,
+                                "threshold": 3.39804416599439,
+                                "left": {
+                                  "Leaf": {
+                                    "value": 2.0
+                                  }
+                                },
+                                "right": {
+                                  "Leaf": {
+                                    "value": 1.0
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "right": {
+                          "Split": {
+                            "feature": 4,
+                            "threshold": 97.95755943798129,
+                            "left": {
+                              "Split": {
+                                "feature": 1,
+                                "threshold": 1.5470165992675615,
+                                "left": {
+                                  "Leaf": {
+                                    "value": 1.0
+                                  }
+                                },
+                                "right": {
+                                  "Leaf": {
+                                    "value": 0.0
+                                  }
+                                }
+                              }
+                            },
+                            "right": {
+                              "Leaf": {
+                                "value": 0.0
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "Split": {
+                    "feature": 4,
+                    "threshold": 123.00410973213113,
+                    "left": {
+                      "Leaf": {
+                        "value": 0.0
+                      }
+                    },
+                    "right": {
+                      "Split": {
+                        "feature": 0,
+                        "threshold": 13.125297118738834,
+                        "left": {
+                          "Leaf": {
+                            "value": 1.0
+                          }
+                        },
+                        "right": {
+                          "Leaf": {
+                            "value": 0.0
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "Split": {
+            "feature": 6,
+            "threshold": 1.5442791586848537,
+            "left": {
+              "Split": {
+                "feature": 10,
+                "threshold": 0.9330027173060728,
+                "left": {
+                  "Split": {
+                    "feature": 6,
+                    "threshold": 0.9740685088695631,
+                    "left": {
+                      "Leaf": {
+                        "value": 2.0
+                      }
+                    },
+                    "right": {
+                      "Split": {
+                        "feature": 3,
+                        "threshold": 21.903097247151702,
+                        "left": {
+                          "Split": {
+                            "feature": 5,
+                            "threshold": 1.2161929119264479,
+                            "left": {
+                              "Leaf": {
+                                "value": 1.0
+                              }
+                            },
+                            "right": {
+                              "Leaf": {
+                                "value": 2.0
+                              }
+                            }
+                          }
+                        },
+                        "right": {
+                          "Leaf": {
+                            "value": 2.0
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "Split": {
+                    "feature": 1,
+                    "threshold": 2.304389493543377,
+                    "left": {
+                      "Leaf": {
+                        "value": 1.0
+                      }
+                    },
+                    "right": {
+                      "Split": {
+                        "feature": 7,
+                        "threshold": 0.4431066015624229,
+                        "left": {
+                          "Leaf": {
+                            "value": 1.0
+                          }
+                        },
+                        "right": {
+                          "Leaf": {
+                            "value": 2.0
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "right": {
+              "Split": {
+                "feature": 0,
+                "threshold": 12.155176125767712,
+                "left": {
+                  "Leaf": {
+                    "value": 1.0
+                  }
+                },
+                "right": {
+                  "Split": {
+                    "feature": 9,
+                    "threshold": 3.366305309675421,
+                    "left": {
+                      "Leaf": {
+                        "value": 1.0
+                      }
+                    },
+                    "right": {
+                      "Split": {
+                        "feature": 6,
+                        "threshold": 2.1345000621663623,
+                        "left": {
+                          "Split": {
+                            "feature": 2,
+                            "threshold": 2.6037905025469925,
+                            "left": {
+                              "Leaf": {
+                                "value": 1.0
+                              }
+                            },
+                            "right": {
+                              "Leaf": {
+                                "value": 2.0
+                              }
+                            }
+                          }
+                        },
+                        "right": {
+                          "Split": {
+                            "feature": 1,
+                            "threshold": 3.790473108779021,
+                            "left": {
+                              "Split": {
+                                "feature": 12,
+                                "threshold": 815.5987499839591,
+                                "left": {
+                                  "Split": {
+                                    "feature": 0,
+                                    "threshold": 13.84579284019584,
+                                    "left": {
+                                      "Split": {
+                                        "feature": 0,
+                                        "threshold": 13.198901586235513,
+                                        "left": {
+                                          "Leaf": {
+                                            "value": 1.0
+                                          }
+                                        },
+                                        "right": {
+                                          "Leaf": {
+                                            "value": 0.0
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "right": {
+                                      "Leaf": {
+                                        "value": 1.0
+                                      }
+                                    }
+                                  }
+                                },
+                                "right": {
+                                  "Leaf": {
+                                    "value": 0.0
+                                  }
+                                }
+                              }
+                            },
+                            "right": {
+                              "Leaf": {
+                                "value": 0.0
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "Split": {
+            "feature": 9,
+            "threshold": 3.1243514073428926,
+            "left": {
+              "Leaf": {
+                "value": 1.0
+              }
+            },
+            "right": {
+              "Split": {
+                "feature": 6,
+                "threshold": 1.5188038421321406,
+                "left": {
+                  "Split": {
+                    "feature": 11,
+                    "threshold": 1.9262439747911675,
+                    "left": {
+                      "Split": {
+                        "feature": 0,
+                        "threshold": 12.481004823472256,
+                        "left": {
+                          "Split": {
+                            "feature": 1,
+                            "threshold": 2.5752425915136654,
+                            "left": {
+                              "Leaf": {
+                                "value": 1.0
+                              }
+                            },
+                            "right": {
+                              "Leaf": {
+                                "value": 2.0
+                              }
+                            }
+                          }
+                        },
+                        "right": {
+                          "Leaf": {
+                            "value": 2.0
+                          }
+                        }
+                      }
+                    },
+                    "right": {
+                      "Split": {
+                        "feature": 0,
+                        "threshold": 12.658747274413514,
+                        "left": {
+                          "Leaf": {
+                            "value": 1.0
+                          }
+                        },
+                        "right": {
+                          "Split": {
+                            "feature": 12,
+                            "threshold": 717.6132343528956,
+                            "left": {
+                              "Leaf": {
+                                "value": 2.0
+                              }
+                            },
+                            "right": {
+                              "Split": {
+                                "feature": 5,
+                                "threshold": 2.2192553192113857,
+                                "left": {
+                                  "Leaf": {
+                                    "value": 2.0
+                                  }
+                                },
+                                "right": {
+                                  "Leaf": {
+                                    "value": 1.0
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "Split": {
+                    "feature": 0,
+                    "threshold": 12.295361047186375,
+                    "left": {
+                      "Leaf": {
+                        "value": 1.0
+                      }
+                    },
+                    "right": {
+                      "Split": {
+                        "feature": 0,
+                        "threshold": 13.054749207353623,
+                        "left": {
+                          "Split": {
+                            "feature": 0,
+                            "threshold": 12.728577130849871,
+                            "left": {
+                              "Leaf": {
+                                "value": 1.0
+                              }
+                            },
+                            "right": {
+                              "Split": {
+                                "feature": 11,
+                                "threshold": 2.084437615011747,
+                                "left": {
+                                  "Leaf": {
+                                    "value": 1.0
+                                  }
+                                },
+                                "right": {
+                                  "Split": {
+                                    "feature": 12,
+                                    "threshold": 862.8280413922213,
+                                    "left": {
+                                      "Leaf": {
+                                        "value": 0.0
+                                      }
+                                    },
+                                    "right": {
+                                      "Split": {
+                                        "feature": 10,
+                                        "threshold": 1.2818319782019096,
+                                        "left": {
+                                          "Leaf": {
+                                            "value": 0.0
+                                          }
+                                        },
+                                        "right": {
+                                          "Leaf": {
+                                            "value": 1.0
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "right": {
+                          "Split": {
+                            "feature": 3,
+                            "threshold": 16.488144186095916,
+                            "left": {
+                              "Leaf": {
+                                "value": 0.0
+                              }
+                            },
+                            "right": {
+                              "Split": {
+                                "feature": 6,
+                                "threshold": 3.0999493329793544,
+                                "left": {
+                                  "Split": {
+                                    "feature": 6,
+                                    "threshold": 2.404790171377598,
+                                    "left": {
+                                      "Split": {
+                                        "feature": 3,
+                                        "threshold": 17.904233419030145,
+                                        "left": {
+                                          "Leaf": {
+                                            "value": 0.0
+                                          }
+                                        },
+                                        "right": {
+                                          "Leaf": {
+                                            "value": 1.0
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "right": {
+                                      "Split": {
+                                        "feature": 10,
+                                        "threshold": 1.1020050041438805,
+                                        "left": {
+                                          "Leaf": {
+                                            "value": 0.0
+                                          }
+                                        },
+                                        "right": {
+                                          "Leaf": {
+                                            "value": 0.0
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                },
+                                "right": {
+                                  "Leaf": {
+                                    "value": 0.0
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "Split": {
+            "feature": 5,
+            "threshold": 1.6619082838795192,
+            "left": {
+              "Split": {
+                "feature": 8,
+                "threshold": 1.3066993838759546,
+                "left": {
+                  "Split": {
+                    "feature": 10,
+                    "threshold": 0.8917907436123327,
+                    "left": {
+                      "Leaf": {
+                        "value": 2.0
+                      }
+                    },
+                    "right": {
+                      "Leaf": {
+                        "value": 1.0
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "Split": {
+                    "feature": 6,
+                    "threshold": 0.9531899048230669,
+                    "left": {
+                      "Leaf": {
+                        "value": 2.0
+                      }
+                    },
+                    "right": {
+                      "Leaf": {
+                        "value": 1.0
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "right": {
+              "Split": {
+                "feature": 6,
+                "threshold": 2.671548446704199,
+                "left": {
+                  "Split": {
+                    "feature": 7,
+                    "threshold": 0.371339863744529,
+                    "left": {
+                      "Split": {
+                        "feature": 9,
+                        "threshold": 3.1729737119718253,
+                        "left": {
+                          "Leaf": {
+                            "value": 1.0
+                          }
+                        },
+                        "right": {
+                          "Split": {
+                            "feature": 2,
+                            "threshold": 2.039526467746708,
+                            "left": {
+                              "Leaf": {
+                                "value": 1.0
+                              }
+                            },
+                            "right": {
+                              "Split": {
+                                "feature": 11,
+                                "threshold": 3.205732072438453,
+                                "left": {
+                                  "Split": {
+                                    "feature": 0,
+                                    "threshold": 12.829318328601452,
+                                    "left": {
+                                      "Split": {
+                                        "feature": 3,
+                                        "threshold": 19.856429797747676,
+                                        "left": {
+                                          "Leaf": {
+                                            "value": 1.0
+                                          }
+                                        },
+                                        "right": {
+                                          "Leaf": {
+                                            "value": 2.0
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "right": {
+                                      "Split": {
+                                        "feature": 8,
+                                        "threshold": 1.184334227214381,
+                                        "left": {
+                                          "Leaf": {
+                                            "value": 1.0
+                                          }
+                                        },
+                                        "right": {
+                                          "Leaf": {
+                                            "value": 0.0
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                },
+                                "right": {
+                                  "Leaf": {
+                                    "value": 0.0
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "right": {
+                      "Split": {
+                        "feature": 9,
+                        "threshold": 8.099325506813415,
+                        "left": {
+                          "Split": {
+                            "feature": 0,
+                            "threshold": 11.847334974143786,
+                            "left": {
+                              "Leaf": {
+                                "value": 1.0
+                              }
+                            },
+                            "right": {
+                              "Split": {
+                                "feature": 1,
+                                "threshold": 2.2481427487248498,
+                                "left": {
+                                  "Leaf": {
+                                    "value": 1.0
+                                  }
+                                },
+                                "right": {
+                                  "Split": {
+                                    "feature": 9,
+                                    "threshold": 4.157421797628847,
+                                    "left": {
+                                      "Leaf": {
+                                        "value": 1.0
+                                      }
+                                    },
+                                    "right": {
+                                      "Leaf": {
+                                        "value": 2.0
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "right": {
+                          "Leaf": {
+                            "value": 2.0
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "Split": {
+                    "feature": 10,
+                    "threshold": 1.1984619419543838,
+                    "left": {
+                      "Split": {
+                        "feature": 4,
+                        "threshold": 91.92584984874779,
+                        "left": {
+                          "Split": {
+                            "feature": 0,
+                            "threshold": 13.378247721538122,
+                            "left": {
+                              "Leaf": {
+                                "value": 1.0
+                              }
+                            },
+                            "right": {
+                              "Leaf": {
+                                "value": 0.0
+                              }
+                            }
+                          }
+                        },
+                        "right": {
+                          "Split": {
+                            "feature": 12,
+                            "threshold": 1118.909954420753,
+                            "left": {
+                              "Split": {
+                                "feature": 9,
+                                "threshold": 3.1617394780557047,
+                                "left": {
+                                  "Leaf": {
+                                    "value": 1.0
+                                  }
+                                },
+                                "right": {
+                                  "Leaf": {
+                                    "value": 0.0
+                                  }
+                                }
+                              }
+                            },
+                            "right": {
+                              "Leaf": {
+                                "value": 0.0
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "right": {
+                      "Split": {
+                        "feature": 6,
+                        "threshold": 3.3019003320190494,
+                        "left": {
+                          "Split": {
+                            "feature": 0,
+                            "threshold": 13.21183006184639,
+                            "left": {
+                              "Leaf": {
+                                "value": 1.0
+                              }
+                            },
+                            "right": {
+                              "Split": {
+                                "feature": 2,
+                                "threshold": 2.7405893085700552,
+                                "left": {
+                                  "Split": {
+                                    "feature": 4,
+                                    "threshold": 102.10886216130459,
+                                    "left": {
+                                      "Leaf": {
+                                        "value": 1.0
+                                      }
+                                    },
+                                    "right": {
+                                      "Leaf": {
+                                        "value": 0.0
+                                      }
+                                    }
+                                  }
+                                },
+                                "right": {
+                                  "Leaf": {
+                                    "value": 0.0
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "right": {
+                          "Leaf": {
+                            "value": 0.0
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "Split": {
+            "feature": 9,
+            "threshold": 9.845537550296859,
+            "left": {
+              "Split": {
+                "feature": 12,
+                "threshold": 603.7800694811449,
+                "left": {
+                  "Split": {
+                    "feature": 2,
+                    "threshold": 1.9258747752552816,
+                    "left": {
+                      "Leaf": {
+                        "value": 1.0
+                      }
+                    },
+                    "right": {
+                      "Split": {
+                        "feature": 12,
+                        "threshold": 444.87669127064504,
+                        "left": {
+                          "Split": {
+                            "feature": 8,
+                            "threshold": 0.7907456963490473,
+                            "left": {
+                              "Leaf": {
+                                "value": 2.0
+                              }
+                            },
+                            "right": {
+                              "Leaf": {
+                                "value": 1.0
+                              }
+                            }
+                          }
+                        },
+                        "right": {
+                          "Split": {
+                            "feature": 0,
+                            "threshold": 12.374457562340849,
+                            "left": {
+                              "Leaf": {
+                                "value": 1.0
+                              }
+                            },
+                            "right": {
+                              "Split": {
+                                "feature": 8,
+                                "threshold": 1.3539207132372235,
+                                "left": {
+                                  "Split": {
+                                    "feature": 10,
+                                    "threshold": 0.8380745723375895,
+                                    "left": {
+                                      "Leaf": {
+                                        "value": 2.0
+                                      }
+                                    },
+                                    "right": {
+                                      "Split": {
+                                        "feature": 2,
+                                        "threshold": 2.309787269695443,
+                                        "left": {
+                                          "Leaf": {
+                                            "value": 1.0
+                                          }
+                                        },
+                                        "right": {
+                                          "Leaf": {
+                                            "value": 2.0
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                },
+                                "right": {
+                                  "Split": {
+                                    "feature": 0,
+                                    "threshold": 13.065168486473537,
+                                    "left": {
+                                      "Leaf": {
+                                        "value": 1.0
+                                      }
+                                    },
+                                    "right": {
+                                      "Leaf": {
+                                        "value": 2.0
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "Split": {
+                    "feature": 6,
+                    "threshold": 1.1239752957595788,
+                    "left": {
+                      "Split": {
+                        "feature": 9,
+                        "threshold": 6.371500589630223,
+                        "left": {
+                          "Split": {
+                            "feature": 3,
+                            "threshold": 16.177275885906298,
+                            "left": {
+                              "Leaf": {
+                                "value": 1.0
+                              }
+                            },
+                            "right": {
+                              "Split": {
+                                "feature": 0,
+                                "threshold": 12.186656956446077,
+                                "left": {
+                                  "Leaf": {
+                                    "value": 1.0
+                                  }
+                                },
+                                "right": {
+                                  "Split": {
+                                    "feature": 8,
+                                    "threshold": 0.9785097781024081,
+                                    "left": {
+                                      "Leaf": {
+                                        "value": 2.0
+                                      }
+                                    },
+                                    "right": {
+                                      "Split": {
+                                        "feature": 0,
+                                        "threshold": 12.590945342984952,
+                                        "left": {
+                                          "Leaf": {
+                                            "value": 1.0
+                                          }
+                                        },
+                                        "right": {
+                                          "Leaf": {
+                                            "value": 2.0
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "right": {
+                          "Leaf": {
+                            "value": 2.0
+                          }
+                        }
+                      }
+                    },
+                    "right": {
+                      "Split": {
+                        "feature": 2,
+                        "threshold": 1.996126087404227,
+                        "left": {
+                          "Leaf": {
+                            "value": 1.0
+                          }
+                        },
+                        "right": {
+                          "Split": {
+                            "feature": 0,
+                            "threshold": 12.974218707528927,
+                            "left": {
+                              "Split": {
+                                "feature": 4,
+                                "threshold": 80.64467471674675,
+                                "left": {
+                                  "Leaf": {
+                                    "value": 1.0
+                                  }
+                                },
+                                "right": {
+                                  "Split": {
+                                    "feature": 1,
+                                    "threshold": 1.8981527110477319,
+                                    "left": {
+                                      "Split": {
+                                        "feature": 5,
+                                        "threshold": 3.036527785316746,
+                                        "left": {
+                                          "Leaf": {
+                                            "value": 1.0
+                                          }
+                                        },
+                                        "right": {
+                                          "Leaf": {
+                                            "value": 1.0
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "right": {
+                                      "Split": {
+                                        "feature": 0,
+                                        "threshold": 12.692493260836933,
+                                        "left": {
+                                          "Leaf": {
+                                            "value": 1.0
+                                          }
+                                        },
+                                        "right": {
+                                          "Leaf": {
+                                            "value": 0.0
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            },
+                            "right": {
+                              "Split": {
+                                "feature": 7,
+                                "threshold": 0.36194461932792765,
+                                "left": {
+                                  "Split": {
+                                    "feature": 3,
+                                    "threshold": 27.94811472149115,
+                                    "left": {
+                                      "Leaf": {
+                                        "value": 0.0
+                                      }
+                                    },
+                                    "right": {
+                                      "Leaf": {
+                                        "value": 1.0
+                                      }
+                                    }
+                                  }
+                                },
+                                "right": {
+                                  "Split": {
+                                    "feature": 7,
+                                    "threshold": 0.49975229210636973,
+                                    "left": {
+                                      "Leaf": {
+                                        "value": 0.0
+                                      }
+                                    },
+                                    "right": {
+                                      "Leaf": {
+                                        "value": 1.0
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "right": {
+              "Leaf": {
+                "value": 2.0
+              }
+            }
+          }
+        },
+        {
+          "Split": {
+            "feature": 3,
+            "threshold": 20.867077187232688,
+            "left": {
+              "Split": {
+                "feature": 9,
+                "threshold": 3.4808501173468605,
+                "left": {
+                  "Leaf": {
+                    "value": 1.0
+                  }
+                },
+                "right": {
+                  "Split": {
+                    "feature": 5,
+                    "threshold": 1.8432835595408572,
+                    "left": {
+                      "Split": {
+                        "feature": 0,
+                        "threshold": 12.508523459505527,
+                        "left": {
+                          "Leaf": {
+                            "value": 1.0
+                          }
+                        },
+                        "right": {
+                          "Leaf": {
+                            "value": 2.0
+                          }
+                        }
+                      }
+                    },
+                    "right": {
+                      "Split": {
+                        "feature": 11,
+                        "threshold": 2.6638482851173038,
+                        "left": {
+                          "Split": {
+                            "feature": 3,
+                            "threshold": 18.826580490971057,
+                            "left": {
+                              "Split": {
+                                "feature": 12,
+                                "threshold": 683.3137519370434,
+                                "left": {
+                                  "Leaf": {
+                                    "value": 1.0
+                                  }
+                                },
+                                "right": {
+                                  "Leaf": {
+                                    "value": 0.0
+                                  }
+                                }
+                              }
+                            },
+                            "right": {
+                              "Split": {
+                                "feature": 4,
+                                "threshold": 92.04297921903809,
+                                "left": {
+                                  "Leaf": {
+                                    "value": 2.0
+                                  }
+                                },
+                                "right": {
+                                  "Leaf": {
+                                    "value": 0.0
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "right": {
+                          "Split": {
+                            "feature": 1,
+                            "threshold": 1.9093648781361252,
+                            "left": {
+                              "Split": {
+                                "feature": 12,
+                                "threshold": 558.485168971677,
+                                "left": {
+                                  "Leaf": {
+                                    "value": 1.0
+                                  }
+                                },
+                                "right": {
+                                  "Split": {
+                                    "feature": 3,
+                                    "threshold": 16.832945625067048,
+                                    "left": {
+                                      "Leaf": {
+                                        "value": 0.0
+                                      }
+                                    },
+                                    "right": {
+                                      "Split": {
+                                        "feature": 10,
+                                        "threshold": 1.0447855737559901,
+                                        "left": {
+                                          "Leaf": {
+                                            "value": 0.0
+                                          }
+                                        },
+                                        "right": {
+                                          "Leaf": {
+                                            "value": 0.0
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            },
+                            "right": {
+                              "Leaf": {
+                                "value": 0.0
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "right": {
+              "Split": {
+                "feature": 0,
+                "threshold": 13.292285997076,
+                "left": {
+                  "Split": {
+                    "feature": 6,
+                    "threshold": 1.6874444957849095,
+                    "left": {
+                      "Split": {
+                        "feature": 6,
+                        "threshold": 1.3401796398286816,
+                        "left": {
+                          "Split": {
+                            "feature": 8,
+                            "threshold": 1.3034287645696605,
+                            "left": {
+                              "Leaf": {
+                                "value": 2.0
+                              }
+                            },
+                            "right": {
+                              "Split": {
+                                "feature": 8,
+                                "threshold": 1.557665175741797,
+                                "left": {
+                                  "Leaf": {
+                                    "value": 2.0
+                                  }
+                                },
+                                "right": {
+                                  "Leaf": {
+                                    "value": 1.0
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "right": {
+                          "Split": {
+                            "feature": 0,
+                            "threshold": 12.30601088111952,
+                            "left": {
+                              "Leaf": {
+                                "value": 1.0
+                              }
+                            },
+                            "right": {
+                              "Split": {
+                                "feature": 3,
+                                "threshold": 22.383781430755924,
+                                "left": {
+                                  "Leaf": {
+                                    "value": 2.0
+                                  }
+                                },
+                                "right": {
+                                  "Leaf": {
+                                    "value": 1.0
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "right": {
+                      "Split": {
+                        "feature": 2,
+                        "threshold": 2.6417784676527694,
+                        "left": {
+                          "Leaf": {
+                            "value": 1.0
+                          }
+                        },
+                        "right": {
+                          "Leaf": {
+                            "value": 0.0
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "Split": {
+                    "feature": 9,
+                    "threshold": 4.2459640440757305,
+                    "left": {
+                      "Leaf": {
+                        "value": 1.0
+                      }
+                    },
+                    "right": {
+                      "Split": {
+                        "feature": 4,
+                        "threshold": 109.91931306635385,
+                        "left": {
+                          "Split": {
+                            "feature": 8,
+                            "threshold": 1.3987482507772677,
+                            "left": {
+                              "Leaf": {
+                                "value": 2.0
+                              }
+                            },
+                            "right": {
+                              "Split": {
+                                "feature": 1,
+                                "threshold": 1.60661268141991,
+                                "left": {
+                                  "Leaf": {
+                                    "value": 0.0
+                                  }
+                                },
+                                "right": {
+                                  "Leaf": {
+                                    "value": 2.0
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "right": {
+                          "Leaf": {
+                            "value": 2.0
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "Split": {
+            "feature": 5,
+            "threshold": 2.2045111301393323,
+            "left": {
+              "Split": {
+                "feature": 3,
+                "threshold": 20.978076481480464,
+                "left": {
+                  "Split": {
+                    "feature": 9,
+                    "threshold": 6.64019284080776,
+                    "left": {
+                      "Split": {
+                        "feature": 6,
+                        "threshold": 1.1600443048556057,
+                        "left": {
+                          "Split": {
+                            "feature": 3,
+                            "threshold": 18.086250957999766,
+                            "left": {
+                              "Leaf": {
+                                "value": 1.0
+                              }
+                            },
+                            "right": {
+                              "Split": {
+                                "feature": 1,
+                                "threshold": 2.033150167664092,
+                                "left": {
+                                  "Leaf": {
+                                    "value": 1.0
+                                  }
+                                },
+                                "right": {
+                                  "Leaf": {
+                                    "value": 2.0
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "right": {
+                          "Split": {
+                            "feature": 12,
+                            "threshold": 1180.573899351014,
+                            "left": {
+                              "Split": {
+                                "feature": 11,
+                                "threshold": 2.4983972098704927,
+                                "left": {
+                                  "Split": {
+                                    "feature": 1,
+                                    "threshold": 2.8112659257778554,
+                                    "left": {
+                                      "Leaf": {
+                                        "value": 1.0
+                                      }
+                                    },
+                                    "right": {
+                                      "Leaf": {
+                                        "value": 2.0
+                                      }
+                                    }
+                                  }
+                                },
+                                "right": {
+                                  "Leaf": {
+                                    "value": 1.0
+                                  }
+                                }
+                              }
+                            },
+                            "right": {
+                              "Leaf": {
+                                "value": 0.0
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "right": {
+                      "Leaf": {
+                        "value": 2.0
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "Split": {
+                    "feature": 0,
+                    "threshold": 13.251126340139855,
+                    "left": {
+                      "Split": {
+                        "feature": 6,
+                        "threshold": 1.5849073661507003,
+                        "left": {
+                          "Split": {
+                            "feature": 10,
+                            "threshold": 0.8197019280202411,
+                            "left": {
+                              "Leaf": {
+                                "value": 2.0
+                              }
+                            },
+                            "right": {
+                              "Split": {
+                                "feature": 10,
+                                "threshold": 0.905318568912066,
+                                "left": {
+                                  "Leaf": {
+                                    "value": 2.0
+                                  }
+                                },
+                                "right": {
+                                  "Leaf": {
+                                    "value": 1.0
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "right": {
+                          "Leaf": {
+                            "value": 1.0
+                          }
+                        }
+                      }
+                    },
+                    "right": {
+                      "Split": {
+                        "feature": 11,
+                        "threshold": 2.5194239424744547,
+                        "left": {
+                          "Leaf": {
+                            "value": 2.0
+                          }
+                        },
+                        "right": {
+                          "Leaf": {
+                            "value": 1.0
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "right": {
+              "Split": {
+                "feature": 0,
+                "threshold": 13.826373040191115,
+                "left": {
+                  "Split": {
+                    "feature": 1,
+                    "threshold": 1.281792792349139,
+                    "left": {
+                      "Leaf": {
+                        "value": 1.0
+                      }
+                    },
+                    "right": {
+                      "Split": {
+                        "feature": 2,
+                        "threshold": 2.315408823796358,
+                        "left": {
+                          "Split": {
+                            "feature": 12,
+                            "threshold": 996.7483127502946,
+                            "left": {
+                              "Leaf": {
+                                "value": 1.0
+                              }
+                            },
+                            "right": {
+                              "Leaf": {
+                                "value": 0.0
+                              }
+                            }
+                          }
+                        },
+                        "right": {
+                          "Split": {
+                            "feature": 10,
+                            "threshold": 0.8493072953431426,
+                            "left": {
+                              "Leaf": {
+                                "value": 2.0
+                              }
+                            },
+                            "right": {
+                              "Split": {
+                                "feature": 6,
+                                "threshold": 0.9173496960448748,
+                                "left": {
+                                  "Leaf": {
+                                    "value": 2.0
+                                  }
+                                },
+                                "right": {
+                                  "Split": {
+                                    "feature": 0,
+                                    "threshold": 12.933245829223075,
+                                    "left": {
+                                      "Split": {
+                                        "feature": 0,
+                                        "threshold": 12.100049752308385,
+                                        "left": {
+                                          "Leaf": {
+                                            "value": 1.0
+                                          }
+                                        },
+                                        "right": {
+                                          "Leaf": {
+                                            "value": 0.0
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "right": {
+                                      "Split": {
+                                        "feature": 3,
+                                        "threshold": 19.98106904168626,
+                                        "left": {
+                                          "Leaf": {
+                                            "value": 0.0
+                                          }
+                                        },
+                                        "right": {
+                                          "Leaf": {
+                                            "value": 0.0
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "Split": {
+                    "feature": 6,
+                    "threshold": 1.8493157570502947,
+                    "left": {
+                      "Leaf": {
+                        "value": 2.0
+                      }
+                    },
+                    "right": {
+                      "Split": {
+                        "feature": 3,
+                        "threshold": 19.22039980625003,
+                        "left": {
+                          "Leaf": {
+                            "value": 0.0
+                          }
+                        },
+                        "right": {
+                          "Split": {
+                            "feature": 6,
+                            "threshold": 3.0793186853015193,
+                            "left": {
+                              "Split": {
+                                "feature": 2,
+                                "threshold": 2.6832418431572287,
+                                "left": {
+                                  "Leaf": {
+                                    "value": 1.0
+                                  }
+                                },
+                                "right": {
+                                  "Leaf": {
+                                    "value": 0.0
+                                  }
+                                }
+                              }
+                            },
+                            "right": {
+                              "Leaf": {
+                                "value": 0.0
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "Split": {
+            "feature": 11,
+            "threshold": 2.5557339068372915,
+            "left": {
+              "Split": {
+                "feature": 0,
+                "threshold": 11.853394101252785,
+                "left": {
+                  "Leaf": {
+                    "value": 1.0
+                  }
+                },
+                "right": {
+                  "Split": {
+                    "feature": 1,
+                    "threshold": 1.6428123728396322,
+                    "left": {
+                      "Split": {
+                        "feature": 11,
+                        "threshold": 1.7392717522283594,
+                        "left": {
+                          "Split": {
+                            "feature": 1,
+                            "threshold": 1.1957111625139047,
+                            "left": {
+                              "Leaf": {
+                                "value": 1.0
+                              }
+                            },
+                            "right": {
+                              "Leaf": {
+                                "value": 2.0
+                              }
+                            }
+                          }
+                        },
+                        "right": {
+                          "Leaf": {
+                            "value": 1.0
+                          }
+                        }
+                      }
+                    },
+                    "right": {
+                      "Split": {
+                        "feature": 6,
+                        "threshold": 1.7919302893139544,
+                        "left": {
+                          "Split": {
+                            "feature": 2,
+                            "threshold": 2.3512077034900116,
+                            "left": {
+                              "Split": {
+                                "feature": 5,
+                                "threshold": 1.5442226581293568,
+                                "left": {
+                                  "Leaf": {
+                                    "value": 2.0
+                                  }
+                                },
+                                "right": {
+                                  "Split": {
+                                    "feature": 9,
+                                    "threshold": 5.189817760216654,
+                                    "left": {
+                                      "Split": {
+                                        "feature": 2,
+                                        "threshold": 2.3339288567770393,
+                                        "left": {
+                                          "Leaf": {
+                                            "value": 1.0
+                                          }
+                                        },
+                                        "right": {
+                                          "Leaf": {
+                                            "value": 2.0
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "right": {
+                                      "Leaf": {
+                                        "value": 2.0
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            },
+                            "right": {
+                              "Leaf": {
+                                "value": 2.0
+                              }
+                            }
+                          }
+                        },
+                        "right": {
+                          "Leaf": {
+                            "value": 0.0
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "right": {
+              "Split": {
+                "feature": 9,
+                "threshold": 4.32196992889728,
+                "left": {
+                  "Split": {
+                    "feature": 2,
+                    "threshold": 2.499513644756703,
+                    "left": {
+                      "Split": {
+                        "feature": 9,
+                        "threshold": 2.389268602952087,
+                        "left": {
+                          "Leaf": {
+                            "value": 1.0
+                          }
+                        },
+                        "right": {
+                          "Split": {
+                            "feature": 5,
+                            "threshold": 2.3665522719597134,
+                            "left": {
+                              "Leaf": {
+                                "value": 1.0
+                              }
+                            },
+                            "right": {
+                              "Split": {
+                                "feature": 9,
+                                "threshold": 3.095213589867623,
+                                "left": {
+                                  "Leaf": {
+                                    "value": 1.0
+                                  }
+                                },
+                                "right": {
+                                  "Split": {
+                                    "feature": 12,
+                                    "threshold": 913.1952699392909,
+                                    "left": {
+                                      "Leaf": {
+                                        "value": 1.0
+                                      }
+                                    },
+                                    "right": {
+                                      "Leaf": {
+                                        "value": 0.0
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "right": {
+                      "Split": {
+                        "feature": 9,
+                        "threshold": 3.1439773408051614,
+                        "left": {
+                          "Leaf": {
+                            "value": 1.0
+                          }
+                        },
+                        "right": {
+                          "Split": {
+                            "feature": 6,
+                            "threshold": 2.8541444285570052,
+                            "left": {
+                              "Leaf": {
+                                "value": 0.0
+                              }
+                            },
+                            "right": {
+                              "Leaf": {
+                                "value": 1.0
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "Split": {
+                    "feature": 8,
+                    "threshold": 2.8343378616019335,
+                    "left": {
+                      "Split": {
+                        "feature": 2,
+                        "threshold": 2.1709821632670017,
+                        "left": {
+                          "Split": {
+                            "feature": 2,
+                            "threshold": 2.1044584139136013,
+                            "left": {
+                              "Leaf": {
+                                "value": 1.0
+                              }
+                            },
+                            "right": {
+                              "Split": {
+                                "feature": 0,
+                                "threshold": 13.364425513440239,
+                                "left": {
+                                  "Leaf": {
+                                    "value": 1.0
+                                  }
+                                },
+                                "right": {
+                                  "Leaf": {
+                                    "value": 0.0
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "right": {
+                          "Leaf": {
+                            "value": 0.0
+                          }
+                        }
+                      }
+                    },
+                    "right": {
+                      "Leaf": {
+                        "value": 0.0
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "Split": {
+            "feature": 6,
+            "threshold": 1.4145590683137685,
+            "left": {
+              "Split": {
+                "feature": 6,
+                "threshold": 0.947628214578647,
+                "left": {
+                  "Split": {
+                    "feature": 5,
+                    "threshold": 1.4064792486776387,
+                    "left": {
+                      "Leaf": {
+                        "value": 2.0
+                      }
+                    },
+                    "right": {
+                      "Split": {
+                        "feature": 9,
+                        "threshold": 2.629820136177362,
+                        "left": {
+                          "Leaf": {
+                            "value": 1.0
+                          }
+                        },
+                        "right": {
+                          "Leaf": {
+                            "value": 2.0
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "Split": {
+                    "feature": 0,
+                    "threshold": 12.590447965421134,
+                    "left": {
+                      "Leaf": {
+                        "value": 1.0
+                      }
+                    },
+                    "right": {
+                      "Split": {
+                        "feature": 4,
+                        "threshold": 109.16827112700955,
+                        "left": {
+                          "Leaf": {
+                            "value": 2.0
+                          }
+                        },
+                        "right": {
+                          "Split": {
+                            "feature": 0,
+                            "threshold": 13.170623646462309,
+                            "left": {
+                              "Leaf": {
+                                "value": 2.0
+                              }
+                            },
+                            "right": {
+                              "Leaf": {
+                                "value": 1.0
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "right": {
+              "Split": {
+                "feature": 4,
+                "threshold": 100.86243583426062,
+                "left": {
+                  "Split": {
+                    "feature": 0,
+                    "threshold": 12.732000301380893,
+                    "left": {
+                      "Leaf": {
+                        "value": 1.0
+                      }
+                    },
+                    "right": {
+                      "Split": {
+                        "feature": 3,
+                        "threshold": 18.124101649449404,
+                        "left": {
+                          "Split": {
+                            "feature": 5,
+                            "threshold": 2.1290561958527454,
+                            "left": {
+                              "Leaf": {
+                                "value": 1.0
+                              }
+                            },
+                            "right": {
+                              "Leaf": {
+                                "value": 0.0
+                              }
+                            }
+                          }
+                        },
+                        "right": {
+                          "Split": {
+                            "feature": 3,
+                            "threshold": 20.693735261393783,
+                            "left": {
+                              "Leaf": {
+                                "value": 0.0
+                              }
+                            },
+                            "right": {
+                              "Leaf": {
+                                "value": 1.0
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "Split": {
+                    "feature": 6,
+                    "threshold": 1.7776062849097403,
+                    "left": {
+                      "Split": {
+                        "feature": 0,
+                        "threshold": 12.584518020689105,
+                        "left": {
+                          "Leaf": {
+                            "value": 1.0
+                          }
+                        },
+                        "right": {
+                          "Leaf": {
+                            "value": 2.0
+                          }
+                        }
+                      }
+                    },
+                    "right": {
+                      "Split": {
+                        "feature": 2,
+                        "threshold": 2.1151552199894152,
+                        "left": {
+                          "Leaf": {
+                            "value": 1.0
+                          }
+                        },
+                        "right": {
+                          "Split": {
+                            "feature": 6,
+                            "threshold": 3.341558325209883,
+                            "left": {
+                              "Split": {
+                                "feature": 1,
+                                "threshold": 1.6922459478053427,
+                                "left": {
+                                  "Split": {
+                                    "feature": 4,
+                                    "threshold": 123.58320244217985,
+                                    "left": {
+                                      "Leaf": {
+                                        "value": 0.0
+                                      }
+                                    },
+                                    "right": {
+                                      "Leaf": {
+                                        "value": 1.0
+                                      }
+                                    }
+                                  }
+                                },
+                                "right": {
+                                  "Split": {
+                                    "feature": 6,
+                                    "threshold": 3.0075811104428603,
+                                    "left": {
+                                      "Split": {
+                                        "feature": 7,
+                                        "threshold": 0.4058161209909999,
+                                        "left": {
+                                          "Leaf": {
+                                            "value": 0.0
+                                          }
+                                        },
+                                        "right": {
+                                          "Leaf": {
+                                            "value": 0.0
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "right": {
+                                      "Leaf": {
+                                        "value": 0.0
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            },
+                            "right": {
+                              "Leaf": {
+                                "value": 0.0
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "Split": {
+            "feature": 1,
+            "threshold": 2.6215569674923613,
+            "left": {
+              "Split": {
+                "feature": 4,
+                "threshold": 128.65286388795528,
+                "left": {
+                  "Split": {
+                    "feature": 0,
+                    "threshold": 12.2083035952067,
+                    "left": {
+                      "Leaf": {
+                        "value": 1.0
+                      }
+                    },
+                    "right": {
+                      "Split": {
+                        "feature": 1,
+                        "threshold": 1.1863536037039648,
+                        "left": {
+                          "Leaf": {
+                            "value": 1.0
+                          }
+                        },
+                        "right": {
+                          "Split": {
+                            "feature": 10,
+                            "threshold": 0.7502318080538689,
+                            "left": {
+                              "Leaf": {
+                                "value": 2.0
+                              }
+                            },
+                            "right": {
+                              "Split": {
+                                "feature": 2,
+                                "threshold": 2.2537864538939454,
+                                "left": {
+                                  "Split": {
+                                    "feature": 3,
+                                    "threshold": 19.59900791029013,
+                                    "left": {
+                                      "Split": {
+                                        "feature": 2,
+                                        "threshold": 2.0096890135936705,
+                                        "left": {
+                                          "Leaf": {
+                                            "value": 1.0
+                                          }
+                                        },
+                                        "right": {
+                                          "Leaf": {
+                                            "value": 0.0
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "right": {
+                                      "Leaf": {
+                                        "value": 1.0
+                                      }
+                                    }
+                                  }
+                                },
+                                "right": {
+                                  "Split": {
+                                    "feature": 3,
+                                    "threshold": 20.638427396889348,
+                                    "left": {
+                                      "Split": {
+                                        "feature": 1,
+                                        "threshold": 1.7347038125184742,
+                                        "left": {
+                                          "Leaf": {
+                                            "value": 0.0
+                                          }
+                                        },
+                                        "right": {
+                                          "Leaf": {
+                                            "value": 0.0
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "right": {
+                                      "Split": {
+                                        "feature": 9,
+                                        "threshold": 3.7488408586400745,
+                                        "left": {
+                                          "Leaf": {
+                                            "value": 1.0
+                                          }
+                                        },
+                                        "right": {
+                                          "Leaf": {
+                                            "value": 0.0
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "Leaf": {
+                    "value": 1.0
+                  }
+                }
+              }
+            },
+            "right": {
+              "Split": {
+                "feature": 7,
+                "threshold": 0.4147180217428267,
+                "left": {
+                  "Split": {
+                    "feature": 5,
+                    "threshold": 1.5534415501242436,
+                    "left": {
+                      "Leaf": {
+                        "value": 2.0
+                      }
+                    },
+                    "right": {
+                      "Split": {
+                        "feature": 9,
+                        "threshold": 4.663019199708199,
+                        "left": {
+                          "Split": {
+                            "feature": 0,
+                            "threshold": 12.626357876530168,
+                            "left": {
+                              "Leaf": {
+                                "value": 1.0
+                              }
+                            },
+                            "right": {
+                              "Leaf": {
+                                "value": 0.0
+                              }
+                            }
+                          }
+                        },
+                        "right": {
+                          "Split": {
+                            "feature": 11,
+                            "threshold": 2.0455344055511726,
+                            "left": {
+                              "Leaf": {
+                                "value": 2.0
+                              }
+                            },
+                            "right": {
+                              "Leaf": {
+                                "value": 0.0
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "Split": {
+                    "feature": 5,
+                    "threshold": 2.3309755001272263,
+                    "left": {
+                      "Split": {
+                        "feature": 10,
+                        "threshold": 0.7227595478787097,
+                        "left": {
+                          "Leaf": {
+                            "value": 2.0
+                          }
+                        },
+                        "right": {
+                          "Split": {
+                            "feature": 11,
+                            "threshold": 2.0067263912111546,
+                            "left": {
+                              "Leaf": {
+                                "value": 2.0
+                              }
+                            },
+                            "right": {
+                              "Split": {
+                                "feature": 2,
+                                "threshold": 2.4922832840245546,
+                                "left": {
+                                  "Split": {
+                                    "feature": 5,
+                                    "threshold": 1.768709244582006,
+                                    "left": {
+                                      "Leaf": {
+                                        "value": 1.0
+                                      }
+                                    },
+                                    "right": {
+                                      "Leaf": {
+                                        "value": 2.0
+                                      }
+                                    }
+                                  }
+                                },
+                                "right": {
+                                  "Leaf": {
+                                    "value": 2.0
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "right": {
+                      "Leaf": {
+                        "value": 1.0
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "Split": {
+            "feature": 11,
+            "threshold": 2.530529146543527,
+            "left": {
+              "Split": {
+                "feature": 9,
+                "threshold": 4.742733654238311,
+                "left": {
+                  "Split": {
+                    "feature": 9,
+                    "threshold": 3.5815763073657516,
+                    "left": {
+                      "Leaf": {
+                        "value": 1.0
+                      }
+                    },
+                    "right": {
+                      "Split": {
+                        "feature": 6,
+                        "threshold": 1.4990194470289453,
+                        "left": {
+                          "Leaf": {
+                            "value": 2.0
+                          }
+                        },
+                        "right": {
+                          "Split": {
+                            "feature": 2,
+                            "threshold": 2.2203931844919986,
+                            "left": {
+                              "Leaf": {
+                                "value": 1.0
+                              }
+                            },
+                            "right": {
+                              "Split": {
+                                "feature": 0,
+                                "threshold": 12.813949597732153,
+                                "left": {
+                                  "Leaf": {
+                                    "value": 1.0
+                                  }
+                                },
+                                "right": {
+                                  "Leaf": {
+                                    "value": 0.0
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "Split": {
+                    "feature": 7,
+                    "threshold": 0.5754995727264663,
+                    "left": {
+                      "Leaf": {
+                        "value": 2.0
+                      }
+                    },
+                    "right": {
+                      "Split": {
+                        "feature": 0,
+                        "threshold": 12.474915274055435,
+                        "left": {
+                          "Leaf": {
+                            "value": 2.0
+                          }
+                        },
+                        "right": {
+                          "Split": {
+                            "feature": 1,
+                            "threshold": 3.8122302566284723,
+                            "left": {
+                              "Leaf": {
+                                "value": 2.0
+                              }
+                            },
+                            "right": {
+                              "Split": {
+                                "feature": 1,
+                                "threshold": 4.5546897695914925,
+                                "left": {
+                                  "Leaf": {
+                                    "value": 1.0
+                                  }
+                                },
+                                "right": {
+                                  "Leaf": {
+                                    "value": 2.0
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "right": {
+              "Split": {
+                "feature": 12,
+                "threshold": 897.5659864513591,
+                "left": {
+                  "Split": {
+                    "feature": 12,
+                    "threshold": 656.6656502720696,
+                    "left": {
+                      "Leaf": {
+                        "value": 1.0
+                      }
+                    },
+                    "right": {
+                      "Split": {
+                        "feature": 9,
+                        "threshold": 3.2091669508099967,
+                        "left": {
+                          "Leaf": {
+                            "value": 1.0
+                          }
+                        },
+                        "right": {
+                          "Split": {
+                            "feature": 10,
+                            "threshold": 1.1524531635449011,
+                            "left": {
+                              "Split": {
+                                "feature": 0,
+                                "threshold": 13.367412090913039,
+                                "left": {
+                                  "Split": {
+                                    "feature": 2,
+                                    "threshold": 2.120564643754358,
+                                    "left": {
+                                      "Leaf": {
+                                        "value": 1.0
+                                      }
+                                    },
+                                    "right": {
+                                      "Leaf": {
+                                        "value": 0.0
+                                      }
+                                    }
+                                  }
+                                },
+                                "right": {
+                                  "Leaf": {
+                                    "value": 0.0
+                                  }
+                                }
+                              }
+                            },
+                            "right": {
+                              "Leaf": {
+                                "value": 1.0
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "Split": {
+                    "feature": 2,
+                    "threshold": 2.4123776094321983,
+                    "left": {
+                      "Leaf": {
+                        "value": 0.0
+                      }
+                    },
+                    "right": {
+                      "Split": {
+                        "feature": 9,
+                        "threshold": 4.460842558684904,
+                        "left": {
+                          "Split": {
+                            "feature": 4,
+                            "threshold": 120.04596706014303,
+                            "left": {
+                              "Leaf": {
+                                "value": 0.0
+                              }
+                            },
+                            "right": {
+                              "Leaf": {
+                                "value": 1.0
+                              }
+                            }
+                          }
+                        },
+                        "right": {
+                          "Leaf": {
+                            "value": 0.0
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "n_estimators": 16,
+      "max_depth": 8,
+      "min_samples_split": 2,
+      "min_samples_leaf": 1,
+      "max_features": null,
+      "random_state": 4027,
+      "is_classification": true,
+      "n_features": 13,
+      "classes": [
+        0.0,
+        1.0,
+        2.0
+      ],
+      "is_fitted": true
+    }
+  },
+  "model_bytes": null,
+  "metrics": {
+    "accuracy": 1.0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1_score": 1.0,
+    "auc_roc": null,
+    "log_loss": null,
+    "mse": null,
+    "rmse": null,
+    "mae": null,
+    "r2": null,
+    "training_time_secs": 0.034470292,
+    "n_features": 13,
+    "n_samples": 130
+  },
+  "is_fitted": true,
+  "training_history": [],
+  "epoch_history": []
+}

@@ -797,6 +797,396 @@ pub fn run_matched_grid_search(
     Ok(())
 }
 
+/// Trial budget shared by every search arm of the optimizer-vs-manual comparison.
+const ARM_BUDGET: usize = 6;
+/// Fixed manual configuration (the existing framework-validation default).
+const MANUAL_CONFIG: (usize, usize) = (32, 8);
+
+/// One search arm's outcome on a fixed protocol split.
+struct ArmOutcome {
+    arm: &'static str,
+    trials: Vec<serde_json::Value>,
+    selected: (usize, usize),
+    selected_validation_accuracy: f64,
+    search_wall_seconds: f64,
+    engine: TrainEngine,
+}
+
+fn fit_candidate(
+    dataset: &Dataset,
+    model_type: &ModelType,
+    model_seed: u64,
+    validation_fraction: f64,
+    (n_estimators, max_depth): (usize, usize),
+    fit_frame: &DataFrame,
+) -> Result<TrainEngine> {
+    let task = if dataset.labels.len() == 2 {
+        TaskType::BinaryClassification
+    } else {
+        TaskType::MultiClassification
+    };
+    let mut config = TrainingConfig::new(task, dataset.target_name)
+        .with_model(model_type.clone())
+        .with_random_state(model_seed)
+        .with_n_estimators(n_estimators)
+        .with_max_depth(max_depth);
+    config.validation_split = validation_fraction;
+    let mut engine = TrainEngine::new(config);
+    engine
+        .fit(fit_frame)
+        .context("fit candidate on inner fit rows")?;
+    Ok(engine)
+}
+
+fn predicted_ids(engine: &TrainEngine, frame: &DataFrame) -> Result<Vec<usize>> {
+    Ok(engine
+        .predict(frame)
+        .context("predict")?
+        .iter()
+        .map(|value| value.round() as usize)
+        .collect())
+}
+
+/// Run the owner-declared optimizer-vs-manual comparison for the AutoML arms
+/// (HyperOptX TPE, HyperOptX random search, manual default) on the exact splits
+/// of an existing `matched-search-protocol.json`. The scikit-learn arm is run by
+/// `scripts/run_sklearn_randomized_search.py` from the same protocol.
+pub fn run_optimizer_arms(data_dir: &Path, protocol_path: &Path, output_dir: &Path) -> Result<()> {
+    use automl::optimizer::{
+        HyperOptX, OptimizationConfig, OptimizeDirection, SamplerType, SearchSpace,
+    };
+    if output_dir.exists() {
+        bail!(
+            "refusing to overwrite output directory {}",
+            output_dir.display()
+        );
+    }
+    let protocol: serde_json::Value = serde_json::from_slice(&fs::read(protocol_path)?)?;
+    let seed = protocol["seed"].as_u64().context("protocol seed")?;
+    let validation_fraction = protocol["validation_fraction"]
+        .as_f64()
+        .context("protocol validation_fraction")?;
+    let all_datasets = ["iris", "wine", "breast_cancer_wisconsin_diagnostic"];
+    let models: Vec<String> = serde_json::from_value(protocol["models"].clone())?;
+    fs::create_dir_all(output_dir)?;
+    let mut case_records = Vec::new();
+
+    for dataset_protocol in protocol["datasets"]
+        .as_array()
+        .context("protocol datasets")?
+    {
+        let name = dataset_protocol["dataset"]
+            .as_str()
+            .context("dataset name")?;
+        let dataset_name = *all_datasets
+            .iter()
+            .find(|candidate| **candidate == name)
+            .with_context(|| format!("unknown dataset {name}"))?;
+        let dataset_offset = all_datasets
+            .iter()
+            .position(|n| *n == dataset_name)
+            .unwrap();
+        let dataset = Dataset::read(dataset_name, data_dir)?;
+        let source_path = data_dir.join(dataset.source_file);
+        if sha256(&source_path)?
+            != dataset_protocol["source_sha256"]
+                .as_str()
+                .unwrap_or_default()
+        {
+            bail!("dataset source digest changed: {dataset_name}");
+        }
+        let by_source: BTreeMap<usize, usize> = dataset
+            .rows
+            .iter()
+            .enumerate()
+            .map(|(index, row)| (row.0, index))
+            .collect();
+        let indices = |key: &str| -> Result<Vec<usize>> {
+            dataset_protocol[key]
+                .as_array()
+                .with_context(|| format!("protocol {key}"))?
+                .iter()
+                .map(|value| {
+                    by_source
+                        .get(&(value.as_u64().context("source row")? as usize))
+                        .copied()
+                        .context("protocol row missing from dataset")
+                })
+                .collect()
+        };
+        // Only the inner-fit rows reach TrainEngine::fit; the validation rows drive
+        // selection; the outer test rows are scored once after selection.
+        let fit_indices = indices("inner_fit_source_rows")?;
+        let validation_indices = indices("inner_validation_source_rows")?;
+        let test_indices = indices("outer_test_source_rows")?;
+        let fit_frame = dataset.dataframe(&fit_indices)?;
+        let validation_frame = dataset.dataframe(&validation_indices)?;
+        let test_frame = dataset.dataframe(&test_indices)?;
+        let validation_actual: Vec<usize> = validation_indices
+            .iter()
+            .map(|&i| dataset.rows[i].2)
+            .collect();
+        let test_actual: Vec<usize> = test_indices.iter().map(|&i| dataset.rows[i].2).collect();
+        let n_classes = dataset.labels.len();
+
+        for (model_index, model_name) in models.iter().enumerate() {
+            let model_type = estimator_type(model_name)?;
+            let model_seed = seed
+                .wrapping_add(dataset_offset as u64)
+                .wrapping_add((model_index as u64 + 1) * 1000);
+            let mut arms: Vec<ArmOutcome> = Vec::new();
+
+            for (arm, sampler) in [
+                ("automl_tpe", SamplerType::TPE),
+                ("automl_random", SamplerType::Random),
+            ] {
+                let mut config = OptimizationConfig::default()
+                    .with_n_trials(ARM_BUDGET)
+                    .with_direction(OptimizeDirection::Maximize)
+                    .with_sampler(sampler)
+                    .with_metric("inner_validation_accuracy");
+                config.random_state = Some(model_seed);
+                config.n_startup_trials = ARM_BUDGET / 2;
+                config.early_stopping_patience = None;
+                config.pruning = false;
+                config.verbose = false;
+                let space = SearchSpace::new()
+                    .categorical("n_estimators", MATCHED_GRID_VALUES.0.to_vec())
+                    .categorical("max_depth", MATCHED_GRID_VALUES.1.to_vec());
+                let mut optimizer = HyperOptX::new(config, space);
+                let evaluated = std::sync::Mutex::new(Vec::<(TrialRecord, TrainEngine)>::new());
+                let started = Instant::now();
+                optimizer
+                    .optimize(|params| {
+                        let parse = |key: &str| -> Result<usize, automl::AutoMLError> {
+                            params
+                                .get(key)
+                                .and_then(automl::optimizer::ParameterValue::as_string)
+                                .and_then(|text| text.parse().ok())
+                                .ok_or_else(|| {
+                                    automl::AutoMLError::InvalidInput(format!("missing {key}"))
+                                })
+                        };
+                        let configuration = (parse("n_estimators")?, parse("max_depth")?);
+                        let trial_started = Instant::now();
+                        let engine = fit_candidate(
+                            &dataset,
+                            &model_type,
+                            model_seed,
+                            validation_fraction,
+                            configuration,
+                            &fit_frame,
+                        )
+                        .map_err(|e| automl::AutoMLError::ValidationError(format!("{e:#}")))?;
+                        let predicted = predicted_ids(&engine, &validation_frame)
+                            .map_err(|e| automl::AutoMLError::ValidationError(format!("{e:#}")))?;
+                        let summary = crate::evaluation::summarize_classification(
+                            &validation_actual,
+                            &predicted,
+                            n_classes,
+                        )
+                        .ok_or_else(|| {
+                            automl::AutoMLError::ValidationError("empty validation summary".into())
+                        })?;
+                        let seconds = trial_started.elapsed().as_secs_f64();
+                        evaluated.lock().expect("trial log").push((
+                            TrialRecord {
+                                configuration,
+                                accuracy: summary.accuracy,
+                                macro_f1: summary.macro_f1,
+                                seconds,
+                            },
+                            engine,
+                        ));
+                        Ok(summary.accuracy)
+                    })
+                    .context("HyperOptX arm failed")?;
+                let search_wall_seconds = started.elapsed().as_secs_f64();
+                let evaluated = evaluated.into_inner().expect("trial log");
+                if evaluated.len() != ARM_BUDGET {
+                    bail!(
+                        "{arm} evaluated {} trials, expected {ARM_BUDGET}",
+                        evaluated.len()
+                    );
+                }
+                arms.push(finish_arm(arm, evaluated, search_wall_seconds));
+            }
+
+            // (c) manual default: one fit, no selection.
+            let started = Instant::now();
+            let engine = fit_candidate(
+                &dataset,
+                &model_type,
+                model_seed,
+                validation_fraction,
+                MANUAL_CONFIG,
+                &fit_frame,
+            )?;
+            let predicted = predicted_ids(&engine, &validation_frame)?;
+            let summary = crate::evaluation::summarize_classification(
+                &validation_actual,
+                &predicted,
+                n_classes,
+            )
+            .context("summarize manual validation")?;
+            let seconds = started.elapsed().as_secs_f64();
+            arms.push(finish_arm(
+                "manual_default",
+                vec![(
+                    TrialRecord {
+                        configuration: MANUAL_CONFIG,
+                        accuracy: summary.accuracy,
+                        macro_f1: summary.macro_f1,
+                        seconds,
+                    },
+                    engine,
+                )],
+                seconds,
+            ));
+
+            let mut arm_records = Vec::new();
+            for outcome in arms {
+                let case_dir = output_dir
+                    .join(dataset.name)
+                    .join(model_name)
+                    .join(outcome.arm);
+                fs::create_dir_all(&case_dir)?;
+                let test_started = Instant::now();
+                let predicted = predicted_ids(&outcome.engine, &test_frame)?;
+                let test_predict_seconds = test_started.elapsed().as_secs_f64();
+                let summary = crate::evaluation::summarize_classification(
+                    &test_actual,
+                    &predicted,
+                    n_classes,
+                )
+                .context("summarize outer test")?;
+                let model_path = case_dir.join("model.json");
+                outcome
+                    .engine
+                    .save(model_path.to_str().context("model path")?)
+                    .context("save model")?;
+                let predictions_path = case_dir.join("predictions.csv");
+                let mut file = fs::File::create(&predictions_path)?;
+                writeln!(file, "source_row,actual_label,predicted_label")?;
+                for (position, &index) in test_indices.iter().enumerate() {
+                    writeln!(
+                        file,
+                        "{},{},{}",
+                        dataset.rows[index].0, test_actual[position], predicted[position]
+                    )?;
+                }
+                file.flush()?;
+                let unique: std::collections::BTreeSet<_> = outcome
+                    .trials
+                    .iter()
+                    .map(|trial| (trial["n_estimators"].as_u64(), trial["max_depth"].as_u64()))
+                    .collect();
+                arm_records.push(serde_json::json!({
+                    "arm": outcome.arm,
+                    "trials_used": outcome.trials.len(),
+                    "fits_run": outcome.trials.len(),
+                    "unique_configurations": unique.len(),
+                    "trials": outcome.trials,
+                    "selected_configuration": {
+                        "n_estimators": outcome.selected.0,
+                        "max_depth": outcome.selected.1,
+                        "validation_accuracy": outcome.selected_validation_accuracy,
+                    },
+                    "search_wall_seconds": outcome.search_wall_seconds,
+                    "outer_test": {
+                        "n_rows": test_indices.len(),
+                        "accuracy": summary.accuracy,
+                        "macro_f1": summary.macro_f1,
+                        "confusion_matrix": summary.confusion_matrix,
+                        "predict_seconds": test_predict_seconds,
+                        "model_file": model_path,
+                        "predictions_file": predictions_path,
+                        "predictions_sha256": sha256(&predictions_path)?,
+                    },
+                }));
+            }
+            case_records.push(serde_json::json!({
+                "dataset": dataset.name,
+                "model": model_name,
+                "seed": model_seed,
+                "arms": arm_records,
+            }));
+        }
+    }
+    let results_path = output_dir.join("optimizer-arms-results.json");
+    fs::write(&results_path, serde_json::to_vec_pretty(&case_records)?)?;
+    fs::write(
+        output_dir.join("optimizer-arms-manifest.json"),
+        serde_json::to_vec_pretty(&serde_json::json!({
+            "schema": "2048-ml.optimizer-vs-manual-automl-arms",
+            "schema_version": 1,
+            "created_utc": chrono::Utc::now().to_rfc3339(),
+            "source_revision": std::process::Command::new("git").args(["rev-parse", "HEAD"]).output().ok().filter(|r| r.status.success()).map(|r| String::from_utf8_lossy(&r.stdout).trim().to_owned()),
+            "automl_commit": std::process::Command::new("git").args(["-C", "automl", "rev-parse", "HEAD"]).output().ok().filter(|r| r.status.success()).map(|r| String::from_utf8_lossy(&r.stdout).trim().to_owned()),
+            "build_profile": if cfg!(debug_assertions) { "debug" } else { "release" },
+            "host": {"os": std::env::consts::OS, "architecture": std::env::consts::ARCH},
+            "protocol_file": protocol_path,
+            "protocol_sha256": sha256(protocol_path)?,
+            "results_file": results_path,
+            "results_sha256": sha256(&results_path)?,
+            "trial_budget": ARM_BUDGET,
+            "tpe_n_startup_trials": ARM_BUDGET / 2,
+            "manual_configuration": {"n_estimators": MANUAL_CONFIG.0, "max_depth": MANUAL_CONFIG.1},
+            "search_space": {"n_estimators": MATCHED_GRID_VALUES.0, "max_depth": MATCHED_GRID_VALUES.1},
+            "selection_rule": "highest inner-validation accuracy; earliest trial breaks ties",
+            "successful_cases": case_records.len(),
+        }))?,
+    )?;
+    println!(
+        "optimizer-arm artifacts written to {}",
+        output_dir.display()
+    );
+    Ok(())
+}
+
+/// Categorical choices that reproduce the `MATCHED_GRID` Cartesian product.
+const MATCHED_GRID_VALUES: ([&str; 3], [&str; 2]) = (["16", "32", "64"], ["4", "8"]);
+
+struct TrialRecord {
+    configuration: (usize, usize),
+    accuracy: f64,
+    macro_f1: f64,
+    seconds: f64,
+}
+
+/// Select the best trial (highest validation accuracy, earliest wins ties).
+fn finish_arm(
+    arm: &'static str,
+    evaluated: Vec<(TrialRecord, TrainEngine)>,
+    search_wall_seconds: f64,
+) -> ArmOutcome {
+    let mut trials = Vec::new();
+    let mut best: Option<usize> = None;
+    for (index, (record, _)) in evaluated.iter().enumerate() {
+        trials.push(serde_json::json!({
+            "trial": index,
+            "n_estimators": record.configuration.0,
+            "max_depth": record.configuration.1,
+            "validation_accuracy": record.accuracy,
+            "validation_macro_f1": record.macro_f1,
+            "fit_and_validation_predict_seconds": record.seconds,
+        }));
+        if best.map_or(true, |b| record.accuracy > evaluated[b].0.accuracy) {
+            best = Some(index);
+        }
+    }
+    let best = best.expect("an arm has at least one trial");
+    let (record, engine) = evaluated.into_iter().nth(best).expect("best trial exists");
+    ArmOutcome {
+        arm,
+        trials,
+        selected: record.configuration,
+        selected_validation_accuracy: record.accuracy,
+        search_wall_seconds,
+        engine,
+    }
+}
+
 /// Run a deterministic stratified holdout study over selected acquired UCI cases.
 pub fn run_standard_datasets(
     data_dir: &Path,

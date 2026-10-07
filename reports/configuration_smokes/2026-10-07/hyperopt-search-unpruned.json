@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "n_trials": 12,
+  "sampler": "tpe",
+  "n_estimators": { "low": 2, "high": 12 },
+  "max_depth": { "low": 1, "high": 6 }
+}
