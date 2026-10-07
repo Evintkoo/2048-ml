@@ -143,7 +143,7 @@ fn game_metadata_and_split_reject_misaligned_or_too_small_inputs() {
     let error = split_csv_by_game(&data, &meta, &out)
         .unwrap_err()
         .to_string();
-    assert!(error.contains("at least three games"), "{error}");
+    assert!(error.contains("at least 3 distinct games"), "{error}");
     let short_meta = write(dir.path(), "short.csv", &format!("{header}\n0,7,0,0\n"));
     let error = split_csv_by_game(&data, &short_meta, &out)
         .unwrap_err()
