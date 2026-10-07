@@ -1,6 +1,6 @@
 # Plan 02 — Game Validation: the repository status is explicit and evidence based
 
-> **Status: PARTIAL (2026-09-30).** Source-level game rules and 39 passing root tests are present; no independent oracle-based validation report exists.
+> **Status: COMPLETE for automated independent-oracle validation (2026-10-07).** A separate reference implementation agrees with the engine on all compared rules; the formal report is `reports/game_validation/2026-10-07/README.md`. The oracle shares an author with the engine and no human reviewer has audited it.
 
 **Goal:** State the current implementation and evidence boundary for game validation.
 **Builds on:** [00](../../00-scope-and-traceability.md) — the project is supervised 4×4 2048 policy learning, and framework evaluation is a separate research track.
@@ -9,7 +9,7 @@
 
 ## Decision and evidence
 
-**Implementation tests support the internal rules, but do not constitute independent validation against a separate game oracle.** Edge behavior outside the tested inputs and automated CI execution remain unverified.
+**Engine behavior is now compared with an independently written oracle** (`scripts/game_oracle.py`: different language, board representation, move and merge formulation, and terminal test). 0 mismatches on 1,296 exhaustive rows, 200,010 random boards x 4 directions, and 2,300 replayed seeded games (392,376 moves). The oracle is independent code, not an independent author; edge behavior outside the compared inputs (non-power-of-two tiles, exact RNG stream) is not covered.
 
 ## 1. Purpose
 
@@ -124,7 +124,7 @@ flowchart LR
 
 ## 8. Validation Metrics
 
-No aggregate validation score or report schema is implemented. Record concrete fixtures, expected outcomes, source of expected result, and observed result if an independent validation is added.
+The report records, per check, the fixture size, source of the expected values (the oracle), the number of mismatches, and file hashes. Pass rate is reported as mismatch counts, not as a composite score.
 
 ## 9. Validation Reporting
 
@@ -139,11 +139,12 @@ graph TD
 
 ## 10. Continuous Validation
 
-No CI workflow is configured. Game unit tests can be included in a future CI workflow; automatic execution is not currently established.
+The CI workflow runs `cargo test` (including the committed-fixture differential `tests/game_oracle_differential.rs`) and `python3 scripts/game_oracle.py selftest`. The large 200k-board run and the seeded replays are manual (`scripts/run_game_validation.sh`) and are not scheduled.
 
 ## Implementation Record
 
-Root game-engine tests cover merge/scoring rules, no-op and terminal behavior, tile validation, deterministic spawning and a finite spawn-frequency check, directional movement, randomized `would_change` consistency, and score/move-count overflow atomicity. `cargo test` passed 39/39. Expected results mostly come from internal invariants; no separate reference engine or oracle comparison report exists.
+- Added the independent oracle, differential Rust test target, trace example, fixtures, and `reports/game_validation/2026-10-07/README.md` (method, results, mutation check, tile-bound argument, limitations). The oracle exposed one definitional difference (all-empty board terminal status, unreachable in play) that was resolved by stating terminal as "no legal move". Spawn legality, value set, 10% four-frequency (0.1001 and 0.1002, |z| < 0.3), and cell uniformity (max |z| 2.54) were checked on 392,376 spawns.
+- Not covered: the ChaCha8 spawn stream itself, non-power-of-two tiles, and any human peer review.
 
 ---
 
@@ -160,7 +161,7 @@ Root game-engine tests cover merge/scoring rules, no-op and terminal behavior, t
 
 ## Open questions
 
-- **Independent game validation remains pending.** Add a separate oracle or hand-verified fixture source for claims requiring external correctness evidence; retain inputs and outcomes.
+- **A third-party or human-audited rule implementation is still absent.** The oracle was written by the repository author; an external implementation or human audit would strengthen the claim.
 
 ## Later
 

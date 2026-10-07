@@ -601,6 +601,9 @@ pub fn rollout_score_from(
     Ok(board.score)
 }
 
+/// Largest rollout count whose seeds (`rollout * 4 + direction < 1000`) stay inside one move's seed stride.
+pub const MAX_ROLLOUTS_PER_ACTION: usize = 250;
+
 #[derive(Clone, Copy, Debug)]
 pub struct RolloutLabeler {
     pub n_rollouts: usize,
@@ -629,6 +632,11 @@ impl RolloutLabeler {
         validate_spawn_probability(self.spawn_prob_4)?;
         if self.n_rollouts == 0 {
             return Err(GameError::InvalidRolloutCount);
+        }
+        // Rollout seeds advance by 4 per rollout inside a stride of 1000 per move; beyond 250
+        // rollouts they would collide with the next move's seeds and correlate the labels.
+        if self.n_rollouts > MAX_ROLLOUTS_PER_ACTION {
+            return Err(GameError::TooManyRollouts(self.n_rollouts));
         }
         let valid = board.get_valid_moves();
         let mut best_action = None;
@@ -667,10 +675,14 @@ pub enum GameError {
     InvalidSpawnProbability,
     #[error("score overflow")]
     ScoreOverflow,
+    #[error("merging would overflow the u32 tile representation")]
+    TileOverflow,
     #[error("move count overflow")]
     MoveCountOverflow,
     #[error("rollout count must be greater than zero")]
     InvalidRolloutCount,
+    #[error("rollout count {0} exceeds {MAX_ROLLOUTS_PER_ACTION}, where per-move rollout seeds start to collide")]
+    TooManyRollouts(usize),
     #[error("no valid moves on terminal board")]
     NoValidMoves,
     #[error("unsupported board size {0}; only 4x4 is supported")]
@@ -706,9 +718,9 @@ pub fn slide_row_left(row: [u32; 4]) -> Result<([u32; 4], u64), GameError> {
 fn slide_row_left_detailed(row: [u32; 4]) -> Result<DetailedRowSlide, GameError> {
     let mut compact = [0_u32; 4];
     let mut len = 0;
-    for value in row.into_iter().filter(|&value| value != 0) {
+    for (index, value) in row.into_iter().enumerate().filter(|&(_, value)| value != 0) {
         if !value.is_power_of_two() {
-            return Err(GameError::InvalidTile { index: len, value });
+            return Err(GameError::InvalidTile { index, value });
         }
         compact[len] = value;
         len += 1;
@@ -723,7 +735,7 @@ fn slide_row_left_detailed(row: [u32; 4]) -> Result<DetailedRowSlide, GameError>
         if read + 1 < len && compact[read] == compact[read + 1] {
             let merged = compact[read]
                 .checked_mul(2)
-                .ok_or(GameError::ScoreOverflow)?;
+                .ok_or(GameError::TileOverflow)?;
             score = score
                 .checked_add(merged as u64)
                 .ok_or(GameError::ScoreOverflow)?;

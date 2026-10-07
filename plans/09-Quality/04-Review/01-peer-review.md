@@ -1,6 +1,6 @@
 # Plan 01 — Peer Review: the repository status is explicit and evidence based
 
-> **Status: PARTIAL.** Review guidance is present; no independent peer review has been performed or recorded.
+> **Status: PARTIAL.** Review guidance is present; an AI-agent adversarial self-review is recorded (`reports/review/2026-10-07-adversarial-code-review/README.md`), but no independent peer review has been performed or recorded.
 
 **Goal:** State the current implementation and evidence boundary for peer review.
 **Builds on:** [00](../../00-scope-and-traceability.md) — the project is supervised 4×4 2048 policy learning, and framework evaluation is a separate research track.
@@ -171,6 +171,7 @@ gantt
 ## Implementation Record
 
 - Review guidance is documented, but no peer review has been requested or recorded. The example timeline is illustrative; it is not a scheduled review. No coverage percentage or composite approval score is an established project gate.
+- On 2026-10-07 an AI agent (Claude) performed an adversarial review of the root crate and recorded 11 findings (5 fixed with regression tests, 1 partially fixed, 5 open) in `reports/review/2026-10-07-adversarial-code-review/README.md`. That record names its reviewer, scope, and limits. It is not a peer review: the reviewer is not independent of the implementation, no human has reviewed the change set, and it does not satisfy the reviewer-independence requirement above.
 
 ---
 
@@ -189,6 +190,7 @@ gantt
 ## Open questions
 
 - No reviewer or review date is assigned. Assigning one requires an available independent reviewer and a defined change set; until then, no approval claim can be made.
+- A human reviewer should start from the findings table in the adversarial review record and confirm or reject each fix, then review the areas it lists as not reviewed (the `automl/` submodule, `src/framework_validation/benchmark.rs`, the analysis scripts).
 
 ## Later
 

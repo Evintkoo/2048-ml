@@ -23,6 +23,9 @@ pub enum PolicyError {
 
 pub struct ModelPolicy {
     engine: InferenceEngine,
+    /// Indices into the canonical 17-value state that the model was trained on, in column order.
+    /// All 17 for production policies; a strict subset only for feature-ablation models.
+    kept_features: Vec<usize>,
 }
 
 #[derive(Clone, Copy, Debug, Default)]
@@ -54,14 +57,29 @@ impl HeuristicPolicy {
 
 impl ModelPolicy {
     pub fn load(path: &str) -> Result<Self, PolicyError> {
+        Self::load_with_features(path, &(0..STATE_FEATURES).collect::<Vec<_>>())
+    }
+
+    /// Load a model trained on a feature subset (ablation). `kept` lists canonical state indices
+    /// in the model's column order.
+    pub fn load_with_features(path: &str, kept: &[usize]) -> Result<Self, PolicyError> {
+        if kept.is_empty() || kept.iter().any(|&index| index >= STATE_FEATURES) {
+            return Err(PolicyError::AutoMl(automl::AutoMLError::InvalidInput(
+                format!("kept feature indices must be non-empty and below {STATE_FEATURES}"),
+            )));
+        }
         let engine = InferenceEngine::load(InferenceConfig::new(), None, path)?;
-        Ok(Self { engine })
+        Ok(Self {
+            engine,
+            kept_features: kept.to_vec(),
+        })
     }
 
     pub fn select_move(&self, board: &RawBoardState) -> Result<Direction, PolicyError> {
         let features = BoardStateMl::from_board(board).0;
-        let input = Array2::from_shape_vec((1, STATE_FEATURES), features.to_vec())
-            .expect("the state encoder always produces the canonical feature count");
+        let selected: Vec<f64> = self.kept_features.iter().map(|&i| features[i]).collect();
+        let input = Array2::from_shape_vec((1, selected.len()), selected)
+            .expect("the selected feature count matches the one-row input shape");
         let probabilities = self.engine.predict_proba_array(&input)?;
         if probabilities.nrows() != 1 || probabilities.ncols() != 4 {
             return Err(PolicyError::ProbabilityShape(probabilities.ncols()));

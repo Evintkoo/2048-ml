@@ -69,7 +69,16 @@ Run the same Rust checks used by GitHub Actions:
 ./scripts/ci-check.sh
 ```
 
-The workflow runs on pushes to `main`, pull requests, and manual dispatch. It initializes the AutoML submodule and checks formatting, the root Cargo test suite, and Clippy. It does not run research benchmarks or claim a coverage threshold.
+The workflow runs on pushes to `main`, pull requests, manual dispatch, and a weekly schedule. It initializes the AutoML submodule and checks formatting, the root Cargo test suite (including the end-to-end CLI target and the game-oracle differential), Clippy, the oracle self-test, and that the generated API inventory is current; a separate job measures coverage. It does not run research benchmarks. The new steps have been verified locally only.
+
+```bash
+COVERAGE_JOBS=2 ./scripts/coverage.sh        # cargo-llvm-cov line coverage of src/, gate 80% (measured 86.42%)
+python3 scripts/generate_api_inventory.py    # regenerate reports/api_inventory after changing any pub item
+scripts/run_game_validation.sh               # independent-oracle game validation (reports/game_validation/)
+cargo run --release -- ablation --data <training.csv> --metadata <training.metadata.csv> --output-dir reports/ablation/<run> --corpus-label <label> [--per-cell] [--dry-run]
+```
+
+The ablation command removes feature groups, refits, and compares policy scores on shared seeds; the pilot run is in `reports/ablation/2026-10-07-pilot-50-game/` and the full run awaits the 20,000-game corpus.
 
 ## Research principles
 

@@ -1,5 +1,7 @@
 # 2048 action-frequency study
 
+> **Erratum (2026-10-07).** Every `p_value` / `holm_p` for the paired exact sign test in the comparison CSVs below was computed with a floating-point `0.5^n` that underflows for more than 1,074 non-tied pairs, so all stored sign-test p-values are 0. They are not evidence of a difference. Exact recomputed values (integer arithmetic) for 79 rows in 15 files are in [`../review/2026-10-07-adversarial-code-review/sign-test-recomputation.csv`](../review/2026-10-07-adversarial-code-review/README.md). Means, bootstrap intervals, and effect sizes are unaffected. The original files are left unchanged.
+
 ## Protocol
 
 - The original action-frequency runs contain 10,000 games each for random, heuristic, and fitted RandomForest policies on seeds `84024`–`94023`, with the default 90/10 spawn probability and 1,000-move safety limit. The fitted policy training seeds `90627`–`90646` overlap this range at 20 IDs, so these original score runs are retained as historical descriptive profiles, not as a disjoint evaluation.

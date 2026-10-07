@@ -1,6 +1,6 @@
 # Plan 03 — Experiment Review: the repository status is explicit and evidence based
 
-> **Status: PARTIAL.** Review guidance exists; no confirmatory experiment output or review decision is recorded.
+> **Status: PARTIAL.** Review guidance exists and an author-side adversarial review of the experiment tooling and exploratory outputs is recorded; no confirmatory experiment output or independent review decision is recorded.
 
 **Goal:** State the current implementation and evidence boundary for experiment review.
 **Builds on:** [00](../../00-scope-and-traceability.md) — the project is supervised 4×4 2048 policy learning, and framework evaluation is a separate research track.
@@ -90,6 +90,9 @@ All experiment reviews are documented with:
 ## Implementation Record
 
 - Experiment review procedure is documented. Random, heuristic, and fitted-pilot outputs are limited to their recorded protocol; the pilot is not confirmatory. No independent experiment-review decision is recorded. No fixed p-value, effect-size, or sample-count gate is an approved project rule.
+- Author-side adversarial review (AI agent, 2026-10-07; `reports/review/2026-10-07-adversarial-code-review/README.md`) of the experiment tooling and the committed exploratory score matrices found that every stored paired sign-test p-value (79 rows in 15 comparison CSVs, all 10,000-game) is 0 because of floating-point underflow in `paired_sign_test_pvalue`. The function is fixed and exact values were recomputed independently (`scripts/recompute_sign_test_pvalues.py`): five stored Holm p-values of 0 are 0.05 or more after correction, so those pair differences are not supported by the sign test. Means, bootstrap intervals, and effect sizes are unaffected; a one-line erratum was added to `reports/action-frequency/README.md`; original report files were not rewritten.
+- The exploratory feature ablation on the 50-game pilot (`reports/ablation/2026-10-07-pilot-50-game/`) was reviewed against the declared protocol: one fit per configuration, a control policy below random play, no Holm-significant difference. It is inconclusive and the full run awaits the 20,000-game corpus.
+- The reviewer is not independent of the implementation; this is not an experiment-review decision.
 
 ---
 

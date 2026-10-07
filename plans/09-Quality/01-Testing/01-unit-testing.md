@@ -1,6 +1,6 @@
 # Plan 01 — Unit Testing: the repository status is explicit and evidence based
 
-> **Status: PARTIAL (2026-09-30).** Core engine/state/data/evaluation tests are present (39 pass locally); coverage target and several proposed cases remain unmeasured or incomplete.
+> **Status: COMPLETE (2026-10-07).** Core engine/state/data/evaluation tests are present (58 tests across 7 suites pass locally); the 80% line-coverage target is stated, measured at 86.42% with `scripts/coverage.sh`, and gated in CI configuration (the hosted coverage job has not run yet).
 
 **Goal:** State the current implementation and evidence boundary for unit testing.
 **Builds on:** [00](../../00-scope-and-traceability.md) — the project is supervised 4×4 2048 policy learning, and framework evaluation is a separate research track.
@@ -9,7 +9,7 @@
 
 ## Decision and evidence
 
-**The root test suite was revalidated in this pass.** `cargo test` passes all 38 binary tests. `cargo test --lib` is inapplicable because the root package has no library target. No coverage report or Tarpaulin configuration was found; the proposed 80% target is not evidence.
+**The root test suite was revalidated and coverage was measured in this pass.** `cargo test` passes 58 tests in 7 suites (library/binary unit tests, the oracle differential, the end-to-end CLI target, library contracts, and API parity). Line coverage of `src/` is 86.42% (3,882 of 4,492 lines; functions 83.65%, regions 85.50%) measured by cargo-llvm-cov 0.8.4, with `automl/`, `tests/` and `examples/` excluded.
 
 ## 1. Purpose
 Unit tests for 4×4 game engine, feature extraction, and automl wiring. Distinct from integration (pipeline wiring) and game-validation (manual audit).
@@ -33,18 +33,22 @@ Add explicit boundary/error coverage for accepted tile values and score overflow
 
 ## 3. Coverage (Realistic, Not Fantasy)
 
-Coverage targets remain proposed. No `tarpaulin.toml` or measured coverage report is present; establish a baseline before adopting a threshold.
+**Target: 80% line coverage of the root crate**, the figure this ticket originally proposed, enforced by `scripts/coverage.sh` (`COVERAGE_MIN_LINES`, default 80) and the CI `coverage` job. It was adopted only after measuring: the first full measurement, before the library-contract tests were added, was 83.84% (3,766 of 4,492 lines); adding error-path tests for `actions`, `data_pipeline`, `evaluation`, and `hyperopt_config` raised it to 86.42%. The tool is cargo-llvm-cov (no Tarpaulin configuration). Subprocess coverage of the CLI binary is included, so `main.rs` (89.5%) is measured through the end-to-end target rather than unit tests.
+
+Per-file line coverage (this revision): `seeds` 100%, `actions` 100%, `hyperopt_config` 100%, `state` 99.2%, `game_engine` 98.7%, `collection` 97.8%, `evaluation` 97.5%, `ablation` 96.1%, `framework_validation` 94.0%, `policy` 90.9%, `main` 89.5%, `data_pipeline` 89.6%, `training` 85.7%, and `framework_validation/benchmark` 53.7%. The last is the weak spot: its memory-profiling and matched-grid-search paths run only in the long framework-validation workflows. Line coverage does not measure assertion quality; the game rules are additionally checked against an independent oracle.
 
 ## 4. Execution
 
-`cargo test` validates the current root suite. Previously recorded coverage and lint runs remain historical evidence and should be rechecked before a release.
+`cargo test` validates the root suite; `scripts/coverage.sh` (set `COVERAGE_JOBS=2` to limit cargo parallelism) measures coverage and fails below the target; `scripts/ci-check.sh` runs format, tests, Clippy, the oracle self-test, and the API-inventory freshness check.
 
 ## 5. Quality Gate
-Before release, run the agreed test suite and any adopted coverage gate; no coverage threshold is currently measured or configured.
+Before release, run `scripts/ci-check.sh` and `scripts/coverage.sh`. The coverage gate is configured at 80% lines; it is a regression guard, not a quality claim.
 
 ## Implementation Record
 
-- Source audit found tests for merge/score history, no-op and terminal moves, seeded spawn, features, CSV/splits, statistical helpers, framework smokes, current AutoML revision provenance, and the policy configuration contract. `cargo test` passed 39/39 after adding overflow atomicity and tree early-stopping configuration regressions; no Tarpaulin config or coverage report exists.
+- Source audit found tests for merge/score history, no-op and terminal moves, seeded spawn, features, CSV/splits, statistical helpers, framework smokes, current AutoML revision provenance, and the policy configuration contract.
+- Added `scripts/coverage.sh`, the CI `coverage` job (weekly schedule plus push/PR; uploads the JSON summary), `tests/library_contracts.rs` (5 error-path and boundary tests), the oracle differential (4 tests), the end-to-end target (6 tests), and ablation tests. Measured 86.42% line coverage locally; the hosted run of the new CI job has not happened.
+- The test additions found real defects (see `reports/review/2026-10-07-adversarial-code-review/README.md`): a `train` panic at the cross-validation boundary and a sign-test underflow.
 
 ---
 
@@ -61,7 +65,8 @@ Before release, run the agreed test suite and any adopted coverage gate; no cove
 
 ## Open questions
 
-- **Coverage remains unmeasured.** The current root suite passed; measure coverage before adopting a numerical gate.
+- **Hosted coverage run pending.** The coverage job is configured but has not run on GitHub-hosted runners; the 80% gate was verified locally only.
+- **`framework_validation/benchmark.rs` is 53.7% covered.** Raise it only if its long-running paths gain fast fixtures; do not count it as a test gap in the 2048 policy pipeline.
 
 ## Later
 
