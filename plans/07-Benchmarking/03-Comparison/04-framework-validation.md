@@ -179,6 +179,15 @@ not a model-object-only memory measurement. The retained resource matrix uses on
   `python3 scripts/verify_framework_fit_memory_profiles.py`, and the Planout checker (0 failures).
   The scripts also pass `python3 -m py_compile`.
 
+- Persistent loaded-model memory (declared 2026-10-07, before measurement): `framework-model-memory` loads one
+  saved model JSON in a fresh process and reports RSS after minus RSS before `TrainEngine::load`;
+  `scripts/run_framework_model_load_memory.py` runs 5 repeats for each of the 15 seed-42 models from
+  `reports/framework_validation/pinned-82d8483-run-1`. Medians (debug build, sysinfo RSS) span
+  1.20–2.74 MB; KNN is largest (1.74–2.74 MB), NaiveBayes/AdaBoost sit at a ~1.2–1.4 MB floor even for
+  2–7 KB files, so the floor is fixed load-path/allocator overhead rather than model size. Results are in
+  `reports/framework_validation/model-load-memory-2026-10-07.json`. This is still RSS, not exact heap
+  accounting. Optimizer/manual-selection budget comparison remains open.
+
 - The final repository validation after adding the public library API passes `cargo test` (38 library,
   one binary, and one 15-case integration test; 40 total), `cargo fmt --check`, and
   `cargo clippy --all-targets -- -D warnings`. Clippy reports one warning inside the pinned AutoML

@@ -1,0 +1,186 @@
+{
+  "protocol": "RSS before/after TrainEngine::load in a fresh debug-build process; sysinfo RSS; includes allocator retention from parsing JSON",
+  "repeats": 5,
+  "cases": [
+    {
+      "model": "reports/framework_validation/pinned-82d8483-run-1/breast_cancer_wisconsin_diagnostic__adaboost.model.json",
+      "file_bytes": 7358,
+      "load_incremental_rss_bytes": [
+        1196032,
+        1212416,
+        1212416,
+        1212416,
+        1212416
+      ],
+      "median": 1212416
+    },
+    {
+      "model": "reports/framework_validation/pinned-82d8483-run-1/breast_cancer_wisconsin_diagnostic__extra_trees.model.json",
+      "file_bytes": 462281,
+      "load_incremental_rss_bytes": [
+        1753088,
+        1753088,
+        1753088,
+        1769472,
+        1769472
+      ],
+      "median": 1753088
+    },
+    {
+      "model": "reports/framework_validation/pinned-82d8483-run-1/breast_cancer_wisconsin_diagnostic__knn.model.json",
+      "file_bytes": 657985,
+      "load_incremental_rss_bytes": [
+        2719744,
+        2719744,
+        2736128,
+        2736128,
+        2752512
+      ],
+      "median": 2736128
+    },
+    {
+      "model": "reports/framework_validation/pinned-82d8483-run-1/breast_cancer_wisconsin_diagnostic__naive_bayes.model.json",
+      "file_bytes": 5686,
+      "load_incremental_rss_bytes": [
+        1392640,
+        1392640,
+        1392640,
+        1409024,
+        1425408
+      ],
+      "median": 1392640
+    },
+    {
+      "model": "reports/framework_validation/pinned-82d8483-run-1/breast_cancer_wisconsin_diagnostic__random_forest.model.json",
+      "file_bytes": 302656,
+      "load_incremental_rss_bytes": [
+        2113536,
+        2113536,
+        2113536,
+        2129920,
+        2146304
+      ],
+      "median": 2113536
+    },
+    {
+      "model": "reports/framework_validation/pinned-82d8483-run-1/iris__adaboost.model.json",
+      "file_bytes": 6663,
+      "load_incremental_rss_bytes": [
+        1179648,
+        1196032,
+        1196032,
+        1196032,
+        1196032
+      ],
+      "median": 1196032
+    },
+    {
+      "model": "reports/framework_validation/pinned-82d8483-run-1/iris__extra_trees.model.json",
+      "file_bytes": 171748,
+      "load_incremental_rss_bytes": [
+        1425408,
+        1425408,
+        1425408,
+        1425408,
+        1425408
+      ],
+      "median": 1425408
+    },
+    {
+      "model": "reports/framework_validation/pinned-82d8483-run-1/iris__knn.model.json",
+      "file_bytes": 15412,
+      "load_incremental_rss_bytes": [
+        1736704,
+        1736704,
+        1736704,
+        1769472,
+        1769472
+      ],
+      "median": 1736704
+    },
+    {
+      "model": "reports/framework_validation/pinned-82d8483-run-1/iris__naive_bayes.model.json",
+      "file_bytes": 2238,
+      "load_incremental_rss_bytes": [
+        1376256,
+        1376256,
+        1376256,
+        1392640,
+        1409024
+      ],
+      "median": 1376256
+    },
+    {
+      "model": "reports/framework_validation/pinned-82d8483-run-1/iris__random_forest.model.json",
+      "file_bytes": 94597,
+      "load_incremental_rss_bytes": [
+        1802240,
+        1818624,
+        1835008,
+        1851392,
+        1867776
+      ],
+      "median": 1835008
+    },
+    {
+      "model": "reports/framework_validation/pinned-82d8483-run-1/wine__adaboost.model.json",
+      "file_bytes": 6949,
+      "load_incremental_rss_bytes": [
+        1179648,
+        1196032,
+        1196032,
+        1196032,
+        1212416
+      ],
+      "median": 1196032
+    },
+    {
+      "model": "reports/framework_validation/pinned-82d8483-run-1/wine__extra_trees.model.json",
+      "file_bytes": 309910,
+      "load_incremental_rss_bytes": [
+        1572864,
+        1572864,
+        1572864,
+        1589248,
+        1589248
+      ],
+      "median": 1572864
+    },
+    {
+      "model": "reports/framework_validation/pinned-82d8483-run-1/wine__knn.model.json",
+      "file_bytes": 38275,
+      "load_incremental_rss_bytes": [
+        1785856,
+        1802240,
+        1802240,
+        1818624,
+        1818624
+      ],
+      "median": 1802240
+    },
+    {
+      "model": "reports/framework_validation/pinned-82d8483-run-1/wine__naive_bayes.model.json",
+      "file_bytes": 3977,
+      "load_incremental_rss_bytes": [
+        1392640,
+        1392640,
+        1392640,
+        1409024,
+        1409024
+      ],
+      "median": 1392640
+    },
+    {
+      "model": "reports/framework_validation/pinned-82d8483-run-1/wine__random_forest.model.json",
+      "file_bytes": 161201,
+      "load_incremental_rss_bytes": [
+        1933312,
+        1949696,
+        1966080,
+        1982464,
+        1982464
+      ],
+      "median": 1966080
+    }
+  ]
+}

@@ -52,6 +52,11 @@ enum Commands {
         #[arg(long, default_value_t = false)]
         profile_fit_memory: bool,
     },
+    /// Load one saved AutoML model JSON and report resident-memory growth from loading it.
+    FrameworkModelMemory {
+        #[arg(long)]
+        model_path: std::path::PathBuf,
+    },
     /// Compare AutoML and reference implementations under the same fixed grid-search budget.
     FrameworkSearchValidate {
         #[arg(long, default_value = "data/framework_validation")]
@@ -302,6 +307,30 @@ fn automl_revision() -> Option<String> {
         .map(|result| String::from_utf8_lossy(&result.stdout).trim().to_owned())
 }
 
+/// Persistent-footprint protocol: RSS before vs. after `TrainEngine::load` in a fresh process,
+/// with the file bytes read first so the JSON text buffer is freed before the "after" sample.
+fn framework_model_memory(path: &std::path::Path) -> anyhow::Result<()> {
+    use anyhow::Context;
+    let pid = sysinfo::get_current_pid().map_err(anyhow::Error::msg)?;
+    let rss = || -> anyhow::Result<u64> {
+        let mut system = sysinfo::System::new();
+        anyhow::ensure!(system.refresh_process(pid), "cannot sample process RSS");
+        Ok(system.process(pid).context("process missing")?.memory())
+    };
+    let file_bytes = std::fs::metadata(path)?.len();
+    let baseline = rss()?;
+    let engine = automl::training::TrainEngine::load(path.to_str().context("non-UTF-8 path")?)
+        .context("load model")?;
+    let after = rss()?;
+    std::hint::black_box(&engine);
+    println!(
+        "{}",
+        serde_json::json!({"model_file_bytes": file_bytes, "baseline_rss_bytes": baseline,
+            "loaded_rss_bytes": after, "load_incremental_rss_bytes": after.saturating_sub(baseline)})
+    );
+    Ok(())
+}
+
 fn main() {
     let cli = Cli::parse();
     match cli.command {
@@ -337,6 +366,12 @@ fn main() {
             if let Err(error) = result {
                 eprintln!("framework validation failed: {error:#}");
                 std::process::exit(2);
+            }
+        }
+        Some(Commands::FrameworkModelMemory { model_path }) => {
+            if let Err(error) = framework_model_memory(&model_path) {
+                eprintln!("error: {error:#}");
+                std::process::exit(1);
             }
         }
         Some(Commands::FrameworkSearchValidate {
