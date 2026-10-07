@@ -198,6 +198,37 @@ question. It was committed before any model was fitted on `data/raw/corpus-20k-2
   manifests, hashes, and dependency versions. No protocol parameter is changed after seeing results; any
   deviation is recorded as a deviation.
 
+## 13. Answerability plan for the research questions (declared 2026-10-07, before these runs)
+
+Each canonical research question is answerable only by a named run with a decision rule fixed in advance.
+
+- **RQ1 (architecture):** answered by the source-audited architecture record plus the end-to-end CLI test;
+  the decision rule is that every documented data contract has an executed test. No trade-off test is run, so
+  the answer is descriptive.
+- **RQ2 (framework validity):** answered "criteria met for correctness" if all of: 15/15 prediction repeats at four
+  seeds, save/load equivalence, CLI/API parity, and a **clean-clone rebuild replication** (fresh `git clone` of the
+  pinned commit, separate target directory, `RAYON_NUM_THREADS` 1 and 8) reproducing the seed-42 and seed-2026
+  predictions byte-for-byte. Efficiency is answered by the declared optimizer-vs-manual comparison: "no material
+  difference" when the paired bootstrap interval of every pooled comparison includes zero. The clean-clone
+  replication is same-host and same-author; it is not an independent replication and is labelled so.
+- **RQ3 (policy vs baselines and candidates):** answered by the confirmatory protocol of section 12 (H1-H3 and the
+  winner-or-none rule). Nothing else is needed.
+- **RQ4 (uncertainty and seed sensitivity):** answered by three declared extensions on the same evaluation seeds
+  (6,000,000-6,001,999) and the same protocol parameters:
+  1. *Training-seed sensitivity:* the five fits per arm of section 12. Report the between-fit range of the per-arm mean
+     score as a fraction of the arm mean.
+  2. *Data-size sensitivity:* nested prefixes of the 20k corpus with N = 1,000, 2,500, 5,000 and 10,000 games (plus
+     the full 20,000 from section 12); the five candidates with fixed default configurations, three fit seeds each
+     (42-44), 2,000 evaluation games. Report score against N with paired bootstrap intervals.
+  3. *Corpus sensitivity:* a second independent corpus of 5,000 games, collector seed 7,000,000 (disjoint from every
+     other seed range), same collection parameters; the same five candidates, three fit seeds, evaluated against the
+     N = 5,000 prefix of the first corpus. Report the per-candidate corpus difference with a paired bootstrap interval
+     over evaluation seeds and the between-corpus difference relative to the between-fit range.
+  RQ4 is answered "score is stable" for an arm if between-fit range < 5% of its mean and the corpus difference
+  interval is within +/-5% of the mean; otherwise it is answered "sensitive", with the magnitude reported. No
+  protocol parameter is changed after seeing results.
+- **Secondary diagnostic (feature ablation):** the ablation runner on the full 20k corpus with its declared budget.
+
 ## Implementation Record
 
 - An exploratory disjoint-seed score matrix for five one-fit pilot candidates and two baselines is retained in `reports/action-frequency/disjoint-seeds/README.md`. It is not confirmatory evidence for any application hypothesis; paired bootstrap intervals and Cohen's dz are reported.
