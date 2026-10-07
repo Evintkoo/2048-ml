@@ -1,7 +1,9 @@
+#![recursion_limit = "512"]
+
 use clap::{Parser, Subcommand};
 use game2048_ml::{
-    collection, data_pipeline, evaluation, framework_validation, game_engine, hyperopt_config,
-    policy, seeds, state, training,
+    cleaning, collection, data_pipeline, evaluation, framework_validation, game_engine,
+    hyperopt_config, parquet_io, policy, registry, seeds, state, training,
 };
 
 #[derive(Debug, Parser)]
@@ -91,14 +93,18 @@ enum Commands {
         /// Load a versioned JSON HyperOptX search configuration (not a training YAML file).
         #[arg(long, conflicts_with = "tune_trials")]
         hyperopt_config: Option<std::path::PathBuf>,
-        /// Fraction of games before the held-out test tail used for model development (train + validation).
-        #[arg(long, default_value_t = 0.85)]
-        development_fraction: f64,
+        /// Legacy override: fraction of games before the held-out test tail. Omit to use the
+        /// standalone splitter's 70/15/15 game partition (train + validation develop, its test partition is held out).
+        #[arg(long)]
+        development_fraction: Option<f64>,
         #[arg(long, default_value = "random_forest")]
         model: String,
         #[arg(long, default_value_t = 42)]
         seed: u64,
-        /// Required game-level metadata sidecar. The final chronological 15% is reserved from training.
+        /// Load the global seed from a JSON seed file instead of --seed.
+        #[arg(long, conflicts_with = "seed")]
+        seed_file: Option<std::path::PathBuf>,
+        /// Required game-level metadata sidecar (CSV or Parquet). The final chronological 15% is reserved from training.
         #[arg(long)]
         metadata: Option<std::path::PathBuf>,
         #[arg(long, default_value = "models/policy.json")]
@@ -111,6 +117,9 @@ enum GameEngineCommand {
     Simulate {
         #[arg(long, default_value_t = 42)]
         seed: u64,
+        /// Load the global seed from a JSON seed file instead of --seed.
+        #[arg(long, conflicts_with = "seed")]
+        seed_file: Option<std::path::PathBuf>,
         #[arg(long, default_value_t = 1)]
         n_games: usize,
     },
@@ -123,6 +132,18 @@ enum DataCollectorCommand {
         n_games: usize,
         #[arg(long, default_value_t = 42)]
         seed: u64,
+        /// Load the global seed from a JSON seed file instead of --seed.
+        #[arg(long, conflicts_with = "seed")]
+        seed_file: Option<std::path::PathBuf>,
+        /// Collect trajectories from this saved AutoML policy instead of uniform random play.
+        #[arg(long)]
+        policy_model: Option<std::path::PathBuf>,
+        /// Probability of replacing a policy move with a uniformly random legal move.
+        #[arg(long, default_value_t = 0.1, requires = "policy_model")]
+        epsilon: f64,
+        /// Also write Parquet copies (`<output>.parquet`, `<output stem>.metadata.parquet`).
+        #[arg(long, default_value_t = false)]
+        also_parquet: bool,
         #[arg(long, default_value_t = 100)]
         rollouts: usize,
         #[arg(long, default_value_t = 1)]
@@ -138,9 +159,68 @@ enum DataCollectorCommand {
         #[arg(long)]
         input: std::path::PathBuf,
     },
+    /// Validate a training table (CSV or Parquet, by extension).
     Validate {
         #[arg(long)]
         input: std::path::PathBuf,
+    },
+    /// Convert a table plus sidecar between CSV and Parquet (by extension).
+    Convert {
+        #[arg(long)]
+        input: std::path::PathBuf,
+        #[arg(long)]
+        metadata: std::path::PathBuf,
+        #[arg(long)]
+        output: std::path::PathBuf,
+        #[arg(long)]
+        metadata_output: std::path::PathBuf,
+    },
+    /// Remove invalid rows and exact duplicate rows, and re-check that each label is a legal move
+    /// on the board recovered from the features. Never filters by score.
+    Clean {
+        #[arg(long)]
+        input: std::path::PathBuf,
+        #[arg(long)]
+        metadata: std::path::PathBuf,
+        #[arg(long)]
+        output: std::path::PathBuf,
+        #[arg(long)]
+        metadata_output: std::path::PathBuf,
+        /// Skip the board-dependent legality/score-consistency checks.
+        #[arg(long, default_value_t = false)]
+        skip_legality: bool,
+        /// Write the JSON cleaning report here (default: `<output>.cleaning.json`).
+        #[arg(long)]
+        report: Option<std::path::PathBuf>,
+    },
+    /// Register a dataset in the immutable content-addressed registry.
+    Register {
+        #[arg(long)]
+        input: std::path::PathBuf,
+        #[arg(long)]
+        metadata: std::path::PathBuf,
+        /// Collection manifest whose hashes and row count must match the files.
+        #[arg(long)]
+        manifest: Option<std::path::PathBuf>,
+        #[arg(long)]
+        note: Option<String>,
+        #[arg(long, default_value = "data/registry")]
+        registry: std::path::PathBuf,
+    },
+    /// Re-hash and re-validate registered datasets (one `--id`, or all).
+    VerifyRegistry {
+        #[arg(long)]
+        id: Option<String>,
+        #[arg(long, default_value = "data/registry")]
+        registry: std::path::PathBuf,
+        /// Directory that relative file paths in entries resolve against.
+        #[arg(long, default_value = ".")]
+        root: std::path::PathBuf,
+    },
+    /// List registered datasets (the dataset catalog).
+    Catalog {
+        #[arg(long, default_value = "data/registry")]
+        registry: std::path::PathBuf,
     },
     Split {
         #[arg(long)]
@@ -161,6 +241,9 @@ enum BenchmarkCommand {
         n_games: usize,
         #[arg(long, default_value_t = 9_999)]
         seed: u64,
+        /// Load the global seed from a JSON seed file instead of --seed.
+        #[arg(long, conflicts_with = "seed")]
+        seed_file: Option<std::path::PathBuf>,
         #[arg(long, default_value = "results/evaluation.csv")]
         output: std::path::PathBuf,
     },
@@ -171,6 +254,9 @@ enum BenchmarkCommand {
         n_games: usize,
         #[arg(long, default_value_t = 9_999)]
         seed: u64,
+        /// Load the global seed from a JSON seed file instead of --seed.
+        #[arg(long, conflicts_with = "seed")]
+        seed_file: Option<std::path::PathBuf>,
         #[arg(long, default_value = "results/baseline.csv")]
         output: std::path::PathBuf,
     },
@@ -271,6 +357,39 @@ fn read_benchmark_scores(path: &std::path::Path) -> anyhow::Result<BenchmarkScor
         seeds,
         scores,
     })
+}
+
+/// `--seed-file` (versioned JSON) overrides the `--seed` default; the two conflict in clap.
+fn resolve_seed(seed: u64, seed_file: Option<&std::path::Path>) -> u64 {
+    match seed_file {
+        None => seed,
+        Some(path) => seeds::SeedManager::from_file(path)
+            .unwrap_or_else(|error| {
+                eprintln!("{error:#}");
+                std::process::exit(2);
+            })
+            .global_seed(),
+    }
+}
+
+fn seed_file_provenance(seed_file: Option<&std::path::Path>) -> serde_json::Value {
+    serde_json::json!(seed_file.map(|path| serde_json::json!({
+        "path": path,
+        "sha256": sha256_file(path).ok(),
+    })))
+}
+
+fn config_source_json(
+    policy_model: &Option<std::path::PathBuf>,
+    epsilon: f64,
+) -> serde_json::Value {
+    match policy_model {
+        Some(path) => serde_json::json!({
+            "type": "policy", "model_path": path, "epsilon": epsilon,
+            "note": "moves come from the fitted policy with epsilon-random legal exploration; recorded move discarded and relabeled by rollouts"
+        }),
+        None => serde_json::json!({"type": "random"}),
+    }
 }
 
 fn write_json_manifest(output: &std::path::Path, value: &serde_json::Value) -> anyhow::Result<()> {
@@ -397,8 +516,9 @@ fn main() {
             }
         }
         Some(Commands::GameEngine {
-            command: GameEngineCommand::Simulate { seed, n_games },
+            command: GameEngineCommand::Simulate { seed, seed_file, n_games },
         }) => {
+            let seed = resolve_seed(seed, seed_file.as_deref());
             if n_games == 0 {
                 eprintln!("--n-games must be greater than zero");
                 std::process::exit(2);
@@ -418,6 +538,10 @@ fn main() {
                 DataCollectorCommand::Collect {
                     n_games,
                     seed,
+                    seed_file,
+                    policy_model,
+                    epsilon,
+                    also_parquet,
                     rollouts,
                     threads,
                     checkpoint_every,
@@ -429,6 +553,14 @@ fn main() {
                 eprintln!("--n-games, --rollouts, --threads, and --checkpoint-every must be greater than zero");
                 std::process::exit(2);
             }
+            let seed = resolve_seed(seed, seed_file.as_deref());
+            let source = match &policy_model {
+                Some(model_path) => collection::CollectionSource::Policy {
+                    model_path: model_path.clone(),
+                    epsilon,
+                },
+                None => collection::CollectionSource::Random,
+            };
             let checkpoint_dir = output.with_extension("checkpoint");
             let progress = indicatif::ProgressBar::new(n_games as u64);
             progress.set_style(indicatif::ProgressStyle::with_template("{wide_bar} {pos}/{len} games ({elapsed_precise}, ETA {eta_precise})").expect("valid progress template"));
@@ -438,6 +570,7 @@ fn main() {
                 rollouts_per_valid_action: rollouts,
                 threads,
                 checkpoint_every,
+                source,
             };
             let summary = collection::collect(&collection_config, &checkpoint_dir, resume, &progress)
                 .expect("rollout collection failed");
@@ -445,6 +578,17 @@ fn main() {
             let rows = collection::assemble(&checkpoint_dir, &output, &metadata_path)
                 .expect("failed to assemble or validate collected dataset");
             progress.finish_with_message("collection complete");
+            let parquet_paths = also_parquet.then(|| {
+                let training = output.with_extension("parquet");
+                let metadata = metadata_path.with_extension("parquet");
+                let samples = parquet_io::read_samples(&output, &metadata_path)
+                    .expect("failed to re-read collected CSV for Parquet export");
+                parquet_io::write_samples(&training, &metadata, &samples)
+                    .expect("failed to write Parquet export");
+                parquet_io::validate_dataset(&training).expect("Parquet export failed validation");
+                (training, metadata)
+            });
+            let split_assignment = collection::SplitAssignment::for_games(n_games);
             let seeds = seeds::SeedManager::new(seed);
             let manifest = output.with_extension("manifest.json");
             let manifest_data = serde_json::json!({
@@ -452,6 +596,10 @@ fn main() {
                 "project_version": env!("CARGO_PKG_VERSION"),
                 "dataset_schema": "2048-action-policy-v2",
                 "automl_commit": automl_revision(),
+                "toolchain": {
+                    "rustc": std::process::Command::new("rustc").arg("--version").output().ok().filter(|result| result.status.success()).map(|result| String::from_utf8_lossy(&result.stdout).trim().to_owned()),
+                    "cargo_lock_sha256": sha256_file(std::path::Path::new("Cargo.lock")).ok()
+                },
                 "source_revision": std::process::Command::new("git").args(["rev-parse", "HEAD"]).output().ok().filter(|result| result.status.success()).map(|result| String::from_utf8_lossy(&result.stdout).trim().to_owned()),
                 "global_seed": seed,
                 "game_seeds": {"derivation": "SeedManager::game_seed(game_id) = global_seed.wrapping_add(game_id)", "first": seeds.game_seed(0), "last": seeds.game_seed((n_games - 1) as u64)},
@@ -463,8 +611,28 @@ fn main() {
                 "training_rows": rows,
                 "states_collected": summary.states_collected,
                 "rollouts_evaluated": summary.rollouts_evaluated,
-                "label_cache_hits": 0,
-                "label_cache_misses": summary.rollouts_evaluated,
+                "label_cache": {
+                    "kind": "checkpoint parts keyed by the checkpoint-verified collection configuration",
+                    "rollouts_reused": summary.rollouts_reused,
+                    "rollouts_computed": summary.rollouts_computed
+                },
+                "label_cache_hits": summary.rollouts_reused,
+                "label_cache_misses": summary.rollouts_computed,
+                "collection_source": config_source_json(&policy_model, epsilon),
+                "policy_model_sha256": policy_model.as_ref().and_then(|path| sha256_file(path).ok()),
+                "seed_file": seed_file_provenance(seed_file.as_deref()),
+                "labeling_protocol": "post-split: the chronological 70/15/15 game-ID assignment is fixed from n_games before any trajectory is generated or labeled; labels are a pure function of one game's own boards and (seed, game_id, move_index, rollout config), so no label uses another split's data",
+                "split_assignment": split_assignment.map(|a| serde_json::json!({
+                    "rule": "data_pipeline::split_boundaries over chronological game IDs",
+                    "train_game_ids": [0, a.train_end],
+                    "validation_game_ids": [a.train_end, a.validation_end],
+                    "test_game_ids": [a.validation_end, a.n_games],
+                    "ranges": "half-open [start, end)"
+                })),
+                "parquet_training": parquet_paths.as_ref().map(|(t, _)| t),
+                "parquet_training_sha256": parquet_paths.as_ref().and_then(|(t, _)| sha256_file(t).ok()),
+                "parquet_metadata": parquet_paths.as_ref().map(|(_, m)| m),
+                "parquet_metadata_sha256": parquet_paths.as_ref().and_then(|(_, m)| sha256_file(m).ok()),
                 "elapsed_seconds": summary.elapsed_seconds,
                 "labeling_rows_per_second": rows as f64 / summary.elapsed_seconds.max(f64::MIN_POSITIVE),
                 "checkpoint_every_games": checkpoint_every,
@@ -486,8 +654,75 @@ fn main() {
                 summary.elapsed_seconds
             );
         }
+        Some(Commands::DataCollector { command: DataCollectorCommand::Convert { input, metadata, output, metadata_output } }) => {
+            let samples = parquet_io::read_samples(&input, &metadata).unwrap_or_else(|error| {
+                eprintln!("cannot read {}: {error}", input.display());
+                std::process::exit(2);
+            });
+            parquet_io::write_samples(&output, &metadata_output, &samples).expect("failed to write converted dataset");
+            let rows = parquet_io::validate_dataset(&output).expect("converted dataset failed validation");
+            println!("converted {rows} rows to {} (+ {})", output.display(), metadata_output.display());
+        }
+        Some(Commands::DataCollector { command: DataCollectorCommand::Clean { input, metadata, output, metadata_output, skip_legality, report } }) => {
+            let samples = parquet_io::read_samples(&input, &metadata).unwrap_or_else(|error| {
+                eprintln!("cannot read {}: {error}", input.display());
+                std::process::exit(2);
+            });
+            let (cleaned, summary) = cleaning::clean_samples(&samples, cleaning::CleaningConfig {
+                remove_exact_duplicates: true,
+                check_legality: !skip_legality,
+            });
+            parquet_io::write_samples(&output, &metadata_output, &cleaned).expect("failed to write cleaned dataset");
+            let report_path = report.unwrap_or_else(|| output.with_extension("cleaning.json"));
+            std::fs::write(&report_path, serde_json::to_vec_pretty(&serde_json::json!({
+                "created_utc": chrono::Utc::now().to_rfc3339(),
+                "input": input, "input_sha256": sha256_file(&input).ok(),
+                "output": output, "output_sha256": sha256_file(&output).ok(),
+                "legality_checked": !skip_legality,
+                "policy": "remove invalid rows and exact (game_id, move_index, row) duplicates only; board-state duplicates and all scores are kept",
+                "report": summary,
+            })).unwrap()).expect("failed to write cleaning report");
+            println!("cleaned {} -> {} rows; report={}", summary.rows_in, summary.rows_out, report_path.display());
+        }
+        Some(Commands::DataCollector { command: DataCollectorCommand::Register { input, metadata, manifest, note, registry: registry_dir } }) => {
+            let request = registry::RegisterRequest {
+                training: &input,
+                metadata: &metadata,
+                collection_manifest: manifest.as_deref(),
+                source_revision: std::process::Command::new("git").args(["rev-parse", "HEAD"]).output().ok().filter(|result| result.status.success()).map(|result| String::from_utf8_lossy(&result.stdout).trim().to_owned()),
+                note,
+            };
+            match registry::register(&registry_dir, request) {
+                Ok(registry::Registration::Created(entry)) => println!("registered {} ({} rows, {} games)", entry.dataset_id, entry.rows, entry.games),
+                Ok(registry::Registration::AlreadyRegistered(entry)) => println!("already registered {} (unchanged)", entry.dataset_id),
+                Err(error) => {
+                    eprintln!("registration failed: {error:#}");
+                    std::process::exit(2);
+                }
+            }
+        }
+        Some(Commands::DataCollector { command: DataCollectorCommand::VerifyRegistry { id, registry: registry_dir, root } }) => {
+            match registry::verify(&registry_dir, id.as_deref(), &root) {
+                Ok(ids) => {
+                    for id in &ids {
+                        println!("verified {id}");
+                    }
+                }
+                Err(error) => {
+                    eprintln!("registry verification failed: {error:#}");
+                    std::process::exit(2);
+                }
+            }
+        }
+        Some(Commands::DataCollector { command: DataCollectorCommand::Catalog { registry: registry_dir } }) => {
+            let entries = registry::catalog(&registry_dir).expect("failed to read registry");
+            println!("dataset_id\tformat\trows\tgames\tregistered_utc\ttraining");
+            for entry in entries {
+                println!("{}\t{}\t{}\t{}\t{}\t{}", entry.dataset_id, entry.format, entry.rows, entry.games, entry.registered_utc, entry.training.path.display());
+            }
+        }
         Some(Commands::DataCollector { command: DataCollectorCommand::Validate { input } }) => {
-            match data_pipeline::validate_csv(&input) {
+            match parquet_io::validate_dataset(&input) {
                 Ok(rows) => println!("valid: {rows} rows"),
                 Err(error) => {
                     eprintln!("invalid dataset: {error}");
@@ -513,9 +748,10 @@ fn main() {
                 println!("{split}: {rows} rows");
             }
         }
-        Some(Commands::Train { data, metadata, cv_folds, tune_trials, hyperopt_config, development_fraction, model, seed, output }) => {
+        Some(Commands::Train { data, metadata, cv_folds, tune_trials, hyperopt_config, development_fraction, model, seed, seed_file, output }) => {
+            let seed = resolve_seed(seed, seed_file.as_deref());
             let seeds = seeds::SeedManager::new(seed);
-            if data_pipeline::validate_csv(&data).is_err() {
+            if parquet_io::validate_dataset(&data).is_err() {
                 eprintln!(
                     "training input must satisfy the canonical {}-column schema",
                     state::STATE_FEATURES + 1
@@ -535,11 +771,11 @@ fn main() {
             };
             let mut data_frame = automl::cli::load_data(&data).expect("failed to read training CSV");
             let (group_ids, holdout_data, holdout_game_ids, holdout_row_indices, holdout_row_game_ids) = if let Some(metadata_path) = metadata.as_ref() {
-                if !(0.5..1.0).contains(&development_fraction) {
+                if development_fraction.is_some_and(|fraction| !(0.5..1.0).contains(&fraction)) {
                     eprintln!("--development-fraction must be >= 0.5 and < 1.0");
                     std::process::exit(2);
                 }
-                let groups = data_pipeline::read_game_ids_csv(metadata_path).expect("failed to read training group metadata");
+                let groups = parquet_io::read_game_ids(metadata_path).expect("failed to read training group metadata");
                 if groups.len() != data_frame.height() {
                     eprintln!("training data and group metadata row counts differ");
                     std::process::exit(2);
@@ -550,7 +786,21 @@ fn main() {
                     std::process::exit(2);
                 }
                 let all: Vec<_> = distinct.into_iter().collect();
-                let test_start = ((all.len() as f64 * development_fraction).floor() as usize).clamp(cv_folds + 1, all.len() - 1);
+                let test_start = match development_fraction {
+                    Some(fraction) => ((all.len() as f64 * fraction).floor() as usize).clamp(cv_folds + 1, all.len() - 1),
+                    None => {
+                        // Same partition the standalone splitter writes: development = train + validation games.
+                        let (_, validation_end) = data_pipeline::split_boundaries(all.len()).unwrap_or_else(|error| {
+                            eprintln!("cannot apply the 70/15/15 game split: {error}");
+                            std::process::exit(2);
+                        });
+                        if validation_end < cv_folds {
+                            eprintln!("the splitter's development pool has {validation_end} games, fewer than --cv-folds {cv_folds}");
+                            std::process::exit(2);
+                        }
+                        validation_end
+                    }
+                };
                 let training_groups: std::collections::HashSet<_> = all[..test_start].iter().copied().collect();
                 let holdout_groups = &all[test_start..];
                 let training_indices: Vec<usize> = groups.iter().enumerate().filter_map(|(i, group)| training_groups.contains(group).then_some(i)).collect();
@@ -567,6 +817,15 @@ fn main() {
             } else {
                 eprintln!("--metadata is required: game IDs are needed to keep the final chronological holdout out of training");
                 std::process::exit(2);
+            };
+            let development_game_count = group_ids.iter().collect::<std::collections::BTreeSet<_>>().len();
+            let effective_development_fraction = development_fraction.unwrap_or(
+                development_game_count as f64 / (development_game_count + holdout_game_ids.len()) as f64,
+            );
+            let split_protocol = if development_fraction.is_some() {
+                "legacy-development-fraction"
+            } else {
+                "standalone-splitter-70-15-15"
             };
             let mut selected_n_estimators = 100;
             let mut selected_max_depth = 6;
@@ -744,7 +1003,8 @@ fn main() {
                     "model": model,
                     "cv_strategy": "GroupKFold",
                     "cv_folds": cv_folds,
-                    "development_fraction": development_fraction,
+                    "development_fraction": effective_development_fraction,
+                    "split_protocol": split_protocol,
                     "final_fit_seed": seeds.training_seed(),
                     "selected_n_estimators": selected_n_estimators,
                     "selected_max_depth": selected_max_depth,
@@ -761,7 +1021,21 @@ fn main() {
                     "cross_validation": seeds.cross_validation_seed()
                 },
                 "cv_folds": cv_folds,
-                "development_fraction": development_fraction,
+                "development_fraction": effective_development_fraction,
+                "split_protocol": split_protocol,
+                "split_assignment": {
+                    "rule": "data_pipeline::split_boundaries (shared with `data-collector split`) when --development-fraction is omitted",
+                    "development_games": development_game_count,
+                    "held_out_test_games": holdout_game_ids.len(),
+                    "validation_games_in_development_pool": "folded into grouped CV; no separate validation score is reported"
+                },
+                "automl_internal_validation": {
+                    "validation_split": 0.2,
+                    "row_level_seeded_stratified": true,
+                    "game_disjoint": false,
+                    "note": "AutoML fit() reserves rows internally for its own validation_accuracy; this is a framework implementation detail and is not used for reported results (grouped CV and the game-disjoint held-out games are)"
+                },
+                "seed_file": seed_file_provenance(seed_file.as_deref()),
                 "tune_trials": search_config.as_ref().map(|config| config.n_trials),
                 "selected_n_estimators": selected_n_estimators,
                 "selected_max_depth": selected_max_depth,
@@ -790,7 +1064,8 @@ fn main() {
                 println!("saved {}; samples={} features={} validation_accuracy={:?} heldout_rows={} heldout_accuracy={:.4} heldout_macro_f1={:.4} training_secs={:.3} manifest={}", output.display(), metrics.n_samples, metrics.n_features, metrics.accuracy, holdout_summary.n, holdout_summary.accuracy, holdout_summary.macro_f1, metrics.training_time_secs, output.with_extension("manifest.json").display());
             }
         }
-        Some(Commands::Benchmark { command: BenchmarkCommand::Run { model, n_games, seed, output } }) => {
+        Some(Commands::Benchmark { command: BenchmarkCommand::Run { model, n_games, seed, seed_file, output } }) => {
+            let seed = resolve_seed(seed, seed_file.as_deref());
             if n_games == 0 {
                 eprintln!("--n-games must be greater than zero");
                 std::process::exit(2);
@@ -866,7 +1141,8 @@ fn main() {
             })).expect("failed to write benchmark manifest");
             println!("games={} mean_score={:.2} sd={:.2} median={:.0} p90={:.0} p99={:.0} min={} max={} >=2048:{} >=4096:{} >=8192:{} mean_ci95=[{:.2},{:.2}] elapsed_secs={elapsed:.2} results={}", summary.n, summary.mean, summary.sample_std_dev, summary.median, summary.percentile_90, summary.percentile_99, summary.min, summary.max, summary.games_above_2048, summary.games_above_4096, summary.games_above_8192, summary.mean_ci_95.0, summary.mean_ci_95.1, output.display());
         }
-        Some(Commands::Benchmark { command: BenchmarkCommand::Baseline { agent, n_games, seed, output } }) => {
+        Some(Commands::Benchmark { command: BenchmarkCommand::Baseline { agent, n_games, seed, seed_file, output } }) => {
+            let seed = resolve_seed(seed, seed_file.as_deref());
             if n_games == 0 {
                 eprintln!("--n-games must be greater than zero");
                 std::process::exit(2);

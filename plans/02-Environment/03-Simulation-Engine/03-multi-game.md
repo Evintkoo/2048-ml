@@ -1,6 +1,6 @@
 # Plan 03 — Multi-Game Simulation: the repository status is explicit and evidence based
 
-> **Status: PARTIAL (2026-09-30).** Fixed-thread collection, metadata, manifests, batched checkpoints/resume, and live progress are implemented. Independent action-frequency artifact validation and 125-game bounded throughput pilots are complete; plan-scale rollout collection remains pending.
+> **Status: PARTIAL (2026-10-07).** Fixed-thread collection (random or fitted-policy source), metadata, manifests, batched checkpoints/resume, and live progress are implemented; the 20,000-game scale corpus (seed 5000000, 100 rollouts) is being collected by the owner and its evidence is pending.
 
 **Goal:** State the current implementation and evidence boundary for multi-game simulation.
 **Builds on:** [00](../../00-scope-and-traceability.md) — the project is supervised 4×4 2048 policy learning, and framework evaluation is a separate research track.
@@ -172,7 +172,7 @@ cargo run --release -- data-collector collect --n-games <n_games> --rollouts 100
 
 ## Open questions
 
-- **Plan-scale rollout data collection remains open.** The collector resumes only when all data-generation parameters match its checkpoint. A 20k rollout corpus remains unscheduled pending a declared compute budget; retain data, manifests, and analysis artifacts.
+- **Plan-scale rollout data collection remains open.** The collector resumes only when all data-generation parameters match its checkpoint. The 20k rollout corpus is being collected by the owner (seed 5000000, 100 rollouts, `data/raw/corpus-20k-2026-10-07/`); when it finishes, verify and register it with `data-collector register --manifest`, run `clean`, and retain data, manifests, and analysis artifacts.
 
 ## Later
 

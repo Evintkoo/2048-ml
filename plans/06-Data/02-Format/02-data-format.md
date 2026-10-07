@@ -1,6 +1,6 @@
 # Plan 02 — Data Format: the repository status is explicit and evidence based
 
-> **Status: PARTIAL (2026-09-30).** CSV is the implemented training format with a separate metadata sidecar and verified bounded pilot artifacts; Parquet remains unsupported.
+> **Status: COMPLETE (2026-10-07).** CSV remains the default training format and Parquet read/write is implemented for the same schema and sidecar with round-trip tests; JSON stays for manifests/checkpoints.
 
 **Goal:** State the current implementation and evidence boundary for data format.
 **Builds on:** [00](../../00-scope-and-traceability.md) — the project is supervised 4×4 2048 policy learning, and framework evaluation is a separate research track.
@@ -9,7 +9,7 @@
 
 ## Decision and evidence
 
-**This plan treats canonical CSV serialization as implemented and Parquet as unimplemented.** The collector writes feature/action CSV plus a separate row-aligned provenance CSV; the training CLI consumes CSV and metadata paths.
+**CSV is canonical and Parquet is implemented as an equivalent format.** The collector writes feature/action CSV plus a row-aligned provenance CSV (optionally also Parquet with `--also-parquet`); `data-collector convert` moves a table and its sidecar between formats by file extension, and `validate`, `clean`, `register`, and `train` accept both.
 
 ## 1. Purpose
 
@@ -25,28 +25,22 @@ grid_0,...,grid_15,score_normalized,action
 ```
 Header is the ordered 16 grid columns, `score_normalized`, and `action` as emitted by `csv_header()` (see `03-data-standard.md`). No `done`/`reward`/`next_state`.
 
-## 3. Parquet (Not Implemented)
+## 3. Parquet
 
-The root does not currently write or read Parquet. The following old example is retained only as a possible future format sketch, not a working implementation:
+`src/parquet_io.rs` (Polars `parquet` feature, already a root dependency) writes and reads the same 18 columns with typed dtypes: `grid_0..grid_15` and `score_normalized` as `Float64`, `action` as `UInt8`; the sidecar has `row_index,game_id,move_index,score` as `UInt64`. `validate_parquet` enforces exact column names/order, dtypes, no nulls, finite nonnegative features, and `action <= 3`; `read_samples_parquet` also requires a row-aligned, in-order sidecar. Feature order, action typing, and sidecar alignment are identical to CSV.
 
-```rust
-use polars::prelude::*;
-fn write_parquet(states: &[[f64;17]], actions: &[u8], path: &str) -> PolarsResult<()> {
-    let cols: Vec<Column> = (0..17).map(|i| {
-        let v: Vec<f64> = states.iter().map(|s| s[i]).collect();
-        Column::new(format!("f{i}").into(), v)
-    }).chain(std::iter::once(Column::new("action".into(), actions.to_vec()))).collect();
-    let mut df = DataFrame::new(cols)?;
-    let file = std::fs::File::create(path)?;
-    ParquetWriter::new(file).finish(&mut df)
-}
+```bash
+2048-ml data-collector convert --input a.csv --metadata a.metadata.csv \
+  --output a.parquet --metadata-output a.metadata.parquet
 ```
 
-CSV is the only supported training-data format. JSON is used for manifests/checkpoints, not as a training table. Parquet support would require a separately implemented and validated ingestion/export path.
+JSON is used for manifests/checkpoints, not as a training table.
 
 ## Implementation Record
 
-- CSV training rows and aligned metadata are implemented and validated end-to-end. Parquet read/write support is absent.
+- CSV training rows and aligned metadata are implemented and validated end-to-end; Parquet read/write, validation, and conversion are implemented in `src/parquet_io.rs`.
+- Round-trip evidence: `parquet_and_csv_round_trip_bit_exactly` (identical samples through both formats; CSV to Parquet to CSV is byte-identical) and `reports/data_pipeline_smokes/2026-10-07/` (668 rows; Parquet 15.7 KB versus CSV 223 KB).
+- Compression uses the Polars default; no scale or speed measurement has been made, so no performance claim is made for Parquet.
 
 ---
 
@@ -63,7 +57,7 @@ CSV is the only supported training-data format. JSON is used for manifests/check
 
 ## Open questions
 
-- Add Parquet only if scale measurements justify it; any new format must preserve feature order, action typing, and sidecar row alignment.
+- Parquet versus CSV read/write cost on the 20,000-game corpus is unmeasured; CSV remains the default until a measurement justifies a change.
 
 ## Later
 

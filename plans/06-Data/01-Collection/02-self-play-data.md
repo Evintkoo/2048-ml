@@ -1,6 +1,6 @@
 # Plan 02 — Self-Play Data: the repository status is explicit and evidence based
 
-> **Status: PARTIAL (2026-09-30).** The simulator can run a supplied single-agent policy, but it does not capture policy-state rows; the collector has no policy-source mode or self-play corpus. No policy-source collection budget or protocol has been declared.
+> **Status: COMPLETE (2026-10-07) for the collector.** `data-collector collect --policy-model M --epsilon E` collects games whose moves come from a loaded fitted policy with epsilon-random exploration and rollout-relabels them; no policy-trajectory corpus has been collected.
 
 **Goal:** State the current implementation and evidence boundary for self-play data.
 **Builds on:** [00](../../00-scope-and-traceability.md) — the project is supervised 4×4 2048 policy learning, and framework evaluation is a separate research track.
@@ -9,7 +9,7 @@
 
 ## Decision and evidence
 
-**This plan treats policy-trajectory data collection as pending.** `GameSimulator::simulate_with_policy` accepts a policy closure and returns game results, but it does not capture pre-move state rows. The checkpointed `data-collector collect` path records uniform random legal moves only; no configurable policy-source collector or `self_play.csv` artifact exists.
+**The configurable policy-trajectory collector is implemented; the corpus is not.** `collect_policy_game` records the pre-move state at each decision, chooses the policy move (`ModelPolicy`, masked to legal moves) or, with probability epsilon, a uniformly random legal move, and rejects illegal choices. The collector (`CollectionSource::Policy { model_path, epsilon }`) loads one policy per Rayon worker, writes the same 18-column CSV plus sidecar and manifest as random play, and discards the recorded move in favor of the standard rollout label.
 
 ## 1. Purpose
 
@@ -19,11 +19,11 @@ Generate state coverage by running a **single agent** against the stochastic 204
 
 2048 has no second player. "Self-play" here means **one agent vs. stochastic tile spawns** (90% `2`, 10% `4` at a random empty cell after each move).
 
-There is no canonical game-count target. A future collector must make the game count, policy source, seed, rollout count, move cap, and output/metadata paths explicit. It should use `GameSimulator::new(SimulatorConfig { .. })` and `simulate_with_policy`; the simulator owns the seeded spawn RNG.
+There is no canonical game-count target. The collector makes game count (`--n-games`), policy source (`--policy-model`), exploration (`--epsilon`, default 0.1), seed (`--seed` or `--seed-file`), rollout count (`--rollouts`), and output paths explicit; `collect_game_with` shares the per-game seeded ChaCha8 RNG between exploration draws and tile spawns.
 
 ## 3. Collection Loop — Record then Relabel
 
-The collector must retain a pre-move `RawBoardState` snapshot and its 17-value `BoardStateMl` representation for each policy decision. After the game finishes, it can call `RolloutLabeler::label(&snapshot, base_seed, game_id, move_index)` to produce the supervised action. `simulate_with_policy` currently accepts a callback over `&RawBoardState` and returns a `GameResult`, but exposes no row-capture hook; a dedicated collector or simulator callback extension is needed. Policy-selection errors must be mapped to `GameError` by the current API.
+`game_engine::collect_game_with` retains the pre-move `RawBoardState` snapshot and its 17-value `BoardStateMl` representation for each decision (random play uses the same function). After trajectories are generated, `relabel_game` calls `RolloutLabeler::label(&snapshot, base_seed, game_id, move_index)` to produce the supervised action. Policy-selection errors are mapped to `GameError::ModelInference`.
 
 Stochastic spawn note: after each `apply`, engine spawns `2` (p=0.9) or `4` (p=0.1) in a uniformly random empty cell. Seed via `ChaCha8Rng`.
 
@@ -37,15 +37,15 @@ CSV `06-Data/03-Storage/self_play.csv` — header `grid_0..score_normalized,acti
 
 ## 6. Next Steps
 
-1. Select and record the policy source; obtain a data-collection compute budget.
-2. Relabel with a configured `RolloutLabeler` (100 rollouts, explicit move cap and spawn probability).
-3. Validate `NF==18`, `action ∈ 0..3`, no `done`/`reward` columns; write to `06-Data/03-Storage/`.
-
-The root collector currently supplies only random trajectories. Implement a configurable single-agent policy source and preserve rollout-based labels to fulfill this ticket.
+1. Choose the policy model and a declared compute budget, then run the collector (rollout labeling dominates cost, as for random play).
+2. Run `data-collector clean` and `register` on the output, keeping the manifest (it records the policy model path, its SHA-256, and epsilon).
 
 ## Implementation Record
 
-- The simulator supports callback-driven policy play, but `simulate_with_policy` does not capture state rows. There is no configurable policy-source mode or persisted `self_play.csv`; no corpus size has been approved and the corpus remains uncollected.
+- `game_engine::{collect_game_with, collect_policy_game, validate_epsilon}` and `collection::CollectionSource` (checkpoint configs from earlier random runs deserialize as `Random`). Tests: `policy_trajectories_follow_the_policy_and_epsilon_explores` (epsilon 0 reproduces the policy move on every state, epsilon 1 explores, invalid epsilon and illegal policy moves are errors), `random_collection_equals_generic_collector_with_random_choice`, `policy_source_collects_deterministic_legal_rollout_labeled_games` (a real fitted RandomForest policy; 1 and 2 threads produce identical bytes; all labels legal on recovered boards; differs from random play; bad epsilon or missing model fails fast), and `pre_policy_checkpoints_deserialize_as_random_play`.
+- Regression: after the refactor, the seed-90728 five-game random collection reproduces the retained 2026-09-27 digests (`63be2377...e9d`, `a0c51bb4...d07`) byte for byte.
+- Smoke `reports/data_pipeline_smokes/2026-10-07/`: a policy fitted on the 5-game random dataset drove a 5-game epsilon-0.1 collection (493 rows, 3,430 rollouts); cleaning kept all rows. The policy there is a throwaway fit with about 30% held-out accuracy and is only wiring evidence, not a research result.
+- No policy-trajectory corpus has been collected and no corpus size is approved.
 
 ---
 
@@ -62,7 +62,7 @@ The root collector currently supplies only random trajectories. Implement a conf
 
 ## Open questions
 
-- No policy-trajectory corpus has been collected. Define the policy source and compute budget, then retain config, seed, data, sidecar, and manifest artifacts. Any rollout labels use the documented deterministic seed derivation and move cap.
+- Declare a policy source, epsilon, game count, and compute budget before collecting a policy-trajectory corpus, then retain config, seed, data, sidecar, and manifest artifacts.
 
 ## Later
 

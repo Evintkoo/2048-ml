@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "dataset_id": "d58b4257a01d127e84090a36f543b20604cb49f389109e1d6d4d38d8434a3ab1",
+  "dataset_schema": "2048-action-policy-v2",
+  "format": "csv",
+  "training": {
+    "path": "reports/data_pipeline_smokes/2026-10-07/random.csv",
+    "sha256": "63be237757d654a49c97d0784e44841e4e8e57baed03462f468dbc3e23989e9d"
+  },
+  "metadata": {
+    "path": "reports/data_pipeline_smokes/2026-10-07/random.metadata.csv",
+    "sha256": "a0c51bb4870eff8a64cc53172c6fc46a7b5a8f49a4825e7fee53c88052e45d07"
+  },
+  "rows": 668,
+  "games": 5,
+  "source_manifest": {
+    "path": "reports/data_pipeline_smokes/2026-10-07/random.manifest.json",
+    "sha256": "92275108e309ed5f4d773c3dab847f961287cf59b13cfb56a6d5d64107e3f39f"
+  },
+  "registered_utc": "2026-10-07T11:54:58.913569+00:00",
+  "source_revision": "c03e74816de9ea7694d607baef5453f45d774613",
+  "note": "smoke: random 5 games"
+}

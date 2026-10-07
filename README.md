@@ -29,7 +29,7 @@ Rust 1.75 or newer is required. Use the plan ticket tree as the implementation b
 ```bash
 # Small collection example. At the planned 100 rollouts per valid action this is compute intensive.
 cargo run --release -- data-collector collect --n-games 10 --rollouts 100 --threads 4 --seed 42 --output data/raw/policy.csv
-cargo run --release -- train --data data/raw/policy.csv --metadata data/raw/policy.metadata.csv --development-fraction 0.85 --model random_forest --cv-folds 5 --seed 42 --output models/policy.json
+cargo run --release -- train --data data/raw/policy.csv --metadata data/raw/policy.metadata.csv --model random_forest --cv-folds 5 --seed 42 --output models/policy.json
 # Optional versioned TPE search settings (searches grouped-CV accuracy on development games)
 cargo run --release -- train --data data/raw/policy.csv --metadata data/raw/policy.metadata.csv --model random_forest --cv-folds 5 --hyperopt-config config/hyperopt-search.example.json --seed 42 --output models/policy-tuned.json
 cargo run --release -- benchmark run --model models/policy.json --n-games 10000 --seed 9999 --output results/policy.csv
@@ -44,6 +44,22 @@ Every benchmark command writes a JSON manifest beside its CSV output. The collec
 The framework's own [README](automl/README.md) documents framework-specific commands. The root [agent guide](AGENTS.md) describes how to proceed through the plans.
 
 The optional HyperOptX search input is a versioned JSON contract; the tracked example is [config/hyperopt-search.example.json](config/hyperopt-search.example.json). It controls trial count and the supported RandomForest/ExtraTrees parameter ranges. Training manifests record the selected parameters, input configuration digest, data digests, seeds, study artifact, and that pruning is unavailable in the pinned optimizer API.
+
+### Data tooling
+
+```bash
+# Policy-trajectory collection (fitted policy + 10% random legal exploration), seed from a JSON file
+echo '{"schema_version":1,"global_seed":42}' > seed.json
+cargo run --release -- data-collector collect --n-games 10 --seed-file seed.json --policy-model models/policy.json --epsilon 0.1 --also-parquet --output data/raw/policy_play.csv
+# Parquet <-> CSV, cleaning (invalid/duplicate rows + legality recheck), immutable registry
+cargo run --release -- data-collector convert --input a.csv --metadata a.metadata.csv --output a.parquet --metadata-output a.metadata.parquet
+cargo run --release -- data-collector clean --input a.csv --metadata a.metadata.csv --output a.clean.csv --metadata-output a.clean.metadata.csv
+cargo run --release -- data-collector register --input a.csv --metadata a.metadata.csv --manifest a.manifest.json
+cargo run --release -- data-collector catalog
+cargo run --release -- data-collector verify-registry
+```
+
+`train` without `--development-fraction` holds out the same games that `data-collector split` assigns to its test partition. A bounded end-to-end smoke of these commands is in [`reports/data_pipeline_smokes/2026-10-07/`](reports/data_pipeline_smokes/2026-10-07/README.md) (`scripts/run_data_pipeline_smoke.sh`).
 
 ### Local quality checks
 

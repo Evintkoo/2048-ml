@@ -1,6 +1,6 @@
 # Plan 01 — Simulation Engine: the repository status is explicit and evidence based
 
-> **Status: PARTIAL (2026-09-30).** Reusable simulation and 10,000-game random/heuristic baselines are complete; 125 rollout-labeled games across three bounded pilots, a 391-row chronological classifier diagnostic, and AutoML-to-simulator smoke are retained, but the scale corpus remains uncollected.
+> **Status: PARTIAL (2026-10-07).** The simulator, random and policy-trajectory collectors, Parquet/registry/cleaning tooling, and bounded pilots are implemented; scale evidence is pending the owner's 20,000-game run (seed 5000000, 100 rollouts, `data/raw/corpus-20k-2026-10-07/training.csv`).
 
 **Goal:** State the current implementation and evidence boundary for simulation engine.
 **Builds on:** [00](../../00-scope-and-traceability.md) — the project is supervised 4×4 2048 policy learning, and framework evaluation is a separate research track.
@@ -9,7 +9,7 @@
 
 ## Decision and evidence
 
-**The simulator and baseline protocol are implemented; scale rollout-labeled data collection remains pending.** Seeded 10,000-game random and heuristic score/frequency baselines are retained in [the action-frequency report](../../../reports/action-frequency/README.md); those runs do not fulfill the supervised corpus requirement. The collector supports checkpoint/resume and live progress. Three same-host pilots collected 125 games, 13,552 rows, and 4,763,400 rollout evaluations in 4,817.23 seconds using two threads and 100 rollouts per valid action. Each 50-game pilot completed within a declared 60-minute envelope. The combined observed rate was 38.54 seconds/game, or a rough linear projection of 214.09 hours for 20,000 games. This estimate is configuration-specific and uncertain; it is a resource diagnostic, not a runtime guarantee or quality result. Larger collection remains pending a declared compute budget.
+**The simulator and baseline protocol are implemented; scale rollout-labeled data collection remains pending.** Seeded 10,000-game random and heuristic score/frequency baselines are retained in [the action-frequency report](../../../reports/action-frequency/README.md); those runs do not fulfill the supervised corpus requirement. The collector supports checkpoint/resume and live progress. Three same-host pilots collected 125 games, 13,552 rows, and 4,763,400 rollout evaluations in 4,817.23 seconds using two threads and 100 rollouts per valid action. Each 50-game pilot completed within a declared 60-minute envelope. The combined observed rate was 38.54 seconds/game, or a rough linear projection of 214.09 hours for 20,000 games. This estimate is configuration-specific and uncertain; it is a resource diagnostic, not a runtime guarantee or quality result. The 20,000-game collection is being run separately by the owner; its throughput, cleaning report, and registry entry are pending that run, and this ticket stays partial until then. Code deliverables for intake are in place (`data-collector clean`, `register --manifest`, `verify-registry`, optional Parquet export).
 
 > **Canonical supervised row:** 17 state values (16 board cells plus score) and `action:u8` for `TaskType::MultiClassification`. Ticket #034 aligns the encoder, collector, and policy with this schema. Headless only, no UI.
 

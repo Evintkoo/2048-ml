@@ -1,6 +1,6 @@
 # Plan 02 — Randomness and Determinism: the repository status is explicit and evidence based
 
-> **Status: PARTIAL (2026-09-27).** `SeedManager` derives CLI game, training, HyperOptX, data-sampling, CV, and analysis seeds. A 10,000-game fitted-policy CSV repeated exactly on the same machine, and a five-game collector smoke produced identical training and metadata CSVs with 1 and 4 Rayon threads. Config loading and broad framework/platform reproducibility remain open.
+> **Status: PARTIAL (2026-10-07).** File-based seed loading is implemented (`--seed-file`); broad AutoML/platform reproducibility evidence remains open. `SeedManager` derives CLI game, training, HyperOptX, data-sampling, CV, and analysis seeds, and bounded same-host repeats are exact (10,000-game policy CSV; five-game collector with 1 and 4 threads, now also reproduced from a seed file).
 
 **Goal:** State the current implementation and evidence boundary for randomness and determinism.
 **Builds on:** [00](../../00-scope-and-traceability.md) — the project is supervised 4×4 2048 policy learning, and framework evaluation is a separate research track.
@@ -107,6 +107,8 @@ seeds:
 ```
 
 ```rust
+// File-based loading: `SeedManager::from_file("seed.json")` reads
+// {"schema_version": 1, "global_seed": 90728}; unknown fields are rejected.
 // Link to automl training — canonical
 let seeds = SeedManager::new(42);
 let config = TrainingConfig::default().with_random_state(seeds.training_seed());
@@ -131,6 +133,7 @@ let cv = CrossValidator::new(CVStrategy::GroupKFold { n_splits: 5 })
 - [x] Root component seeds use the documented `wrapping_add` offsets (§6).
 - [x] Collector thread count is fixed per run and recorded in its manifest.
 - [x] Grouped CV receives the derived seed; temporal splitting remains a separate strategy.
+- [x] A versioned JSON seed file can supply the global seed (`--seed-file` on `collect`, `train`, `game-engine simulate`, `benchmark run/baseline`); it conflicts with `--seed`, and manifests record the file path and SHA-256.
 
 ## 10. Cross-References
 
@@ -146,7 +149,7 @@ let cv = CrossValidator::new(CVStrategy::GroupKFold { n_splits: 5 })
 - On 2026-09-24, `cargo check`, `cargo clippy -- -D warnings`, formatting validation, and a temporary synthetic-data `train --tune-trials 2` wiring run passed. The emitted run manifest recorded global seed 42 and derived training/HyperOptX/data/CV seeds 42/44/45/46. Synthetic metrics are not research evidence. Current seed-42 fixed-split framework validation on AutoML `82d8483` matched predictions for 15/15 dataset/model pairs across two runs. A separately fitted pilot policy also produced identical 10,000-game CSV results on a repeated same-machine run; this does not establish cross-platform behavior or model quality.
 - On 2026-09-27, a same-host collector smoke with seed 90728 collected five games using 1 and 4 Rayon threads (two rollouts per valid action, checkpoint interval 2). Each produced 668 rows and identical training CSV digest `63be2377…e9e9d` and metadata CSV digest `a0c51bb4…e45d07`; both manifests verify against their files. See `reports/randomness_smokes/2026-09-27/thread-count-comparison.json`. This bounded comparison does not establish platform or version independence.
 - Validation: deterministic same-seed checks and a 10,000-spawn frequency check pass in the root test suite. Cross-platform/version identity is not claimed beyond the pinned dependency versions.
-
+- On 2026-10-07, `SeedManager::from_file` and `--seed-file` were added (versioned JSON, unknown fields and bad versions rejected; test `loads_global_seed_from_file_and_rejects_bad_files`). A five-game collection with `--seed-file` (global seed 90728, two rollouts, one thread) reproduced the retained 2026-09-27 training and metadata digests exactly (`63be2377...e9d`, `a0c51bb4...d07`); the manifest records the seed-file path and SHA-256. See `reports/data_pipeline_smokes/2026-10-07/`. This is the same bounded same-host evidence as above.
 ---
 
 ## Verification (definition of done)
@@ -162,8 +165,8 @@ let cv = CrossValidator::new(CVStrategy::GroupKFold { n_splits: 5 })
 
 ## Open questions
 
-- **The evidence remains bounded by current results.** Root CLI seed derivation is centralized, and one policy simulator seed sequence, one fixed-split dataset matrix, and one five-game collector output have exact same-machine repeats. Config-file loading is absent; broad AutoML behavior across models, datasets, platforms, and versions remains unmeasured. The known defects and pinned fixes are described in the [framework architecture audit](../../01-Infrastructure/01-Project/04-framework-architecture.md).
+- **The evidence remains bounded by current results.** Root CLI seed derivation is centralized and file-loadable. One policy simulator seed sequence, one fixed-split dataset matrix, and one five-game collector output have exact same-machine repeats. Broad AutoML behavior across models, datasets, platforms, and versions remains unmeasured. The known defects and pinned fixes are described in the [framework architecture audit](../../01-Infrastructure/01-Project/04-framework-architecture.md).
 
 ## Later
 
-- **Measure repeated runs across additional models and datasets, then add config-file seed loading if that configuration surface is adopted.** Retain repeated-run artifacts and exact dependency versions; the focused fixes do not establish framework-wide determinism.
+- **Measure repeated runs across additional models and datasets.** Retain repeated-run artifacts and exact dependency versions; the focused fixes do not establish framework-wide determinism.

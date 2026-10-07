@@ -1,6 +1,6 @@
 # Plan 02 — Feature Engineering: the repository status is explicit and evidence based
 
-> **Status: PARTIAL (2026-09-30).** The canonical 17-value encoder is used in retained 125-game datasets; heuristic metrics remain separate from model input.
+> **Status: COMPLETE (2026-10-07), scope-bounded.** Plan 00 fixes the model input at 16 cells plus normalized score, so no feature-engineering stage is in scope; the encoder contract is now locked by a test and heuristic measurements stay baseline-only.
 
 **Goal:** State the current implementation and evidence boundary for feature engineering.
 **Builds on:** [00](../../00-scope-and-traceability.md) — the project is supervised 4×4 2048 policy learning, and framework evaluation is a separate research track.
@@ -44,7 +44,7 @@ Canonical model order is 16 row-major cells and normalized score at index 16. Fi
 ## Implementation Record
 
 - The five heuristic measurements listed here match `HeuristicFeatures` in `src/state.rs`; they are separate from `BoardStateMl`.
-- No configurable feature-engineering stage, fitted transformer, feature importance, or ablation study exists.
+- Plan 00 forbids adding derived features to the training state without a separately documented study, so no configurable feature-engineering stage, fitted transformer, feature importance, or ablation is implemented, and none is required by this ticket. The unit test `model_input_is_exactly_the_canonical_seventeen_values` fails if the training header gains a heuristic, history, or move-count column.
 
 ---
 
@@ -61,7 +61,7 @@ Canonical model order is 16 row-major cells and normalized score at index 16. Fi
 
 ## Open questions
 
-- A separate study of additional metrics requires an approved feature/analysis protocol. Feature importance remains post-training research.
+- A separate study of additional metrics requires an approved feature/analysis protocol (Plan 00). Feature importance remains post-training research.
 
 ## Later
 

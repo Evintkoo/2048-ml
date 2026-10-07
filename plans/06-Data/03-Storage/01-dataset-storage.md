@@ -1,6 +1,6 @@
 # Plan 01 — Dataset Storage: the repository status is explicit and evidence based
 
-> **Status: PARTIAL (2026-09-30).** Local CSV, metadata, checkpoint, and manifest outputs are retained for 125 pilot games; catalog/version management and Parquet are absent.
+> **Status: COMPLETE (2026-10-07).** Local CSV/Parquet, metadata, checkpoint, and manifest storage are implemented with a content-addressed dataset catalog; managed tiered archival stays out of scope.
 
 **Goal:** State the current implementation and evidence boundary for dataset storage.
 **Builds on:** [00](../../00-scope-and-traceability.md) — the project is supervised 4×4 2048 policy learning, and framework evaluation is a separate research track.
@@ -9,7 +9,7 @@
 
 ## Decision and evidence
 
-**Local artifact storage is implemented; optional infrastructure is absent.** The collector writes training CSV, aligned metadata, checkpoint chunks, and a JSON manifest to a caller-selected path. Retained 20-, 5-, and two 50-game runs preserve these artifacts and hashes. Parquet, dataset cataloging, and managed archival are not implemented.
+**Local artifact storage and a catalog are implemented; tiered/managed archival is deliberately out of scope.** The collector writes training CSV (optionally Parquet), aligned metadata, checkpoint chunks, and a JSON manifest to a caller-selected path. `data-collector register` adds a dataset to the immutable registry under `data/registry/` and `data-collector catalog` lists registered datasets with ID, format, rows, games, and path (see ticket 085 for the registry).
 
 ## 1. Purpose
 
@@ -164,11 +164,13 @@ flowchart LR
 
 ## 9. Next Steps
 
-The local CSV MVP is implemented: `data-collector collect` writes training rows, row-aligned metadata CSV, and a JSON manifest; `split` emits grouped chronological partitions; validation checks the exact model schema. Dataset manifests include row counts, source revision, and CSV SHA-256. Parquet support, a catalog/index layer, and a dataset cache are not implemented and remain optional until measured dataset size justifies them.
+The local MVP is implemented: `data-collector collect` writes training rows, row-aligned metadata, and a JSON manifest; `convert` writes Parquet; `split` emits grouped chronological partitions; `register`/`catalog`/`verify-registry` index and re-check datasets. Dataset manifests include row counts, source revision, toolchain, and file SHA-256. A dataset cache remains unneeded because checkpoint parts persist labels.
 
 ## Implementation Record
 
-- Local collection writes to a caller-selected CSV path (default `data/raw/random_play.csv`); row-aligned metadata, checkpoint parts, and JSON manifest are emitted alongside. `split` writes chronological game-level CSV partitions. No storage catalog, managed index, or Parquet writer exists.
+- Local collection writes to a caller-selected path (default `data/raw/random_play.csv`); row-aligned metadata, checkpoint parts, and JSON manifest are emitted alongside; `--also-parquet` adds Parquet copies. `split` writes chronological game-level CSV partitions.
+- Catalog: `registry::catalog` / `data-collector catalog` (unit test `registers_idempotently_is_content_addressed_and_detects_tampering`; smoke `reports/data_pipeline_smokes/2026-10-07/` registers three datasets and lists them).
+- No tiered storage, managed archive, or cache layer exists, by design (see the MVP note above).
 
 ---
 
@@ -185,7 +187,7 @@ The local CSV MVP is implemented: `data-collector collect` writes training rows,
 
 ## Open questions
 
-- Storage outputs are local and can be removed by the user; the project does not currently commit or synchronize generated data. Preserve manifests and hashes with any retained experiment.
+- Storage outputs are local and can be removed by the user; the project does not commit or synchronize generated data, and the registry records paths and hashes but never copies bytes. Retain the registered files alongside their entries.
 
 ## Later
 

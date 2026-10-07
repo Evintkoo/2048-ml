@@ -3,6 +3,7 @@
 use crate::{
     data_pipeline::{self, csv_header},
     game_engine::{self, TrainingSample},
+    policy::ModelPolicy,
     seeds::SeedManager,
 };
 use indicatif::ProgressBar;
@@ -17,6 +18,18 @@ use std::{
 
 const CHECKPOINT_SCHEMA_VERSION: u32 = 2;
 
+/// Where trajectory moves come from. Labels are always rollout labels, so
+/// the source only determines which states are visited.
+#[derive(Clone, Debug, Default, Deserialize, PartialEq, Serialize)]
+#[serde(tag = "type", rename_all = "snake_case")]
+pub enum CollectionSource {
+    /// Uniformly random legal moves (the original collector).
+    #[default]
+    Random,
+    /// A saved fitted AutoML policy with epsilon-random exploration.
+    Policy { model_path: PathBuf, epsilon: f64 },
+}
+
 #[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
 pub struct CollectionConfig {
     pub n_games: usize,
@@ -24,6 +37,42 @@ pub struct CollectionConfig {
     pub rollouts_per_valid_action: usize,
     pub threads: usize,
     pub checkpoint_every: usize,
+    /// Absent in pre-policy checkpoints, which were all random-play runs.
+    #[serde(default)]
+    pub source: CollectionSource,
+}
+
+/// Chronological 70/15/15 game-ID assignment, fixed from `n_games` alone
+/// before any trajectory is generated or labeled. Game IDs are collection
+/// order, so ID ranges are the chronological partition.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub struct SplitAssignment {
+    pub train_end: usize,
+    pub validation_end: usize,
+    pub n_games: usize,
+}
+
+impl SplitAssignment {
+    /// `None` for fewer than three games (no valid three-way split).
+    pub fn for_games(n_games: usize) -> Option<Self> {
+        data_pipeline::split_boundaries(n_games)
+            .ok()
+            .map(|(train_end, validation_end)| Self {
+                train_end,
+                validation_end,
+                n_games,
+            })
+    }
+
+    pub fn split_of(&self, game_id: usize) -> &'static str {
+        if game_id < self.train_end {
+            "train"
+        } else if game_id < self.validation_end {
+            "validation"
+        } else {
+            "test"
+        }
+    }
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize)]
@@ -52,6 +101,10 @@ pub struct CollectionSummary {
     pub rollouts_evaluated: usize,
     pub elapsed_seconds: f64,
     pub resumed: bool,
+    /// Rollouts already stored in checkpoint parts when this run started
+    /// (the persistent label cache); these were not recomputed.
+    pub rollouts_reused: usize,
+    pub rollouts_computed: usize,
     pub checkpoint_dir: PathBuf,
 }
 
@@ -71,6 +124,18 @@ pub fn collect(
         config.checkpoint_every > 0,
         "checkpoint_every must be greater than zero"
     );
+    if let CollectionSource::Policy {
+        model_path,
+        epsilon,
+    } = &config.source
+    {
+        game_engine::validate_epsilon(*epsilon)?;
+        anyhow::ensure!(
+            model_path.is_file(),
+            "policy model {} does not exist",
+            model_path.display()
+        );
+    }
 
     let checkpoint_path = checkpoint_dir.join("checkpoint.json");
     let (mut checkpoint, is_new) = if resume {
@@ -113,6 +178,7 @@ pub fn collect(
         write_checkpoint(&checkpoint_path, &checkpoint)?;
     }
     progress.set_position(checkpoint.next_game_id as u64);
+    let rollouts_reused = checkpoint.rollouts_evaluated;
     let labeler = game_engine::RolloutLabeler {
         n_rollouts: config.rollouts_per_valid_action,
         ..Default::default()
@@ -128,16 +194,30 @@ pub fn collect(
             .saturating_add(config.checkpoint_every)
             .min(config.n_games);
         let batch_started = Instant::now();
+        // Phase 1: trajectories only. The split of every game ID was fixed
+        // from `n_games` before this point and labeling cannot depend on it.
         let games = pool.install(|| {
             (first..end)
                 .into_par_iter()
-                .map(|game_id| {
-                    let mut game = game_engine::collect_random_game(
-                        game_id as u64,
-                        seeds.game_seed(game_id as u64),
-                        0.1,
-                        1000,
-                    );
+                .map_init(
+                    || load_policy(&config.source),
+                    |policy, game_id| {
+                        collect_game(
+                            config,
+                            policy,
+                            game_id as u64,
+                            seeds.game_seed(game_id as u64),
+                        )
+                    },
+                )
+                .collect::<Result<Vec<_>, _>>()
+        })?;
+        // Phase 2: rollout labels, a pure function of each game's own boards
+        // and (seed, game_id, move_index, rollout config).
+        let games = pool.install(|| {
+            games
+                .into_par_iter()
+                .map(|mut game| {
                     game_engine::relabel_game(&mut game, &labeler, seeds.data_sampling_seed())?;
                     progress.inc(1);
                     Ok::<_, game_engine::GameError>(game)
@@ -177,8 +257,46 @@ pub fn collect(
         rollouts_evaluated: checkpoint.rollouts_evaluated,
         elapsed_seconds: checkpoint.elapsed_seconds,
         resumed: resume,
+        rollouts_reused,
+        rollouts_computed: checkpoint.rollouts_evaluated - rollouts_reused,
         checkpoint_dir: checkpoint_dir.to_owned(),
     })
+}
+
+/// One policy instance per Rayon worker (the inference engine is not shared
+/// across threads); `None` for random play.
+fn load_policy(source: &CollectionSource) -> Result<Option<ModelPolicy>, String> {
+    match source {
+        CollectionSource::Random => Ok(None),
+        CollectionSource::Policy { model_path, .. } => ModelPolicy::load(
+            model_path
+                .to_str()
+                .ok_or("policy model path is not valid UTF-8")?,
+        )
+        .map(Some)
+        .map_err(|error| error.to_string()),
+    }
+}
+
+fn collect_game(
+    config: &CollectionConfig,
+    policy: &Result<Option<ModelPolicy>, String>,
+    game_id: u64,
+    seed: u64,
+) -> Result<game_engine::RecordedGame, game_engine::GameError> {
+    let loaded = policy
+        .as_ref()
+        .map_err(|error| game_engine::GameError::ModelInference(error.clone()))?;
+    match (&config.source, loaded) {
+        (CollectionSource::Policy { epsilon, .. }, Some(model)) => {
+            game_engine::collect_policy_game(game_id, seed, 0.1, 1000, *epsilon, |board| {
+                model
+                    .select_move(board)
+                    .map_err(|error| game_engine::GameError::ModelInference(error.to_string()))
+            })
+        }
+        _ => Ok(game_engine::collect_random_game(game_id, seed, 0.1, 1000)),
+    }
 }
 
 pub fn assemble(
@@ -296,6 +414,7 @@ mod tests {
             rollouts_per_valid_action: 1,
             threads: 2,
             checkpoint_every: 1,
+            source: CollectionSource::Random,
         };
         collect(&first_config, &checkpoint_dir, false, &progress).unwrap();
 
@@ -333,5 +452,132 @@ mod tests {
         };
         assert!(collect(&mismatch, &checkpoint_dir, true, &progress).is_err());
         fs::remove_dir_all(root).unwrap();
+    }
+
+    fn config(n_games: usize, source: CollectionSource, threads: usize) -> CollectionConfig {
+        CollectionConfig {
+            n_games,
+            seed: 31,
+            rollouts_per_valid_action: 1,
+            threads,
+            checkpoint_every: 2,
+            source,
+        }
+    }
+
+    fn run(config: &CollectionConfig, dir: &Path, name: &str) -> (PathBuf, PathBuf) {
+        let checkpoint = dir.join(format!("{name}.checkpoint"));
+        collect(config, &checkpoint, false, &ProgressBar::hidden()).unwrap();
+        let (csv, metadata) = (
+            dir.join(format!("{name}.csv")),
+            dir.join(format!("{name}.metadata.csv")),
+        );
+        assemble(&checkpoint, &csv, &metadata).unwrap();
+        (csv, metadata)
+    }
+
+    fn fitted_policy(dir: &Path) -> PathBuf {
+        let samples: Vec<TrainingSample> = (0..8)
+            .flat_map(|id| game_engine::collect_random_game(id, 500 + id, 0.1, 80).samples)
+            .collect();
+        let csv = dir.join("fit.csv");
+        data_pipeline::write_samples_csv(&csv, &samples).unwrap();
+        let frame = automl::cli::load_data(&csv).unwrap();
+        let mut engine =
+            automl::training::TrainEngine::new(crate::training::policy_training_config(
+                automl::training::ModelType::RandomForest,
+                1,
+                8,
+                4,
+            ));
+        engine.fit(&frame).unwrap();
+        let model = dir.join("policy.json");
+        engine.save(model.to_str().unwrap()).unwrap();
+        model
+    }
+
+    #[test]
+    fn labels_depend_only_on_each_games_own_boards_and_split_is_fixed_up_front() {
+        let dir = tempfile::tempdir().unwrap();
+        let (csv, metadata) = run(&config(6, CollectionSource::Random, 2), dir.path(), "all");
+        let all = data_pipeline::read_samples_csv(&csv, &metadata).unwrap();
+
+        // Re-derive game 4 alone: generate it and label it with no other game
+        // present. Its rows must equal that game's rows in the 6-game run.
+        let seeds = SeedManager::new(31);
+        let mut alone = game_engine::collect_random_game(4, seeds.game_seed(4), 0.1, 1000);
+        let labeler = game_engine::RolloutLabeler {
+            n_rollouts: 1,
+            ..Default::default()
+        };
+        game_engine::relabel_game(&mut alone, &labeler, seeds.data_sampling_seed()).unwrap();
+        let in_run: Vec<_> = all.iter().filter(|s| s.game_id == 4).cloned().collect();
+        assert_eq!(alone.samples, in_run);
+
+        let assignment = SplitAssignment::for_games(6).unwrap();
+        let splits: Vec<_> = (0..6).map(|id| assignment.split_of(id)).collect();
+        assert_eq!(
+            splits,
+            ["train", "train", "train", "train", "validation", "test"]
+        );
+        // The standalone splitter partitions the collected data identically.
+        let split = data_pipeline::chronological_game_split(&all).unwrap();
+        assert_eq!(split.train_games, [0, 1, 2, 3]);
+        assert_eq!(split.validation_games, [4]);
+        assert_eq!(split.test_games, [5]);
+        assert!(SplitAssignment::for_games(2).is_none());
+    }
+
+    #[test]
+    fn policy_source_collects_deterministic_legal_rollout_labeled_games() {
+        let dir = tempfile::tempdir().unwrap();
+        let model = fitted_policy(dir.path());
+        let source = CollectionSource::Policy {
+            model_path: model.clone(),
+            epsilon: 0.2,
+        };
+        let (csv_1, meta_1) = run(&config(3, source.clone(), 1), dir.path(), "p1");
+        let (csv_2, meta_2) = run(&config(3, source.clone(), 2), dir.path(), "p2");
+        // Thread count never changes the collected bytes.
+        assert_eq!(fs::read(&csv_1).unwrap(), fs::read(&csv_2).unwrap());
+        assert_eq!(fs::read(&meta_1).unwrap(), fs::read(&meta_2).unwrap());
+
+        let rows = data_pipeline::read_samples_csv(&csv_1, &meta_1).unwrap();
+        assert_eq!(data_pipeline::validate_csv(&csv_1).unwrap(), rows.len());
+        // Rollout labels are legal on the recovered boards (cleaning keeps all).
+        let (clean, report) =
+            crate::cleaning::clean_samples(&rows, crate::cleaning::CleaningConfig::default());
+        assert_eq!(clean.len(), rows.len(), "{report:?}");
+
+        // The policy source visits different states than random play.
+        let (random_csv, _) = run(&config(3, CollectionSource::Random, 1), dir.path(), "r");
+        assert_ne!(fs::read(&csv_1).unwrap(), fs::read(random_csv).unwrap());
+
+        // Invalid sources fail before any work is done.
+        for bad in [
+            CollectionSource::Policy {
+                model_path: model,
+                epsilon: 1.5,
+            },
+            CollectionSource::Policy {
+                model_path: dir.path().join("missing.json"),
+                epsilon: 0.1,
+            },
+        ] {
+            let result = collect(
+                &config(2, bad, 1),
+                &dir.path().join("bad.checkpoint"),
+                false,
+                &ProgressBar::hidden(),
+            );
+            assert!(result.is_err());
+        }
+    }
+
+    #[test]
+    fn pre_policy_checkpoints_deserialize_as_random_play() {
+        let json = r#"{"n_games":2,"seed":1,"rollouts_per_valid_action":1,"threads":1,"checkpoint_every":1}"#;
+        let config: CollectionConfig = serde_json::from_str(json).unwrap();
+        assert_eq!(config.source, CollectionSource::Random);
     }
 }

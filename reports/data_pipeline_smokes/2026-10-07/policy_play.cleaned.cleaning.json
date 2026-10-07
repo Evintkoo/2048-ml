@@ -1,0 +1,19 @@
+{
+  "created_utc": "2026-10-07T11:55:13.013104+00:00",
+  "input": "reports/data_pipeline_smokes/2026-10-07/policy_play.csv",
+  "input_sha256": "d0da960e59a88a77e8eba51e68f7a1300424c5d0d3190ee2834651575ea38843",
+  "legality_checked": true,
+  "output": "reports/data_pipeline_smokes/2026-10-07/policy_play.cleaned.csv",
+  "output_sha256": "d0da960e59a88a77e8eba51e68f7a1300424c5d0d3190ee2834651575ea38843",
+  "policy": "remove invalid rows and exact (game_id, move_index, row) duplicates only; board-state duplicates and all scores are kept",
+  "report": {
+    "conflicting_key_rows_kept": 0,
+    "exact_duplicate_rows_removed": 0,
+    "illegal_action_rows_removed": 0,
+    "invalid_rows_removed": 0,
+    "rows_in": 493,
+    "rows_out": 493,
+    "score_mismatch_rows_removed": 0,
+    "undecodable_board_rows_removed": 0
+  }
+}

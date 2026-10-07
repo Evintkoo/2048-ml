@@ -1,6 +1,6 @@
 # Plan 03 — Random Play Data: the repository status is explicit and evidence based
 
-> **Status: PARTIAL (2026-09-30).** Random legal-action collection and rollout relabeling are implemented; 125 games are retained as bounded throughput pilots, but no scale corpus size has been approved.
+> **Status: PARTIAL (2026-10-07).** Random legal-action collection, rollout relabeling with a fixed post-split protocol, and checkpointing are implemented and verified on bounded pilots; the 20,000-game scale corpus is pending its run.
 
 **Goal:** State the current implementation and evidence boundary for random play data.
 **Builds on:** [00](../../00-scope-and-traceability.md) — the project is supervised 4×4 2048 policy learning, and framework evaluation is a separate research track.
@@ -35,13 +35,8 @@ CSV `06-Data/03-Storage/random_play.csv` — 18 cols `grid_0..score_normalized,a
 
 ## Implementation Record
 
-- The CLI implements uniform valid-action random play and rollout relabeling, with deterministic per-game seeds, checkpoint/resume, group metadata, and manifest output. Game count and output path are configurable.
-- No canonical scale corpus has been approved or created. The retained 125-game pilot series projects about 214.09 hours for 20k games by linear extrapolation, with high uncertainty; a declared budget is needed. See the retained run documentation under `reports/collection_pilots/`.
-
-- Volumes: `01-data-collection-strategy.md §4`
-- Labeling: `01-data-collection-strategy.md §8.3`
-- Schema: `02-Format/01-data-schema.md`
-- Normalization: `DataPreprocessor` fit on train only (`04-Preprocessing/03-data-normalization.md`)
+- The CLI implements uniform valid-action random play and rollout relabeling, with deterministic per-game seeds (from `--seed` or `--seed-file`), checkpoint/resume, group metadata, and manifest output. Game count and output path are configurable. Trajectory generation and labeling are now separate phases under a split assignment fixed from `n_games` (ticket 076); the refactor onto the shared `collect_game_with` reproduces the retained 2026-09-27 seed-90728 digests byte for byte.
+- No canonical scale corpus has been approved or finished in this repository. The owner is collecting 20,000 games (seed 5000000, 100 rollouts) at `data/raw/corpus-20k-2026-10-07/training.csv`; its evidence is pending that run. The retained 125-game pilot series projects about 214.09 hours for 20k games by linear extrapolation, with high uncertainty. See `reports/collection_pilots/`.
 
 ---
 
@@ -58,7 +53,7 @@ CSV `06-Data/03-Storage/random_play.csv` — 18 cols `grid_0..score_normalized,a
 
 ## Open questions
 
-- Run the target corpus after setting a compute budget; preserve its checkpoint, CSV, metadata, manifest, seeds, and source revision.
+- After the owner's 20,000-game run finishes, verify its manifest with `data-collector register --manifest`, clean it, and preserve its checkpoint, CSV, metadata, manifest, seeds, and source revision.
 
 ## Later
 

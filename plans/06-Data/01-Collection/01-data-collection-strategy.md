@@ -1,6 +1,6 @@
 # Plan 01 — Data Collection Strategy: the repository status is explicit and evidence based
 
-> **Status: PARTIAL (2026-09-30).** Checkpointed random-play collection and rollout relabeling exist; 125-game bounded pilots are retained, while self-play, canonical corpus, post-split relabeling, and cache remain pending.
+> **Status: PARTIAL (2026-10-07).** Random and policy-trajectory collectors, rollout relabeling with a resolved post-split protocol, and checkpoint-backed label reuse are implemented; the 20,000-game corpus and its class/action distribution report are pending.
 
 **Goal:** State the current implementation and evidence boundary for data collection strategy.
 **Builds on:** [00](../../00-scope-and-traceability.md) — the project is supervised 4×4 2048 policy learning, and framework evaluation is a separate research track.
@@ -9,7 +9,7 @@
 
 ## Decision and evidence
 
-**The random collection path is implemented with corpus and protocol gaps.** The CLI records random trajectories, relabels each state using seeded rollouts, and writes checkpointed CSV, metadata, and manifest. Bounded pilots now cover 125 games, 13,552 rows, and 4,763,400 rollout evaluations across three seed ranges on one host. There is no separate configurable self-play source or persistent label cache; relabeling currently occurs before any train/test split.
+**Both collectors are implemented; the scale corpus is pending.** The CLI records random or fitted-policy trajectories, relabels each state using seeded rollouts, and writes checkpointed CSV, metadata, and manifest. Bounded pilots cover 125 games, 13,552 rows, and 4,763,400 rollout evaluations across three seed ranges on one host. The labeling protocol is resolved: the chronological 70/15/15 game-ID assignment is fixed from `n_games` before any trajectory is generated or labeled (recorded in the manifest), and labels are a pure function of one game's own boards and `(seed, game_id, move_index, rollout config)`, so no label depends on another split. Persistent label reuse is provided by the checkpoint parts, which `--resume` reuses.
 
 ## 1. Purpose
 
@@ -21,15 +21,15 @@ Two proposed supervised sources (no HumanPlay — out of scope) would feed the c
 
 | Source | Plan file | Proposed target | Current status |
 |--------|------|-------|------|
-| Policy trajectories | `02-self-play-data.md` | To be declared | No dedicated collector/corpus yet |
+| Policy trajectories | `02-self-play-data.md` | To be declared | Collector implemented (`--policy-model`); corpus not collected |
 | Random play | `03-random-play-data.md` | To be declared | Collector implemented; proposed corpus not collected |
 | Heuristic play | Benchmark-only | 0 training games | Separate rule-based baseline |
 
-The implemented random source produces `(state_features[17], action: u8)` rows after `RolloutLabeler` relabeling (default 100 simulations per valid action). Self-play generation is not implemented. Tile spawn is stochastic 90% `2` / 10% `4` per move.
+The implemented random source produces `(state_features[17], action: u8)` rows after `RolloutLabeler` relabeling (default 100 simulations per valid action). Policy-trajectory generation is implemented separately (ticket 077). Tile spawn is stochastic 90% `2` / 10% `4` per move.
 
 ## 3. Collection Pipeline
 
-Configure → collect seeded random trajectories → rollout-relabel actions → checkpoint CSV and metadata parts → assemble, validate, and write manifest. The collector does not currently split first or cache labels.
+Configure → collect seeded random trajectories → rollout-relabel actions → checkpoint CSV and metadata parts → assemble, validate, and write manifest. The split assignment is fixed from `n_games` before generation and labeling; labels persist in checkpoint parts (see §8.3).
 
 ## 4. Collection Volume
 
@@ -96,7 +96,7 @@ The action taken at turn t by the agent is NOT the training label. **There is no
 3. Derive each rollout seed with wrapping additions: `base_seed + game_id * 1_000_000 + move_idx * 1_000 + action_id + rollout_id * 4`
 4. The action with the highest average final score becomes the label; ties follow the fixed `Direction::ALL` order
 
-The design proposal calls for labels after game-level train/validation/test assignment and a cache keyed by `(dataset_version, game_id, move_idx, base_seed)`. Current collection relabels before splitting and has no persistent cache. A future implementation should report total states, rollouts, wall time, and cache behavior.
+**Resolved protocol.** The game-level train/validation/test assignment (`data_pipeline::split_boundaries`, ID ranges over collection order) is computed from `n_games` alone before any trajectory is generated, and the collector runs in two phases: generate trajectories, then label. A label is a pure function of one game's own boards and `(base_seed, game_id, move_index, rollout config)`, so labeling after the split cannot differ from labeling before it and no information crosses splits (test `labels_depend_only_on_each_games_own_boards_and_split_is_fixed_up_front` re-derives a game alone and matches its rows in the full run). The proposed `(dataset_version, game_id, move_idx, base_seed)` cache is replaced by the checkpoint parts, whose configuration is verified on `--resume`; the manifest reports `label_cache.rollouts_reused` and `rollouts_computed` alongside total states, rollouts, and wall time.
 
 ```rust
 let labeler = RolloutLabeler {
@@ -201,8 +201,8 @@ Files in `06-Data/01-Collection/`: `01-data-collection-strategy.md` (this hub), 
 
 ## Implementation Record
 
-- Random trajectories are rollout-relabeled through a seeded, fixed-thread, checkpointed command. It writes validated training CSV, aligned provenance sidecar, and hash-bearing manifest.
-- The proposed 15k single-policy plus 5k random corpus, post-split label cache, and class/action distribution report have not been produced. The collector labels before splitting and has no persistent cache. This affects the evaluation/data protocol and must be decided before calling a generated corpus canonical.
+- Random and fitted-policy trajectories are rollout-relabeled through a seeded, fixed-thread, checkpointed command. It writes validated training CSV (and optionally Parquet), aligned provenance sidecar, and a hash-bearing manifest with the split assignment, labeling protocol, label-cache counts, source, and seed-file/toolchain provenance. Evidence: `reports/data_pipeline_smokes/2026-10-07/` and the tests named above.
+- The proposed 15k single-policy plus 5k random corpus and the class/action distribution report have not been produced. The 20,000-game random corpus is being collected separately (seed 5000000, 100 rollouts, `data/raw/corpus-20k-2026-10-07/`); this ticket stays partial until it is collected, cleaned, and registered.
 
 ---
 
@@ -219,7 +219,7 @@ Files in `06-Data/01-Collection/`: `01-data-collection-strategy.md` (this hub), 
 
 ## Open questions
 
-- The proposed 20,000-game rollout-labeled corpus is unrun. The 125-game pilot series totals 13,552 rows and 4,763,400 rollout evaluations in 4,817.23 seconds; its rough linear projection is about 214.09 hours and is highly uncertain. A declared compute budget is required. Checkpoint/resume exists, but labeling precedes splitting and there is no persistent cache. Resolve the intended post-split protocol before describing a canonical run; see the `reports/collection_pilots/` run READMEs.
+- The proposed 20,000-game rollout-labeled corpus is not yet complete. The 125-game pilot series (13,552 rows, 4,763,400 rollout evaluations in 4,817.23 seconds) projected about 214.09 hours and is highly uncertain. When the owner's run finishes, run `data-collector clean`, `register --manifest`, and `verify-registry`, produce the class/action distribution report, and record the measured runtime.
 
 ## Later
 

@@ -196,6 +196,80 @@ pub fn read_game_ids_csv(path: impl AsRef<Path>) -> Result<Vec<i64>, DataError> 
     Ok(game_ids)
 }
 
+/// Read the training CSV and its row-aligned metadata sidecar back into
+/// samples (features parse losslessly because they are written with 17
+/// fractional digits). Every row is checked with [`validate_sample`].
+pub fn read_samples_csv(
+    training_path: impl AsRef<Path>,
+    metadata_path: impl AsRef<Path>,
+) -> Result<Vec<TrainingSample>, DataError> {
+    validate_csv(training_path.as_ref())?;
+    let bad = |line: usize, message: &str| DataError::InvalidRow {
+        line,
+        message: message.to_string(),
+    };
+    let mut metadata = BufReader::new(fs::File::open(metadata_path)?).lines();
+    if metadata.next().transpose()?.as_deref() != Some("row_index,game_id,move_index,score") {
+        return Err(bad(1, "metadata CSV header mismatch"));
+    }
+    let mut samples = Vec::new();
+    let mut rows = BufReader::new(fs::File::open(training_path)?)
+        .lines()
+        .skip(1);
+    for (offset, row) in rows.by_ref().enumerate() {
+        let line = offset + 2;
+        let row = row?;
+        let fields: Vec<&str> = row.split(',').collect();
+        let meta_line = metadata
+            .next()
+            .transpose()?
+            .ok_or_else(|| bad(line, "metadata has fewer rows than training data"))?;
+        let meta: Vec<&str> = meta_line.split(',').collect();
+        if meta.len() != 4 || meta[0].parse::<usize>().ok() != Some(offset) {
+            return Err(bad(line, "metadata row index is missing or out of order"));
+        }
+        let mut state_features = [0.0; STATE_FEATURES];
+        for (slot, field) in state_features.iter_mut().zip(&fields) {
+            *slot = field
+                .parse()
+                .map_err(|_| bad(line, "feature is not a number"))?;
+        }
+        let number = |text: &str| {
+            text.parse::<u64>()
+                .map_err(|_| bad(line, "metadata value must be u64"))
+        };
+        samples.push(TrainingSample {
+            state_features,
+            action: fields[STATE_FEATURES]
+                .parse()
+                .map_err(|_| bad(line, "action is not an integer"))?,
+            score: number(meta[3])?,
+            game_id: number(meta[1])?,
+            move_index: number(meta[2])?,
+        });
+    }
+    if metadata.next().is_some() {
+        return Err(bad(0, "metadata has more rows than training data"));
+    }
+    Ok(samples)
+}
+
+/// Single source of truth for the chronological 70/15/15 game partition:
+/// returns `(train_end, validation_end)` indices into the sorted unique game
+/// IDs. The splitter command, the trainer's held-out test tail, and the
+/// collector's pre-labeling assignment all call this function.
+pub fn split_boundaries(n_games: usize) -> Result<(usize, usize), DataError> {
+    if n_games < 3 {
+        return Err(DataError::InvalidRow {
+            line: 0,
+            message: "at least 3 distinct games are required for train/validation/test".to_string(),
+        });
+    }
+    let train_end = (n_games * 70 / 100).max(1).min(n_games - 2);
+    let validation_count = (n_games * 15 / 100).max(1).min(n_games - train_end - 1);
+    Ok((train_end, train_end + validation_count))
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct GameDataSplit {
     pub train_indices: Vec<usize>,
@@ -212,17 +286,7 @@ pub fn chronological_game_split(samples: &[TrainingSample]) -> Result<GameDataSp
     let mut games: Vec<u64> = samples.iter().map(|sample| sample.game_id).collect();
     games.sort_unstable();
     games.dedup();
-    if games.len() < 3 {
-        return Err(DataError::InvalidRow {
-            line: 0,
-            message: "at least 3 distinct games are required for train/validation/test".to_string(),
-        });
-    }
-    let train_end = (games.len() * 70 / 100).max(1).min(games.len() - 2);
-    let validation_count = (games.len() * 15 / 100)
-        .max(1)
-        .min(games.len() - train_end - 1);
-    let validation_end = train_end + validation_count;
+    let (train_end, validation_end) = split_boundaries(games.len())?;
     let train_games = games[..train_end].to_vec();
     let validation_games = games[train_end..validation_end].to_vec();
     let test_games = games[validation_end..].to_vec();
@@ -304,20 +368,7 @@ pub fn split_csv_by_game(
     let mut unique_games = game_ids.clone();
     unique_games.sort_unstable();
     unique_games.dedup();
-    if unique_games.len() < 3 {
-        return Err(DataError::InvalidRow {
-            line: 0,
-            message: "at least three games are required for a train/validation/test split"
-                .to_string(),
-        });
-    }
-    let train_end = (unique_games.len() * 70 / 100)
-        .max(1)
-        .min(unique_games.len() - 2);
-    let validation_count = (unique_games.len() * 15 / 100)
-        .max(1)
-        .min(unique_games.len() - train_end - 1);
-    let validation_end = train_end + validation_count;
+    let (train_end, validation_end) = split_boundaries(unique_games.len())?;
     let train: std::collections::HashSet<u64> = unique_games[..train_end].iter().copied().collect();
     let validation: std::collections::HashSet<u64> = unique_games[train_end..validation_end]
         .iter()
@@ -426,6 +477,47 @@ mod tests {
             .train_indices
             .iter()
             .all(|&i| split.train_games.contains(&samples[i].game_id)));
+    }
+
+    #[test]
+    fn trainer_test_tail_equals_standalone_splitter_test_partition() {
+        // `train` (without --development-fraction) holds out the games after
+        // `split_boundaries(n).1`; the splitter must assign exactly those to test.
+        for n_games in 3..40_u64 {
+            let samples: Vec<_> = (0..n_games)
+                .flat_map(|game_id| collect_random_game(game_id, 7 + game_id, 0.1, 1).samples)
+                .collect();
+            let (train_end, validation_end) = split_boundaries(n_games as usize).unwrap();
+            let split = chronological_game_split(&samples).unwrap();
+            let expected_test: Vec<u64> = (validation_end as u64..n_games).collect();
+            assert_eq!(split.test_games, expected_test, "n={n_games}");
+            assert_eq!(split.train_games.len(), train_end);
+            assert!(!split.validation_games.is_empty() && !split.test_games.is_empty());
+        }
+        assert!(split_boundaries(2).is_err());
+    }
+
+    #[test]
+    fn model_input_is_exactly_the_canonical_seventeen_values() {
+        // Plan 00: 16 cells + normalized score; no heuristic, history, or
+        // move-count columns may enter the training table.
+        assert_eq!(STATE_FEATURES, 17);
+        assert!(FEATURE_NAMES[..16]
+            .iter()
+            .enumerate()
+            .all(|(i, name)| *name == format!("grid_{i}")));
+        assert_eq!(FEATURE_NAMES[16], "score_normalized");
+        assert_eq!(csv_header().split(',').count(), 18);
+        for heuristic in [
+            "empty_fraction",
+            "monotonicity",
+            "smoothness",
+            "merges_fraction",
+            "corner_max",
+            "move_count",
+        ] {
+            assert!(!csv_header().contains(heuristic));
+        }
     }
 
     #[test]

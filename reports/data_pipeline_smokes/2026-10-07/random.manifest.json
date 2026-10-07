@@ -1,0 +1,71 @@
+{
+  "automl_commit": "82d848323eed5e2af86d046d529916c448f2442c",
+  "checkpoint_dir": "reports/data_pipeline_smokes/2026-10-07/random.checkpoint",
+  "checkpoint_every_games": 2,
+  "collection_source": {
+    "type": "random"
+  },
+  "created_utc": "2026-10-07T11:54:58.294655+00:00",
+  "data_sampling_seed": 90731,
+  "dataset_schema": "2048-action-policy-v2",
+  "elapsed_seconds": 17.263049332999998,
+  "game_seeds": {
+    "derivation": "SeedManager::game_seed(game_id) = global_seed.wrapping_add(game_id)",
+    "first": 90728,
+    "last": 90732
+  },
+  "games": 5,
+  "global_seed": 90728,
+  "label_cache": {
+    "kind": "checkpoint parts keyed by the checkpoint-verified collection configuration",
+    "rollouts_computed": 4738,
+    "rollouts_reused": 0
+  },
+  "label_cache_hits": 0,
+  "label_cache_misses": 4738,
+  "labeling": "rollout_mean_final_score_argmax",
+  "labeling_protocol": "post-split: the chronological 70/15/15 game-ID assignment is fixed from n_games before any trajectory is generated or labeled; labels are a pure function of one game's own boards and (seed, game_id, move_index, rollout config), so no label uses another split's data",
+  "labeling_rows_per_second": 38.69536529233297,
+  "metadata_csv": "reports/data_pipeline_smokes/2026-10-07/random.metadata.csv",
+  "metadata_csv_sha256": "a0c51bb4870eff8a64cc53172c6fc46a7b5a8f49a4825e7fee53c88052e45d07",
+  "parquet_metadata": "reports/data_pipeline_smokes/2026-10-07/random.metadata.parquet",
+  "parquet_metadata_sha256": "9a1972828d5581700b36d1783a943b946cd6a330c27de2da122fa9f525ed6d1e",
+  "parquet_training": "reports/data_pipeline_smokes/2026-10-07/random.parquet",
+  "parquet_training_sha256": "5b6fb8deb0e97b6e6d2d7acf9f43519de6e703d42eb11183c9a4fc2de5edec75",
+  "policy_model_sha256": null,
+  "project_version": "0.1.0",
+  "resumed": false,
+  "rollouts_evaluated": 4738,
+  "rollouts_per_valid_action": 2,
+  "seed_file": {
+    "path": "reports/data_pipeline_smokes/2026-10-07/seed.json",
+    "sha256": "beb84fc26635cd1acafd441d549f4a52fa37c47e17faa8e00f879f74550eecb7"
+  },
+  "source_revision": "c03e74816de9ea7694d607baef5453f45d774613",
+  "spawn_probability_for_four": 0.1,
+  "split_assignment": {
+    "ranges": "half-open [start, end)",
+    "rule": "data_pipeline::split_boundaries over chronological game IDs",
+    "test_game_ids": [
+      4,
+      5
+    ],
+    "train_game_ids": [
+      0,
+      3
+    ],
+    "validation_game_ids": [
+      3,
+      4
+    ]
+  },
+  "states_collected": 668,
+  "threads": 1,
+  "toolchain": {
+    "cargo_lock_sha256": "2b9a1c826fc6065714fcb9a0e7dc953f482bb7ad2cfe159e92ac30eb18530cac",
+    "rustc": "rustc 1.96.1 (31fca3adb 2026-06-26)"
+  },
+  "training_csv": "reports/data_pipeline_smokes/2026-10-07/random.csv",
+  "training_csv_sha256": "63be237757d654a49c97d0784e44841e4e8e57baed03462f468dbc3e23989e9d",
+  "training_rows": 668
+}

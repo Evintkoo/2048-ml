@@ -1,6 +1,6 @@
 # Plan 01 — Data Schema: the repository status is explicit and evidence based
 
-> **Status: PARTIAL (2026-09-30).** Versioned CSV columns and sidecar are validated in 125-game pilot artifacts; Parquet is unsupported.
+> **Status: COMPLETE (2026-10-07).** The canonical 17-value schema and its row-aligned sidecar are implemented in CSV and Parquet; both validate and round-trip bit-exactly, and label legality is rechecked from the board recovered from the features.
 
 **Goal:** State the current implementation and evidence boundary for data schema.
 **Builds on:** [00](../../00-scope-and-traceability.md) — the project is supervised 4×4 2048 policy learning, and framework evaluation is a separate research track.
@@ -9,7 +9,7 @@
 
 ## Decision and evidence
 
-**The v2 CSV schema is implemented.** The training CSV has 17 features and integer `action`; game/move/raw-score provenance is written to an aligned sidecar. Validation checks the exact header, width, finite/nonnegative features, and action range. Values above one are valid. Parquet is unsupported.
+**The v2 schema is implemented in two interchangeable formats.** The training table has 17 `Float64` features and an integer `action`; game/move/raw-score provenance is in an aligned sidecar. Validation checks the exact header/column names and types, width, finite/nonnegative features, and action range (values above one are valid). CSV is the default; Parquet (`*.parquet`, `src/parquet_io.rs`) stores `grid_0..grid_15,score_normalized` as `Float64`, `action` as `UInt8`, and the sidecar `row_index,game_id,move_index,score` as `UInt64`.
 
 ## 1. Purpose
 
@@ -154,7 +154,7 @@ The automl framework consumes data in CSV format. The following defines the exac
 
 Supported formats for training data:
 - **CSV** (`.csv`) — Primary format for automl ingestion
-- Parquet — not implemented in the root data pipeline
+- **Parquet** (`.parquet`) — same 18 columns with typed dtypes (`Float64` features, `UInt8` action); sidecar in a second Parquet file. `data-collector validate/convert/clean/register`, `collect --also-parquet`, and `train` accept either format by extension.
 
 ### 8.3 Example Row
 
@@ -198,16 +198,13 @@ Game 2:
 
 ## 9. Next Steps
 
-The canonical CSV schema and its validator are implemented and used by the root
-collector/trainer. Parquet is not a required format in the current pipeline.
-Only add a board-bearing audit format if action-legality revalidation becomes a
-specific requirement; the compact training schema intentionally omits boards
-and retains row-aligned provenance separately.
+The canonical schema, both serializations, and the validators are implemented and used by the root collector/trainer. A separate board-bearing audit format is not needed: each grid feature is `tile / 32768`, so `cleaning::decode_board` recovers the exact board from a canonical row and `data-collector clean` rechecks that the label is a legal move and that `score_normalized` matches the sidecar score.
 
 ## Implementation Record
 
-- Exact 17-feature plus integer-action CSV schema is implemented, with separate score/game/move metadata. Validation rejects wrong header/width, non-finite or negative features, and invalid action IDs. The retained 125-game collection series uses the same schema; manifests and checkpoint artifacts preserve source provenance and digests.
-- Parquet is not implemented. CSV labels are not rechecked for legality against source boards because boards are not in the canonical training table. Features above one are accepted when tiles exceed 32768 or scores exceed 1,000,000.
+- Exact 17-feature plus integer-action schema in CSV and Parquet, with separate score/game/move metadata. Validation rejects wrong header/columns, wrong Parquet dtypes or nulls, wrong width, non-finite or negative features, and invalid action IDs. Features above one are accepted when tiles exceed 32768 or scores exceed 1,000,000.
+- Evidence: unit tests `parquet_and_csv_round_trip_bit_exactly` (CSV and Parquet reproduce identical samples, including a 65536 tile and a 2,000,000 score, and CSV to Parquet to CSV reproduces identical bytes) and `parquet_validation_rejects_schema_and_value_violations`; end-to-end smoke in `reports/data_pipeline_smokes/2026-10-07/` (668-row collection exported to Parquet, validated, converted back byte-identical, registered).
+- Legality of labels is checked from the recovered board by `data-collector clean` (see ticket 087); no separate audit table is required.
 
 ---
 
@@ -224,7 +221,7 @@ and retains row-aligned provenance separately.
 
 ## Open questions
 
-- If action legality must be revalidated during ingestion, add a board-bearing audit format separately from canonical training features.
+- None blocking. Training reads either format through `automl::cli::load_data`; large-scale read/write cost of the 20,000-game corpus is unmeasured until that run finishes.
 
 ## Later
 

@@ -1,6 +1,6 @@
 # Plan 01 — Data Cleaning: the repository status is explicit and evidence based
 
-> **Status: PARTIAL (2026-09-30).** CSV validation covers the retained pilot files; cleaning, exact-duplicate removal, and board-dependent action legality checks are not implemented.
+> **Status: COMPLETE (2026-10-07).** `data-collector clean` removes invalid rows and exact duplicate rows and rechecks label legality and score consistency on the board recovered from the canonical features; it never filters by score.
 
 **Goal:** State the current implementation and evidence boundary for data cleaning.
 **Builds on:** [00](../../00-scope-and-traceability.md) — the project is supervised 4×4 2048 policy learning, and framework evaluation is a separate research track.
@@ -9,7 +9,7 @@
 
 ## Decision and evidence
 
-**This plan treats schema validation as implemented and data-cleaning operations as pending.** The preprocess command validates a CSV but does not deduplicate, impute, or remove malformed rows. It cannot validate action legality against the source board. The canonical table omits board snapshots, so legality checking requires a separate audit source.
+**Cleaning and board-dependent validation are implemented.** `data-collector clean` (library: `cleaning::clean_samples`) drops rows that fail the schema checks, rows whose features are not exactly `tile / 32768` of a power-of-two board, rows whose `score_normalized` disagrees with the sidecar score, rows whose label is not a legal move on the recovered board, and exact duplicates of the same `(game_id, move_index)` row. Repeated board states across games are kept, conflicting rows that share a `(game_id, move_index)` key are kept and reported, and no score-based filtering exists. A JSON report with per-reason counts is written beside the output.
 
 ## 1. Purpose
 
@@ -193,13 +193,15 @@ flowchart LR
 
 ## 8. Next Steps
 
-1. Execute data cleaning pipeline
-2. Validate cleaned data
-3. Proceed to feature engineering
+1. Run `data-collector clean` on each collected dataset before registering it.
+2. Keep the cleaning report with the dataset registry entry.
+3. Feature engineering stays out of scope (ticket 088).
 
 ## Implementation Record
 
-- Collection validation checks schema, finite values, ranges, and action IDs; the preprocess CLI validates rather than cleaning/deduplicating. It cannot verify board-dependent action legality from the training CSV alone.
+- `src/cleaning.rs`: `decode_board`, `clean_samples`, `CleaningReport`. Tests: `decode_round_trips_every_collected_board`, `relabeled_collected_rows_are_all_legal_and_unchanged` (real rollout-labeled rows pass untouched), and `removes_illegal_duplicate_and_inconsistent_rows_but_keeps_others` (one row each of illegal action, wrong score, undecodable tile, negative feature, exact duplicate; a conflicting duplicate key and a repeated board in another game are kept; legality can be skipped).
+- Evidence: `reports/data_pipeline_smokes/2026-10-07/` cleaned the 668-row random and 493-row policy-trajectory datasets with zero removals (report JSON files retained), confirming collector output is legal and consistent.
+- Missing-value imputation does not apply: the canonical table has no missing values by construction and a missing or unparsable value is an invalid row.
 
 ---
 
@@ -216,7 +218,7 @@ flowchart LR
 
 ## Open questions
 
-- Implement explicit cleaning only with row provenance preserved. State-dependent legality checks require access to original board states; the canonical model table does not contain them.
+- None blocking. Run `clean` on the 20,000-game corpus after collection and retain the report.
 
 ## Later
 

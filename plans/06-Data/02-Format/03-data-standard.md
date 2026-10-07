@@ -1,6 +1,6 @@
 # Plan 03 — Data Standard: the repository status is explicit and evidence based
 
-> **Status: PARTIAL (2026-09-30).** CSV schema validation and game-group split utilities exist; the training/evaluation lifecycle is not aligned end to end.
+> **Status: PARTIAL (2026-10-07).** The training CLI and the standalone splitter now share one 70/15/15 game partition, and validation accepts CSV and Parquet; confirmatory diagnostics on an adequate game-disjoint corpus remain pending.
 
 **Goal:** State the current implementation and evidence boundary for data standard.
 **Builds on:** [00](../../00-scope-and-traceability.md) — the project is supervised 4×4 2048 policy learning, and framework evaluation is a separate research track.
@@ -9,7 +9,7 @@
 
 ## Decision and evidence
 
-**This plan treats the CSV structural contract and split utility as implemented with limitations.** Validation checks the fixed v2 header, finite/nonnegative values, and action IDs. The standalone split command creates chronological game-disjoint partitions; the training CLI instead uses a configurable chronological test tail and AutoML internal row validation. Values above one are permitted.
+**The structural contract and the split lifecycle are aligned in code.** Validation checks the fixed v2 header, finite/nonnegative values, and action IDs. `data_pipeline::split_boundaries` is the single definition of the chronological 70/15/15 game partition; `data-collector split`, `data-collector collect` (assignment recorded in the manifest before labeling), and `train` all call it. `train` without `--development-fraction` holds out exactly the splitter's test games and uses train plus validation games as the grouped-CV/fitting pool. The legacy `--development-fraction F` flag still works and is recorded as `legacy-development-fraction` in the manifest. The pinned AutoML `fit()` still makes its own seeded row-level validation split (20%); it cannot be disabled or made group-aware without a framework change, so training manifests label it `game_disjoint: false` and do not use it for reported results.
 
 ## 1. Purpose
 
@@ -21,15 +21,16 @@ Canonical header (17 features + action = 18 columns): `grid_0,...,grid_15,score_
 
 ## 3. Quality Contract
 
-- **Validation:** header regex exact match; `NF==18`; `action ∈ {0,1,2,3}` ; features are finite and checked against current per-feature ranges; score feature is index 16 and may exceed one. The validator cannot check source-board legality.
-- **Splits:** chronological game-level 70/15/15 split when selected by the study protocol; keep every `game_id` intact. No dataset volume is canonical. `GroupKFold` is reserved for group-preserving CV inside training and does not enforce chronological order. No fitted preprocessing is currently applied.
+- **Validation:** header regex exact match; `NF==18`; `action ∈ {0,1,2,3}` ; features are finite and checked against current per-feature ranges; score feature is index 16 and may exceed one. Board-dependent legality is rechecked by `data-collector clean` from the board recovered from the features.
+- **Splits:** chronological game-level 70/15/15 split (`data_pipeline::split_boundaries`, shared by the splitter, collector manifest, and trainer); keep every `game_id` intact. No dataset volume is canonical. `GroupKFold` is reserved for group-preserving CV inside training and does not enforce chronological order. No fitted preprocessing is currently applied.
 - **Normalization:** deterministic divisors are used; fitted `StandardScaler` is not in the root training path. Values above one are permitted for large tiles and scores.
 - Versioning: see `03-Storage/02-data-versioning.md`. Storage paths: see `03-Storage/01-dataset-storage.md`.
 
 ## Implementation Record
 
-- The canonical 18-column header, action ID range, finite/nonnegative checks, metadata alignment, and standalone chronological 70/15/15 game split are implemented. The splitter requires at least three games and keeps groups intact.
-- Training uses a chronological test tail then grouped CV on development games; AutoML also applies a seeded row-level validation split. The CLI retains 391-row and 903-row pilot holdout classifier diagnostics, but these do not align the lifecycle with the standalone 70/15/15 splitter. The CSV validator cannot check action legality without board snapshots. Values above one are valid under the canonical encoding.
+- The canonical 18-column header (CSV and Parquet), action ID range, finite/nonnegative checks, metadata alignment, and standalone chronological 70/15/15 game split are implemented. The splitter requires at least three games and keeps groups intact.
+- Lifecycle alignment: unit test `trainer_test_tail_equals_standalone_splitter_test_partition` (for 3 to 39 games the games `train` holds out equal the splitter's test games), and `reports/data_pipeline_smokes/2026-10-07/policy.manifest.json` records `split_protocol: standalone-splitter-70-15-15`, development/held-out game counts, and the AutoML internal validation caveat. Training manifests also record `--seed-file` provenance.
+- Not done: the retained 391-row and 903-row classifier diagnostics predate this alignment (they use `--development-fraction`) and are not an adequate game-disjoint corpus; no new diagnostics were produced.
 
 ---
 
@@ -46,7 +47,7 @@ Canonical header (17 features + action = 18 columns): `grid_0,...,grid_15,score_
 
 ## Open questions
 
-- Align the training command, data split utility, and experiment protocol before reporting final test results. Expand classifier diagnostics to an adequate game-disjoint corpus and retain exact data/metadata digests and split assignments.
+- Re-run the classifier diagnostics under the aligned default protocol on the 20,000-game corpus (collection pending) and retain data/metadata digests and the split assignment from the training and collection manifests. The AutoML internal row-level validation split remains a framework limitation.
 
 ## Later
 

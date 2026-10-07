@@ -428,21 +428,47 @@ pub fn collect_random_game(
     spawn_prob_4: f64,
     max_moves: u64,
 ) -> RecordedGame {
+    collect_game_with(game_id, seed, spawn_prob_4, max_moves, |board, rng| {
+        Ok(random_valid_move(board, rng))
+    })
+    .expect("random legal moves and the configured spawn probability are valid")
+}
+
+fn random_valid_move(board: &RawBoardState, rng: &mut ChaCha8Rng) -> Direction {
+    let valid = board.get_valid_moves();
+    valid[rng.gen_range(0..valid.len())]
+}
+
+/// Record one trajectory whose moves come from `choose`. The closure sees the
+/// pre-move board and the game's seeded RNG (shared with tile spawns) and must
+/// return a legal direction; the recorded `action` is that choice and is
+/// replaced by rollout labels before training use.
+pub fn collect_game_with<F>(
+    game_id: u64,
+    seed: u64,
+    spawn_prob_4: f64,
+    max_moves: u64,
+    mut choose: F,
+) -> Result<RecordedGame, GameError>
+where
+    F: FnMut(&RawBoardState, &mut ChaCha8Rng) -> Result<Direction, GameError>,
+{
     let started_at = Instant::now();
-    let (mut board, mut rng) = RawBoardState::with_seed(seed, spawn_prob_4)
-        .expect("the configured spawn probability must be valid");
+    let (mut board, mut rng) = RawBoardState::with_seed(seed, spawn_prob_4)?;
     let mut samples = Vec::new();
     let mut states = Vec::new();
     let mut score_tracker = ScoreTracker::new(board.score, board.max_tile());
     let mut move_history = Vec::new();
     while !board.is_game_over() && board.move_count < max_moves {
-        let valid = board.get_valid_moves();
-        if valid.is_empty() {
+        if board.get_valid_moves().is_empty() {
             break;
         }
         let state_features = crate::state::BoardStateMl::from_board(&board).0;
         states.push(board);
-        let direction = valid[rng.gen_range(0..valid.len())];
+        let direction = choose(&board, &mut rng)?;
+        if !board.would_change(direction) {
+            return Err(GameError::InvalidPolicyMove(direction));
+        }
         let move_index = board.move_count;
         samples.push(TrainingSample {
             state_features,
@@ -451,17 +477,13 @@ pub fn collect_random_game(
             game_id,
             move_index,
         });
-        let move_result = board
-            .execute_move(direction)
-            .expect("valid board move should fit score");
+        let move_result = board.execute_move(direction)?;
         score_tracker.record_move(&move_result);
         move_history.push(MoveRecord {
             action: direction as u8,
             score_delta: move_result.score_gained,
         });
-        board
-            .spawn_tile(&mut rng, spawn_prob_4)
-            .expect("spawn probability was validated");
+        board.spawn_tile(&mut rng, spawn_prob_4)?;
     }
     board.game_over = board.is_game_over();
     let result = GameResult {
@@ -475,10 +497,43 @@ pub fn collect_random_game(
         win_condition: WinCondition::from_max_tile(board.max_tile()),
         duration_ms: started_at.elapsed().as_millis().min(u64::MAX as u128) as u64,
     };
-    RecordedGame {
+    Ok(RecordedGame {
         result,
         samples,
         states,
+    })
+}
+
+/// Epsilon-greedy policy trajectory: with probability `epsilon` a uniformly
+/// random legal move replaces the policy's choice (exploration). The recorded
+/// action is discarded by rollout relabeling, so epsilon only widens state
+/// coverage; it never changes the label definition.
+pub fn collect_policy_game<P>(
+    game_id: u64,
+    seed: u64,
+    spawn_prob_4: f64,
+    max_moves: u64,
+    epsilon: f64,
+    mut policy: P,
+) -> Result<RecordedGame, GameError>
+where
+    P: FnMut(&RawBoardState) -> Result<Direction, GameError>,
+{
+    validate_epsilon(epsilon)?;
+    collect_game_with(game_id, seed, spawn_prob_4, max_moves, |board, rng| {
+        if epsilon > 0.0 && rng.gen_bool(epsilon) {
+            Ok(random_valid_move(board, rng))
+        } else {
+            policy(board)
+        }
+    })
+}
+
+pub fn validate_epsilon(epsilon: f64) -> Result<(), GameError> {
+    if epsilon.is_finite() && (0.0..=1.0).contains(&epsilon) {
+        Ok(())
+    } else {
+        Err(GameError::InvalidEpsilon)
     }
 }
 
@@ -626,6 +681,8 @@ pub enum GameError {
     InvalidMoveLimit,
     #[error("policy selected invalid move {0:?}")]
     InvalidPolicyMove(Direction),
+    #[error("exploration epsilon must be finite and in [0, 1]")]
+    InvalidEpsilon,
     #[error("model inference failed: {0}")]
     ModelInference(String),
 }
@@ -773,6 +830,59 @@ mod tests {
         let mut grid = [0; 16];
         grid[..4].copy_from_slice(&row);
         RawBoardState::from_grid(grid).unwrap()
+    }
+
+    fn first_valid(board: &RawBoardState) -> Result<Direction, GameError> {
+        Ok(board.get_valid_moves()[0])
+    }
+
+    #[test]
+    fn policy_trajectories_follow_the_policy_and_epsilon_explores() {
+        let greedy = collect_policy_game(7, 123, 0.1, 80, 0.0, first_valid).unwrap();
+        assert!(!greedy.samples.is_empty());
+        // epsilon = 0: every recorded move is the policy's choice on that state.
+        for (sample, board) in greedy.samples.iter().zip(&greedy.states) {
+            assert_eq!(sample.action, board.get_valid_moves()[0] as u8);
+        }
+        let again = collect_policy_game(7, 123, 0.1, 80, 0.0, first_valid).unwrap();
+        assert_eq!(greedy.samples, again.samples);
+
+        // epsilon = 1: moves are uniformly random legal moves, so the
+        // deterministic policy is not followed everywhere.
+        let random = collect_policy_game(7, 123, 0.1, 200, 1.0, first_valid).unwrap();
+        assert!(random
+            .samples
+            .iter()
+            .zip(&random.states)
+            .any(|(sample, board)| sample.action != board.get_valid_moves()[0] as u8));
+        for (sample, board) in random.samples.iter().zip(&random.states) {
+            assert!(board
+                .get_valid_moves()
+                .iter()
+                .any(|d| *d as u8 == sample.action));
+        }
+
+        for bad in [-0.1, 1.1, f64::NAN] {
+            assert_eq!(
+                collect_policy_game(0, 1, 0.1, 10, bad, first_valid).unwrap_err(),
+                GameError::InvalidEpsilon
+            );
+        }
+        // A policy that keeps returning an illegal move is rejected, not recorded.
+        let result = collect_game_with(0, 1, 0.1, 200, |_, _| Ok(Direction::Up));
+        assert!(matches!(result, Err(GameError::InvalidPolicyMove(_))));
+    }
+
+    #[test]
+    fn random_collection_equals_generic_collector_with_random_choice() {
+        let game = collect_random_game(3, 45, 0.1, 1000);
+        let replay = collect_game_with(3, 45, 0.1, 1000, |board, rng| {
+            let valid = board.get_valid_moves();
+            Ok(valid[rng.gen_range(0..valid.len())])
+        })
+        .unwrap();
+        assert_eq!(game.samples, replay.samples);
+        assert_eq!(game.result.final_score, replay.result.final_score);
     }
 
     #[test]
