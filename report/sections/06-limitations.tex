@@ -1,0 +1,24 @@
+\section{Limitations}\label{sec:limitations}
+\subsection{Scope limits}
+The study covers the standard 4$\times$4 game only, uses a fixed 17-value state (no derived features or history), supervised learning only, and the five candidate model types the root integration supports. The 2048 results say nothing about other games or board sizes, and generalizability beyond the simulator is untested.
+Rollout labels are finite-simulation proxies, not optimal actions, and the fixed state may omit information relevant to policy quality; no sufficiency claim is made.
+
+\subsection{Framework-evidence limits}
+Framework validation is partial. Three small UCI datasets, one framework revision and one host were used; there is no matched optimizer-budget comparison with an external framework, no model-only memory profile, no broader-hardware repetition and no independent replication. Same-split repeatability on two processes is a narrow determinism diagnostic, not broad evidence. Timing and memory measurements include process-level overheads and are not performance comparisons.
+Group-aware cross-validation is implemented in the integration because the framework's scoring helper does not forward groups.
+
+\subsection{Statistical limits}
+Pilot policies are single fits, so between-fit variability, seed sensitivity and corpus sensitivity are unmeasured; game-level tests treat games as independent although they are clustered by fit. No minimum practically meaningful effect was declared for the exploratory matrices; the confirmatory protocol uses a declared 5\% (and 10\% for H1) threshold. The Holm adjustment does not resolve design or power limitations.
+The power rationale of the confirmatory protocol is an assumption to be checked post hoc, not a formal power analysis. Stored sign-test $p$-values in older comparison files are unreliable (Section~\ref{sec:erratum}); the committed files were not regenerated.
+
+\subsection{Verification limits}
+The code review was a self-review by an AI agent with the same context as the implementation; no independent peer review has occurred, and the game oracle shares an author with the engine. Statistical-method review was limited to correctness of implemented formulas. Open review findings (Appendix~\ref{app:review}) remain, including a score-milestone label that counts final scores rather than maximum tiles, and a large dispatcher with panics on unreadable inputs.
+
+\subsection{Literature limits}
+The literature review is incomplete: no verified comparative Rust performance source exists, the provenance of 2048 heuristic features is unverified, several cited records were verified bibliographically only (Appendix~\ref{app:standards}), and arXiv preprints are not verified as peer reviewed.
+
+\subsection{Formal claims}
+No theorem is asserted. Earlier drafts' proofs of maximum score or tile, feature sufficiency, PAC sample complexity, entropy, and PSPACE-hardness for the fixed board were invalid or unsupported and are withdrawn (Appendix~\ref{app:math}).
+
+\subsection{Venue and presentation}
+No target venue or institutional template has been selected; the layout here is a generic article layout and any mandatory template would govern page layout and conflicting style rules.

@@ -1,0 +1,70 @@
+\section{Methodology}\label{sec:methods}
+
+\subsection{Overview: two tracks and three evidence classes}
+Every result is assigned to one track (framework validation or 2048 case study) and one evidence class:
+\emph{diagnostic} (a bounded check, e.g.\ repeatability on a fixed split), \emph{exploratory} (a retained comparison run without a protocol declared in advance, so no
+selection or winner can be inferred), or \emph{confirmatory} (run under a protocol declared and committed before the data were fitted). At the time of writing the only confirmatory
+protocol is the one in Section~\ref{sec:confirmatory-protocol}, and it has not yet been executed. Seeds, data digests, configurations, dependency revisions and analysis artifacts are recorded in the
+per-run manifests; Appendix~\ref{app:repro} summarizes how to retrieve them.
+
+\subsection{Framework-validation track}\label{sec:fv-methods}
+\subsubsection{Fixed-split diagnostic}
+Three UCI datasets (Iris, Wine and Wisconsin Diagnostic; the identifier field is excluded) are split by stratified 80/20 holdout at split seeds 42, 2026, 2027 and 2028. Five framework candidates
+(RandomForest, ExtraTrees, AdaBoost, KNN, NaiveBayes) are trained with 32 estimators, maximum depth 8, an internal validation fraction of 0.1, raw numeric features and no scaling.
+Outer-test accuracy, macro-F1 and, where two probability columns are returned, binary ROC-AUC are recorded; outer-test rows never enter fitting. For each split seed the whole matrix is run in two independent processes on the
+same split and the predictions are compared byte for byte; each serialized model is also reloaded and its predictions compared with the original. Results use the pinned framework revision \code{82d8483}; an earlier revision
+(\code{88a86bf}) showed a Wine KNN save/load mismatch traced to nondeterministic tie handling and is retained only as historical diagnostic evidence.
+
+\subsubsection{Cross-implementation and resource probes}
+A fixed-configuration scikit-learn~1.6.1 matrix was run on the same outer rows to check comparison plumbing; the implementations share top-level settings but differ internally (feature-subsampling rules, KNN projection above 16 features, AdaBoost split search and Naive Bayes variance handling), so it is not a matched-budget comparison. An earlier shared-grid study that allowed external-validation rows into fitting was found to leak
+and is withdrawn; a corrected protocol excludes those rows from both implementations. Process resources are measured with the operating system's resource tool and, per case, by sampling resident set size (RSS) every 5\,ms during fitting and around model load. All measurements are single-host, macOS, arm64.
+
+\subsubsection{Optimizer versus manual selection}
+This protocol was declared and committed before any arm was run. RandomForest and ExtraTrees on the three datasets at split seeds 42, 2026 and 2027 (18 cases) are fitted under four arms with a six-trial budget over a six-point grid
+(\code{n\_estimators} $\in\{16,32,64\}$ $\times$ \code{max\_depth} $\in\{4,8\}$): the framework's TPE optimizer, the framework's random search, a manual default (32 estimators, depth 8; one trial) and scikit-learn randomized search. All arms select on the same inner validation rows
+and are scored once on the outer test rows. Paired differences use a percentile bootstrap over (dataset, seed) pairs (10{,}000 resamples). No hypothesis test is applied and the seeds reuse the same data, so the study is descriptive.
+
+\subsection{2048 case-study track}
+\subsubsection{Game and formulation}
+The 4$\times$4 game applies a directional slide with single merge per tile pair, adds the merged value to the score, then spawns a tile (4 with probability 0.1) in a uniformly chosen empty cell. Episodes end when no move changes the board or at a 1{,}000-move safety limit.
+Treating the fully observed game as a Markov decision process is a modeling convention (Appendix~\ref{app:math}); no optimality or complexity theorem is asserted.
+
+\subsubsection{State, labels and models}
+The canonical training state is the 16 board cells in row-major order plus the current score: \textbf{17 values}. Move count and game history are excluded from training features. Cell values are scaled by 32{,}768 without clipping, so encoded values can exceed one; the scale is not a claim about the maximum tile.
+Labels are rollout-mean proxies: for each legal action, 100 rollouts are simulated (at most 250 per action, to avoid seed collisions) and the action with the highest mean final score is the label; this is a noisy decision proxy, not a proven optimal action.
+Five framework candidates can produce four-class probabilities for this task (RandomForest, ExtraTrees, AdaBoost, KNN, NaiveBayes); other model types are not assumed compatible. Action selection masks illegal actions before taking the arg-max. Core 2048 model training uses the AutoML framework;
+external libraries serve only as explicitly described comparison baselines in the framework track.
+
+\subsubsection{Data pipeline}
+A resumable parallel collector plays games, labels each state by rollouts, and writes CSV training rows, row-aligned game metadata and JSON manifests. Datasets are partitioned by whole games (chronologically, 70/15/15 for the confirmatory corpus) so that no game contributes rows to more than one partition, and model selection uses
+cross-validation grouped by game. A trained policy is serialized to JSON and evaluated by playing complete games on a declared seed range; each evaluation CSV records seed, score, maximum tile and per-action counts, and a manifest records digests and revisions.
+
+\subsubsection{Baselines and the score estimand}
+Two measured baselines are used: a uniformly random legal-move agent and a local heuristic board-evaluation policy. The estimand for a policy is its mean final game score over a declared set of evaluation seeds, with default spawn probability and the 1{,}000-move limit.
+Evaluation seeds are disjoint from every training seed; an early 10{,}000-game run whose seed range overlapped 20 training seeds is retained only as a historical action-frequency profile.
+
+\subsection{Statistical methods}\label{sec:stats-methods}
+When two score vectors share the same evaluation seeds, the comparison uses a \emph{paired exact two-sided sign test}, a paired percentile bootstrap interval of the mean difference, and Cohen's $d_z$ (mean difference over the standard deviation of differences); unmatched samples use the Mann--Whitney test with independent bootstrap intervals and Cohen's $d$.
+Multiplicity is controlled with the Holm adjustment within a declared comparison family. The sign test and the exploratory evaluation unit (a game seed) treat games as independent; fit-level variability is not captured when each policy is a single fit.
+A defect in the original sign-test implementation (floating-point underflow) is documented in Section~\ref{sec:erratum}; all sign-test $p$-values reported here for the older matrices are exact recomputations.
+
+\subsection{Game-engine validation}
+An independent oracle written in Python re-implements the rules without sharing code with the Rust engine and is compared with it by (i) an exhaustive check of all 1{,}296 rows over the alphabet $\{0,2,4,8,16,32\}$, (ii) a randomized board differential over four directions, and (iii) a seeded full-game replay that checks masks, scores, spawns, tile-sum conservation and
+terminal flags and runs two statistical spawn checks. Two deliberately injected engine defects test whether the differential can detect faults. The oracle has the same author as the engine, so it is independent code but not an independent author.
+
+\subsection{Declared confirmatory protocol}\label{sec:confirmatory-protocol}
+The following is the prospective declaration for hypotheses H1--H3 and the best-algorithm question; it was committed on 2026-10-07 before any model was fitted on the corpus, and any change after seeing results would be recorded as a deviation.
+\begin{itemize}
+  \item \textbf{Corpus and split.} 20{,}000 random-play games, collector seed 5{,}000{,}000, 100 rollouts per valid action. Chronological game partition: games 0--13{,}999 train, 14{,}000--16{,}999 validation, 17{,}000--19{,}999 test (label-level holdout report only).
+  \item \textbf{Candidates.} RandomForest, ExtraTrees, AdaBoost, KNN, NaiveBayes, each trained through the framework on the 17-value state. RandomForest and ExtraTrees are tuned with 12 TPE trials over \code{n\_estimators} and \code{max\_depth}; others use the fixed pilot configuration; grouped 5-fold cross-validation on development games selects configurations.
+  \item \textbf{Repeated fits.} Each candidate is fitted with five training seeds (42--46); deterministic models (KNN, NaiveBayes) are expected to repeat exactly and are reported as such.
+  \item \textbf{Estimand.} Mean final score over 2{,}000 evaluation games (game seeds 6{,}000{,}000--6{,}001{,}999, disjoint from all training seeds 5{,}000{,}000--5{,}019{,}999 and prior evaluation ranges), default 90/10 spawn, 1{,}000-move limit. The candidate score per game seed is the mean over its five fits. Baselines: random and heuristic on the same seeds.
+  \item \textbf{Selection rule.} The candidate with the highest mean score is declared the winner only if its paired difference from every other candidate has a Holm-adjusted two-sided exact sign-test $p<0.05$ \emph{and} a practical difference of at least 5\% of the runner-up mean; otherwise the result is ``no distinguishable winner''.
+  \item \textbf{H1 (policy beats heuristic).} For each candidate, the paired difference from the heuristic; supported if the lower 95\% paired-bootstrap bound exceeds $+10\%$ of the heuristic mean and the Holm-adjusted $p<0.05$ (family of 5, $\alpha=0.05$).
+  \item \textbf{H2 (candidates differ).} Ten pairwise comparisons, Holm family of 10, practical threshold 5\% of the lower mean.
+  \item \textbf{H3 (tuning helps).} Tuned (12 trials) versus fixed-default RandomForest and ExtraTrees fitted on the same data and evaluated on the same seeds; practical threshold 5\%, family of 2.
+  \item \textbf{Power rationale.} With 2{,}000 paired games and an assumed SD of the paired difference of 60\% of the mean, the standard error is about 1.3\% of the mean, so a 5\% difference is about 3.7 SE. This assumption is checked post hoc and is not a formal power analysis.
+  \item \textbf{Dependence.} Fits share data, so fit-level variability is reported separately (min/max over fits) and inference is over game seeds conditional on the fitted models; it does not generalize to other corpora.
+  \item \textbf{Reporting.} All results, including failures to support a hypothesis, are reported with retained CSVs, manifests, hashes and dependency versions.
+\end{itemize}
+The feature-ablation question (RQ4) has no frozen protocol and is not part of this declaration.

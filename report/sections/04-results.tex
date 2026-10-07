@@ -1,0 +1,87 @@
+\section{Results}\label{sec:results}
+All tables and figures in this section are generated from retained artifacts (Appendix~\ref{app:repro}); none is typed by hand. Results are labelled by track and evidence class (Section~\ref{sec:methods}).
+
+\subsection{Game-engine validation (framework-independent application component)}\label{sec:res-game}
+Table~\ref{tab:game-validation} summarizes the comparison of the Rust engine with the independent oracle. Every comparison reported zero mismatches, including 800{,}040 board-direction comparisons in the large randomized run, and the two injected engine defects were detected by the differential tests.
+This supports claims about the rule engine only; it makes no claim about policy quality or the AutoML framework, and it cannot detect a rule misreading shared by engine and oracle.
+\input{generated/tab_game_validation}
+
+\subsection{Framework validation: standard tabular tasks}\label{sec:res-fv}
+\subsubsection{Fixed-split diagnostic and repeatability}
+Table~\ref{tab:uci-accuracy} lists held-out accuracy for the 15 dataset/model cases at four split seeds, and Table~\ref{tab:uci-repeat} the repeatability checks. At every split seed, the two independent processes produced identical predictions in \UciAllSame\ dataset/model cases, and save/load predictions matched in every run.
+Accuracy varies with the split seed, which is why no single-split number is read as a ranking.
+These diagnostics show that the runner and all five candidates complete under four stratified splits and repeat exactly on the same split; they do not provide confidence intervals across datasets, equivalence with an external implementation, or a framework winner.
+\input{generated/tab_uci_accuracy}
+\input{generated/tab_uci_repeat}
+On identical outer test rows, a fixed-configuration scikit-learn comparison matched AutoML labels in 8 of 15 cases at seed 42 (retained README of \code{reports/framework\_validation}); this shows implementation-level prediction differences and not that either is better.
+A corrected shared-grid pilot selected the same grid configuration in 13 of 18 case-seed observations, with every mismatch on Wisconsin Diagnostic. Both statements are cited from the retained reports rather than regenerated here.
+
+\subsubsection{Optimizer versus manual selection}
+Tables~\ref{tab:opt-arms} and~\ref{tab:opt-diff} report the declared 18-case comparison (verifier: \OptVerifierPassed; \OptCases\ cases). Searching at a six-trial budget moved mean outer-test accuracy by a few tenths of a percentage point relative to the manual default, and every pooled interval for the framework arms against the manual default is close to zero.
+The framework's TPE and random-search arms reached identical test accuracy and macro-F1 in all 18 cases even though their trial sequences differed (identical sequences in \OptTpeEqRandomSeq\ cases); TPE repeated configurations more often (Table~\ref{tab:opt-arms}). On these small, low-noise datasets many configurations tie on validation data, so the selection signal TPE could exploit is weak.
+This does \emph{not} show TPE to be ineffective in general, and with 18 cases it cannot distinguish a small gain from none.
+\input{generated/tab_optimizer_arms}
+\input{generated/tab_optimizer_diff}
+
+\subsubsection{Resource observations}
+Table~\ref{tab:memory} reports sampled fit-phase incremental RSS (between \FitRssMin\ and \FitRssMax\ bytes over 15 cases) and load-time RSS. Table~\ref{tab:process-resources} gives a whole-matrix process probe for the framework and scikit-learn.
+These measurements are descriptive: process boundaries differ, optimizer trial budgets are not matched in the probe, fit-phase RSS includes temporaries and allocator retention, and one host was used. \emph{They are not evidence that either implementation is faster or more memory-efficient.}
+\input{generated/tab_memory}
+\input{generated/tab_process_resources}
+Functional parity between the command-line interface and the public library API was verified in the test suite for all 15 dataset/model combinations (metrics, splits and prediction bytes match), while serialized model hashes differ; byte-identical serialization is therefore not claimed.
+
+\subsection{2048 case study: exploratory evidence}\label{sec:res-2048}
+\subsubsection{Action profiles}
+Figure~\ref{fig:action-freq} and Table~\ref{tab:action-freq} give selected-action frequencies for the random agent, the heuristic and one fitted RandomForest (20-game corpus). The random agent is close to uniform at the stated precision, the heuristic prefers Up and Left, and the fitted pilot policy selects Right most often.
+These are descriptive profiles, not quality measures; the fitted-policy run overlaps 20 training-game seeds.
+\begin{figure}[tb]\centering
+\includegraphics[width=0.85\linewidth]{generated/fig_action_freq.pdf}
+\caption{Share of selected moves by agent over 10{,}000 games each, with 95\% whole-game bootstrap intervals; the dotted line marks 0.25. Generated from the independently recomputed frequency summaries.}\label{fig:action-freq}
+\end{figure}
+\input{generated/tab_action_freq}
+
+\subsubsection{Score matrices}
+Three exploratory matrices compare five fitted policies (one fit each) with the random and heuristic baselines on 10{,}000 evaluation games per agent, on seeds disjoint from the training corpora: fits on a 20-game corpus (seeds \SeedsTw), on a 50-game corpus (\SeedsFi), and on an independent second 50-game corpus (\SeedsIn).
+Table~\ref{tab:scores} and Figure~\ref{fig:scores} show the outcome. The heuristic baseline averages \HeurTw, \HeurFi\ and \HeurIn\ points in the three matrices, the random baseline \RandTw, \RandFi\ and \RandIn, and the fitted policies \FitLoTw--\FitHiTw, \FitLoFi--\FitHiFi\ and \FitLoIn--\FitHiIn.
+In every matrix, all \FitBelowRandomTw\ of 5 fitted policies scored \emph{below} the random baseline and far below the heuristic. Table~\ref{tab:fitted-vs-random} shows that the paired intervals for random minus each fitted policy lie wholly above zero, with exact Holm-adjusted sign-test $p$-values far below conventional thresholds.
+\begin{figure}[tb]\centering
+\includegraphics[width=\linewidth]{generated/fig_scores.pdf}
+\caption{Mean game score with 95\% bootstrap intervals (computed from the per-game score CSVs) for the seven agents in each exploratory matrix. Grey: random; blue: heuristic; orange: fitted policies (one fit each).}\label{fig:scores}
+\end{figure}
+\input{generated/tab_scores}
+\input{generated/tab_fitted_vs_random}
+These matrices carry no selection protocol: each policy is a single fit from a very small corpus (20 or 50 games), the candidate ordering within a matrix is not stable enough to be a model ranking (compare the three matrices in Table~\ref{tab:scores}), and between-fit variability is not measured.
+Within-candidate contrasts between corpus sizes are likewise single-fit contrasts. The result does not show that supervised policy learning, or the framework, is deficient at 2048 scale; it shows that these small-corpus pilot fits do not beat random play on these seeds.
+The cause is not tested here.
+
+\subsubsection{Erratum: sign-test underflow and exact recomputation}\label{sec:erratum}
+The adversarial review (Section~\ref{sec:res-review}) found that the original paired sign-test implementation started its binomial sum from $0.5^{n}$ in floating point, which underflows to zero for $n>1{,}074$ non-tied pairs. Consequently every sign-test $p$-value and Holm $p$-value stored in the older 10{,}000-game comparison files is 0 regardless of the data.
+Across \SignFiles\ committed comparison files, all \SignStoredZero\ of \SignRows\ stored sign-test values are zero; \SignTiny\ have an exact $p$ below $10^{-300}$, \SignBig\ have an exact $p$ above $10^{-6}$, and \SignHolmNonsig\ rows whose stored Holm $p$ was 0 have an exact Holm $p$ of at least 0.05 (Table~\ref{tab:signtest-nonsig}).
+The stored zeros therefore must not be read as evidence of a difference for those pairs. Means, bootstrap intervals and effect sizes in the same files do not use the affected function and are unaffected; this manuscript uses the exact integer-arithmetic recomputation retained in the review directory wherever a sign-test $p$-value for the older matrices appears.
+The defect was fixed in the Rust implementation (log-space accumulation) with a regression test cross-checked against the Python exact values; the committed comparison CSVs were \emph{not} regenerated, because a debug-build rerun of one matrix was stopped after more than 30 minutes of CPU.
+\input{generated/tab_signtest_nonsig}
+
+\subsection{Adversarial code review}\label{sec:res-review}
+An AI agent acting inside the project performed a line-by-line adversarial review of the root crate. \textbf{This is not an independent peer review}: it used the same context and tooling as the implementation sessions and does not satisfy the reviewer-independence requirements of the project's review tickets.
+It recorded \ReviewN\ findings: \ReviewFixed\ fixed with regression tests and \ReviewOpen\ open or documented (Table~\ref{tab:review-findings}, Appendix~\ref{app:review}). The most consequential finding for this manuscript is the sign-test underflow above. Absence of a finding is not assurance.
+
+\subsection{Confirmatory results}\label{sec:confirmatory-results}
+\input{generated/confirmatory}
+
+\subsection{Evidence status by claim}
+\begin{table}[!ht]\centering\small
+\caption{What the retained evidence does and does not support.}\label{tab:evidence-status}
+\begin{tabular}{p{0.34\linewidth}p{0.17\linewidth}p{0.4\linewidth}}
+\toprule
+Claim & Track / class & Status \\ \midrule
+Game rules implemented correctly & Application component / diagnostic & Supported against an independent oracle; shared-misreading risk remains \\
+Framework predictions repeat on a fixed split & Framework / diagnostic & Supported for 4 splits, 3 datasets, 5 models on one revision \\
+Framework beats or matches external frameworks & Framework & \textbf{Not established}: no matched optimizer-budget comparison \\
+Optimizer search improves over manual default & Framework / descriptive & Inconclusive: differences small, intervals include zero, 18 cases \\
+Framework is faster or smaller than another & Framework & \textbf{Not claimed}: probes are not matched \\
+Fitted 2048 policies beat random or heuristic & Case study / exploratory & \textbf{Contradicted} for the small-corpus pilot fits; not a statement about larger corpora \\
+Best 2048 model under the declared protocol & Case study / confirmatory & \ifnum\ConfirmatoryRun=1 See Section~\ref{sec:confirmatory-results}\else \textbf{Not yet run} \fi \\
+Feature ablation (RQ4) & Case study & No protocol or run \\
+\bottomrule
+\end{tabular}
+\end{table}

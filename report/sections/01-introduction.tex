@@ -1,0 +1,47 @@
+\section{Introduction}\label{sec:intro}
+
+\subsection{Background and primary contribution}
+The central research object of this work is the design and validation of a Rust-native automated machine-learning
+(AutoML) architecture, implemented as the \code{Evintkoo/automl} library~\cite{automl2026}. The library is exercised through a
+single Rust crate (the \code{2048-ml} repository) that supplies a game environment, a data pipeline and evaluation
+tooling. Its principal application case study is supervised four-action policy learning for 4$\times$4 2048, a stochastic
+tile-merging game whose simulator spawns a 4 with probability 0.1 and otherwise a 2, and whose actions are Up, Down, Left and Right.
+
+\subsection{Two evidence tracks}
+The study has two linked layers that answer different questions and are never merged:
+\begin{description}[leftmargin=1.2em,style=nextline]
+  \item[Framework validation.] Does the implemented architecture satisfy correctness, reproducibility, resource-reporting and
+  interoperability requirements on standard tabular tasks? Only this track can support claims about the framework.
+  \item[2048 case study.] Under a declared, reproducible protocol, how do policies trained with the framework perform against measured
+  baselines? Game score is \emph{application} evidence; it is not proof of general AutoML superiority, and ``best model''
+  means best under the declared 2048 protocol only.
+\end{description}
+A 2048 result cannot be interpreted as evidence about AutoML quality unless the framework capabilities it relies on have passed validation.
+
+\subsection{Research questions}
+\begin{itemize}
+  \item \textbf{RQ1 (primary).} How can a Rust-native AutoML architecture be designed and validated to provide reproducible preprocessing,
+  model training, validation, optimization, inference and artifact management?
+  \item \textbf{RQ2 (case study).} Under a predeclared protocol, how does the supervised policy perform relative to measured baselines, and how
+  do the supported model types compare?
+  \item \textbf{RQ3.} Is the selected policy reproducible across independently declared training and evaluation seeds? No complete robustness matrix exists yet.
+  \item \textbf{RQ4.} Which declared feature subsets of the 17-value state affect case-study performance? This remains a proposal without a frozen protocol or a completed run.
+\end{itemize}
+
+\subsection{Contributions and their current status}
+The manuscript contributes (i) a documented architecture and its validation record, (ii) a formal game-rule validation against an independent oracle,
+(iii) four-split repeatability, resource and optimizer-comparison diagnostics for the framework, (iv) exploratory 2048 score matrices, (v) an
+adversarial self-review whose most consequential finding is a sign-test underflow defect and its quantified impact, and (vi) a confirmatory protocol
+declared before the corpus was fitted. Table~\ref{tab:evidence-status} in Section~\ref{sec:results} lists, claim by claim, what the evidence does and does not support.
+
+\subsection{Scope}
+In scope are standard tabular framework validation, the 4$\times$4 board, supervised four-action learning with a fixed 17-value state, grouped validation by game,
+model comparison and reproducibility. Out of scope for the core are other board sizes, ensembles or stacking, reinforcement learning, GPU acceleration, and
+PSPACE-hardness, Markov-blanket, feature-sufficiency and numerical PAC claims, which are excluded unless independently proven with valid assumptions. No performance claim of the form
+``Rust is faster'' is made or assumed anywhere in this manuscript; runtime and memory are reported as measurements with their protocol limits.
+
+\subsection{Reporting commitment and paper structure}
+Null, inconclusive and failed outcomes are reported with retained evidence. Section~\ref{sec:related} reviews related work, Section~\ref{sec:methods} describes methods
+and the declared confirmatory protocol, Section~\ref{sec:results} reports results, Section~\ref{sec:discussion} interprets them within their scope,
+and Section~\ref{sec:limitations} lists limitations. Appendices cover reproducibility, a glossary, the mathematical formulation, a code reference, the build environment
+and standards conformance. All tables and figures in Section~\ref{sec:results} are generated from retained artifacts by \code{scripts/build\_report\_tables.py}.

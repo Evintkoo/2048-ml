@@ -1,0 +1,34 @@
+\section{Related work}\label{sec:related}
+Only references whose bibliographic record was checked against a primary or registry source (access date 2026-10-07) are cited; claims are
+limited to what those records support. This is a partial review: a comparative review of Rust ML ecosystems and the provenance of 2048 heuristic features remain open.
+
+\subsection{Hyperparameter optimization and AutoML systems}
+Bergstra et al.~\cite{bergstra2011} introduce, alongside random search, two greedy expected-improvement methods, one of which is the tree-structured Parzen estimator (TPE). Bergstra and
+Bengio~\cite{bergstra2012} show that random trials are more efficient than grid trials for the settings they study. Li et al.~\cite{li2018} present Hyperband, which its authors
+describe as speeding up random search through adaptive resource allocation and early stopping, and Feurer and Hutter~\cite{feurer2019} survey hyperparameter optimization.
+System-level examples distinguish an optimizer from an AutoML system: Auto-WEKA~\cite{thornton2013} formulates combined algorithm selection and hyperparameter optimization over WEKA
+classifiers, auto-sklearn~\cite{feurer2015} adds meta-learning warm starts and ensembles to Bayesian optimization, and TPOT~\cite{olson2016} searches composed pipelines with genetic programming.
+Their benchmark results are not comparable across protocols and do not establish that any system is superior to the framework studied here.
+
+The framework's root integration uses a TPE-based optimizer (\code{HyperOptX}) over a limited RandomForest/ExtraTrees search of two parameters (\code{n\_estimators}, \code{max\_depth}). Pruning is opt-in
+(a median pruner) and is a different mechanism from Hyperband's successive halving; Hyperband is contextual literature only and is not implemented in the active root search.
+
+\subsection{Reproducible evaluation}
+Cawley and Talbot~\cite{cawley2010} document over-fitting in model selection and selection bias in performance evaluation, motivating nested or held-out evaluation. Pineau et al.~\cite{pineau2021} describe the
+NeurIPS 2019 reproducibility program (code submission and a checklist), and Bischl et al.~\cite{bischl2021} review hyperparameter-optimization methods and best practices (preprint; journal version not checked).
+These sources motivate the protocol of Section~\ref{sec:methods}; they support no result of this project.
+
+\subsection{Rust machine-learning ecosystem}
+The linfa~\cite{linfa} and smartcore~\cite{smartcore} project repositories describe, respectively, a scikit-learn-inspired toolkit of classical algorithms and a library with tree ensembles, SVMs and preprocessing. These
+descriptions establish scope and API positioning only. No peer-reviewed, controlled Rust-versus-other-language performance evidence was identified, and two earlier citations that could not be located were removed as unverifiable.
+
+\subsection{The game 2048}
+The original implementation is an open-source repository~\cite{cirulli2014}, described in its README as a clone of 1024 based on a game by Saming and indirectly inspired by Threes; its exact release date and peer-reviewed history are not claimed.
+Rodgers and Levine~\cite{rodgers2014} compare Monte-Carlo tree search with averaged depth-limited search; this short conference paper is not used as a baseline for the present simulator.
+Szubert and Ja\'skowski~\cite{szubert2014} study temporal-difference learning with $n$-tuple networks, and Ja\'skowski~\cite{jaskowski2018} reports extensions of it. These are reinforcement-learning methods and contextual prior work, not direct baselines for a supervised AutoML case study;
+their published scores must not be compared with local scores without protocol-level reconciliation. Hardness results exist only for generalized $n\times n$ variants: Mehta~\cite{mehta2014} shows a variant is PSPACE-complete and Abdelkader et al.~\cite{abdelkader2015} show a generalized game is NP-hard (both preprints).
+Asymptotic hardness in $n$ says nothing about the fixed 4$\times$4 board and is not used to support any claim here. Silver et al.~\cite{silver2017} and Schrittwieser et al.~\cite{schrittwieser2020} (reinforcement learning for Go, and planning with a learned model) are cited as sequential-decision context only.
+
+\subsection{Gap}
+The gap addressed is an integrated, reproducibly benchmarked Rust-native AutoML architecture, together with the limited evaluation of general-purpose AutoML systems on sequential stochastic applications with trajectory-generated tabular data. The literature does not
+settle either point here, and no historical 2048 score estimates are used as evidence.

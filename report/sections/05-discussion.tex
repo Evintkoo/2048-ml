@@ -1,0 +1,27 @@
+\section{Discussion}\label{sec:discussion}
+
+\subsection{Framework track}
+The retained framework evidence supports narrow implementation statements: under the pinned revision the five candidates run on three standard datasets at four split seeds, repeat exactly on the same split, and survive a save/load round trip, and the command-line interface and library API agree on predictions.
+The earlier tie-handling defect that produced a Wine KNN mismatch illustrates why such checks are useful, and why the pinned revision must be recorded with each result. These statements are about determinism and plumbing, not about predictive superiority.
+
+The optimizer comparison does not show that search helps at a six-trial budget on these datasets: the framework arms differ from the manual default by a few tenths of a percentage point with intervals that include zero, and the TPE and random-search arms select configurations that tie on validation data.
+Any statement about the value of TPE needs a task where configurations are separable. The resource probes, whose process boundaries and defaults differ, give no basis for a speed or memory ranking; per the scope document, ``Rust is faster'' is never assumed and would require matched, repeated measurements.
+Matched external optimizer budgets, model-only memory profiles, broader hardware and an independent replication remain open, so no comparative framework claim is made.
+
+\subsection{Case-study track}
+The most important application observation is negative: in three exploratory matrices, one-fit policies trained on 20- or 50-game rollout-labelled corpora scored below the random baseline, and far below the local heuristic, on training-disjoint seeds.
+Several explanations are possible and none has been tested: corpus size (the corpora are two to three orders of magnitude smaller than the declared 20{,}000-game corpus), label noise in 100-rollout proxies, the fixed 17-value state, the single-fit design, or the mapping from class probabilities to a masked arg-max policy.
+Because the design cannot separate these, the result must not be read as evidence against supervised learning for 2048, against the 17-value state, or against the framework. It is, however, a reason to treat any later positive claim with caution and to rely on the declared confirmatory protocol rather than on pilot orderings.
+
+The ordering among fitted candidates differs between matrices, which is what one expects when each is a single fit and the effect sizes among them are small relative to between-fit variation. No candidate is called best.
+\ifnum\ConfirmatoryRun=0 The confirmatory study is the intended source of any case-study ranking; until it has run, ``best model'' has no referent in this manuscript.\fi
+
+\subsection{Methodological lessons}
+Two findings concern the evaluation pipeline itself. First, a statistical helper silently returned $p=0$ for large samples, so every older sign-test output was uninformative while the accompanying means and intervals remained valid; the exact recomputation shows that some pairs are not distinguishable at all. Reporting a bootstrap interval and an effect size next to each $p$-value is what made the defect detectable.
+Second, an earlier evaluation range overlapped 20 training seeds and a first shared-grid study leaked validation rows into fitting; both were found by audit, withdrawn or demoted, and retained with warnings. These episodes support the commitment to disjoint seed roles and to keeping superseded artifacts visible rather than overwriting them.
+
+\subsection{Implications within scope}
+Any statement about the 17-value state, feature necessity or sufficiency requires an ablation with a frozen protocol; none exists, and no Markov-blanket or sufficiency conclusion is drawn. Game-clustered dependence and per-seed variability must be considered before nominal game-level tests are interpreted as generalization. Application results are reported separately from framework predictive metrics.
+
+\subsection{Future work}
+Scope-bound next steps are: executing the declared confirmatory study; a matched-budget framework comparison with explicit optimizer budgets and model-only memory measurements; broader hardware and an independent replication; and a feature-ablation protocol. Larger boards, ensembles, reinforcement-learning or search baselines, and information-theoretic or complexity analyses are out of scope for the core and belong in appendices if pursued.

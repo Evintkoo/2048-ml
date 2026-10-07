@@ -1,0 +1,22 @@
+\begin{abstract}
+\noindent
+\textbf{Background.} This manuscript reports the design, validation and application of a Rust-native AutoML
+framework (\code{Evintkoo/automl}), integrated with a supervised four-action policy-learning pipeline for the
+4$\times$4 game 2048. Two evidence tracks are kept strictly apart: \emph{framework validation} on standard tabular tasks,
+and a \emph{2048 case study}, which is application evidence only and cannot establish general AutoML superiority.
+\textbf{Methods.} Framework validation uses three UCI datasets, five candidate models, four split seeds,
+repeated-process determinism checks, process-resource probes and a small optimizer-versus-manual-selection
+comparison. The case study uses a canonical 17-value state (16 board cells plus score), rollout-labelled
+actions, and 10,000-game score evaluations on training-disjoint seeds. A confirmatory protocol (corpus, candidates,
+seeds, tests, selection rule, hypotheses H1--H3) was declared before any fit on its corpus.
+\textbf{Results.} The game engine agrees with an independent oracle on all compared cases. On the pinned framework revision, all
+15 dataset/model cases repeat exactly in two processes at each of four split seeds, and save/load predictions match. At a six-trial
+budget, optimizer arms differ from the manual default by at most a few tenths of a percentage point in accuracy, with intervals
+that include zero. In three exploratory 2048 matrices, every fitted policy (one fit per candidate and small corpus) scored below the random
+baseline and far below the heuristic baseline. An adversarial self-review found that all stored paired sign-test $p$-values in older comparison files underflowed to
+zero; exact recomputations are reported instead.
+\textbf{Confirmatory study.}
+\ifnum\ConfirmatoryRun=1 Results are reported in Section~\ref{sec:confirmatory-results}.\else The confirmatory study has not yet been run; this version contains no confirmatory result, ranking or winner.\fi\ 
+\textbf{Conclusion.} The evidence supports implementation-level claims (rule correctness, repeatability, resource observations) under the
+stated protocols. It supports no claim of AutoML superiority, no claim that one language or framework is faster, and no selected-model result for 2048.
+\end{abstract}
