@@ -1,0 +1,5 @@
+{"ts": "2026-12-10T03:42:03.212848+00:00", "level": "info", "event": "stage_start", "stage": "bc"}
++ /Users/evintleovonzko/Documents/projects/evint/2048-ml/target/diag/release/game2048-ml benchmark highscore --agent expectimax --n-games 625 --seed 9400000 --threads 4 --output data/raw/highscore-bc/games.csv --relabel-output data/raw/highscore-bc/raw.csv --search-config reports/highscore/2026-12-10/teacher-config.json
+{"ts": "2026-12-10T04:02:06.211614+00:00", "level": "info", "event": "corpus_written", "path": "data/raw/highscore-bc/training.csv", "rows": 1991824, "games": 625}
++ /Users/evintleovonzko/Documents/projects/evint/2048-ml/target/diag/release/game2048-ml data-collector validate --input data/raw/highscore-bc/training.csv
+{"ts": "2026-12-10T04:02:13.707631+00:00", "level": "info", "event": "stage_end", "stage": "bc"}

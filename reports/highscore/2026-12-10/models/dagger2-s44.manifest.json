@@ -1,0 +1,511 @@
+{
+  "automl_commit": "b4b038ef2dd69213555f7dcd6c9f2caefa8397a3",
+  "automl_internal_validation": {
+    "game_disjoint": false,
+    "note": "AutoML fit() reserves rows internally for its own validation_accuracy; this is a framework implementation detail and is not used for reported results (grouped CV and the game-disjoint held-out games are)",
+    "row_level_seeded_stratified": true,
+    "validation_split": 0.2
+  },
+  "component_seeds": {
+    "cross_validation": 48,
+    "data_sampling": 47,
+    "game_base": 44,
+    "hyperopt": 46,
+    "training": 44
+  },
+  "created_utc": "2026-12-10T12:46:13.077731+00:00",
+  "cv_folds": 5,
+  "dataset_schema": "2048-action-policy-v2",
+  "development_fraction": 0.8489795918367347,
+  "global_seed": 44,
+  "grouped_cv_evaluation": {
+    "fold_accuracy": [
+      0.4248171195135854,
+      0.4255208198879624,
+      0.4246067875084963,
+      0.4225268275725779,
+      0.42392269632511526
+    ],
+    "fold_classification_metrics": [
+      {
+        "accuracy": 0.4248171195135854,
+        "confusion_matrix_actual_rows_predicted_columns": [
+          [
+            44375,
+            12172,
+            27315,
+            27059
+          ],
+          [
+            12097,
+            44156,
+            23462,
+            21034
+          ],
+          [
+            23554,
+            26833,
+            46291,
+            11726
+          ],
+          [
+            22921,
+            21405,
+            12597,
+            44043
+          ]
+        ],
+        "macro_f1": 0.42492680709672925,
+        "macro_precision": 0.42487291607181354,
+        "macro_recall": 0.4253939862154226,
+        "n_rows": 421040,
+        "per_action_f1": [
+          0.4149755924214936,
+          0.4301293134938996,
+          0.42455369630713213,
+          0.43004862616439155
+        ]
+      },
+      {
+        "accuracy": 0.4255208198879624,
+        "confusion_matrix_actual_rows_predicted_columns": [
+          [
+            40521,
+            11013,
+            21698,
+            22383
+          ],
+          [
+            12108,
+            42490,
+            18810,
+            24049
+          ],
+          [
+            25570,
+            29329,
+            39580,
+            12002
+          ],
+          [
+            17612,
+            17101,
+            10861,
+            42243
+          ]
+        ],
+        "macro_f1": 0.42576144404068006,
+        "macro_precision": 0.42572239803417583,
+        "macro_recall": 0.4281311054732803,
+        "n_rows": 387370,
+        "per_action_f1": [
+          0.42335941826084234,
+          0.43051826333654186,
+          0.4009522362356278,
+          0.4482158583297081
+        ]
+      },
+      {
+        "accuracy": 0.4246067875084963,
+        "confusion_matrix_actual_rows_predicted_columns": [
+          [
+            39715,
+            11121,
+            22630,
+            28919
+          ],
+          [
+            10960,
+            43544,
+            20735,
+            21176
+          ],
+          [
+            24592,
+            25725,
+            40936,
+            12409
+          ],
+          [
+            18343,
+            21463,
+            11338,
+            45097
+          ]
+        ],
+        "macro_f1": 0.4244437929323878,
+        "macro_precision": 0.42472943682086217,
+        "macro_recall": 0.42575311734360133,
+        "n_rows": 398703,
+        "per_action_f1": [
+          0.40526544044490936,
+          0.4392438517562087,
+          0.41079573108012507,
+          0.442470148448308
+        ]
+      },
+      {
+        "accuracy": 0.4225268275725779,
+        "confusion_matrix_actual_rows_predicted_columns": [
+          [
+            44981,
+            11972,
+            25568,
+            27221
+          ],
+          [
+            12603,
+            42457,
+            22661,
+            23952
+          ],
+          [
+            26177,
+            26342,
+            44281,
+            12342
+          ],
+          [
+            22289,
+            19863,
+            11547,
+            45741
+          ]
+        ],
+        "macro_f1": 0.4225917722655236,
+        "macro_precision": 0.42256217869171453,
+        "macro_recall": 0.4232921085765518,
+        "n_rows": 419997,
+        "per_action_f1": [
+          0.416892192481649,
+          0.41972843253075764,
+          0.4153959446338866,
+          0.43835051941580105
+        ]
+      },
+      {
+        "accuracy": 0.42392269632511526,
+        "confusion_matrix_actual_rows_predicted_columns": [
+          [
+            38225,
+            14077,
+            23137,
+            27803
+          ],
+          [
+            10922,
+            53356,
+            23171,
+            21664
+          ],
+          [
+            22993,
+            33270,
+            43205,
+            12194
+          ],
+          [
+            17817,
+            26555,
+            11602,
+            45655
+          ]
+        ],
+        "macro_f1": 0.4225691599798832,
+        "macro_precision": 0.42422777031644804,
+        "macro_recall": 0.423850719521108,
+        "n_rows": 425646,
+        "per_action_f1": [
+          0.39570598191502027,
+          0.4514597814452704,
+          0.40610592310259097,
+          0.43700495345665125
+        ]
+      }
+    ],
+    "mean_accuracy": 0.4242788501615474,
+    "mean_macro_f1": 0.4240585952630408,
+    "n_splits": 5,
+    "std_accuracy": 0.0010135279283436983,
+    "std_macro_f1": 0.0012784248246099355,
+    "strategy": "GroupKFold"
+  },
+  "held_out_evaluation": {
+    "accuracy": 0.27501893324678134,
+    "actions": [
+      "up",
+      "down",
+      "left",
+      "right"
+    ],
+    "confusion_matrix_actual_rows_predicted_columns": [
+      [
+        3420,
+        1192,
+        1928,
+        1407
+      ],
+      [
+        2425,
+        1054,
+        1714,
+        1381
+      ],
+      [
+        2856,
+        1220,
+        1890,
+        1170
+      ],
+      [
+        2245,
+        1107,
+        1458,
+        1262
+      ]
+    ],
+    "game_ids": [
+      2000115,
+      2000116,
+      2000117,
+      2000118,
+      2000119,
+      2000120,
+      2000121,
+      2000122,
+      2000123,
+      2000124,
+      2000125,
+      2000126,
+      2000127,
+      2000128,
+      2000129,
+      2000130,
+      2000131,
+      2000132,
+      2000133,
+      2000134,
+      2000135,
+      2000136,
+      2000137,
+      2000138,
+      2000139,
+      2000140,
+      2000141,
+      2000142,
+      2000143,
+      2000144,
+      2000145,
+      2000146,
+      2000147,
+      2000148,
+      2000149,
+      2000150,
+      2000151,
+      2000152,
+      2000153,
+      2000154,
+      2000155,
+      2000156,
+      2000157,
+      2000158,
+      2000159,
+      2000160,
+      2000161,
+      2000162,
+      2000163,
+      2000164,
+      2000165,
+      2000166,
+      2000167,
+      2000168,
+      2000169,
+      2000170,
+      2000171,
+      2000172,
+      2000173,
+      2000174,
+      2000175,
+      2000176,
+      2000177,
+      2000178,
+      2000179,
+      2000180,
+      2000181,
+      2000182,
+      2000183,
+      2000184,
+      2000185,
+      2000186,
+      2000187,
+      2000188,
+      2000189,
+      2000190,
+      2000191,
+      2000192,
+      2000193,
+      2000194,
+      2000195,
+      2000196,
+      2000197,
+      2000198,
+      2000199,
+      2000200,
+      2000201,
+      2000202,
+      2000203,
+      2000204,
+      2000205,
+      2000206,
+      2000207,
+      2000208,
+      2000209,
+      2000210,
+      2000211,
+      2000212,
+      2000213,
+      2000214,
+      2000215,
+      2000216,
+      2000217,
+      2000218,
+      2000219,
+      2000220,
+      2000221,
+      2000222,
+      2000223,
+      2000224,
+      2000225,
+      2000226,
+      2000227,
+      2000228,
+      2000229,
+      2000230,
+      2000231,
+      2000232,
+      2000233,
+      2000234,
+      2000235,
+      2000236,
+      2000237,
+      2000238,
+      2000239,
+      2000240,
+      2000241,
+      2000242,
+      2000243,
+      2000244,
+      2000245,
+      2000246,
+      2000247,
+      2000248,
+      2000249,
+      2000250,
+      2000251,
+      2000252,
+      2000253,
+      2000254,
+      2000255,
+      2000256,
+      2000257,
+      2000258,
+      2000259,
+      2000260,
+      2000261,
+      2000262,
+      2000263,
+      2000264,
+      2000265,
+      2000266,
+      2000267,
+      2000268,
+      2000269,
+      2000270,
+      2000271,
+      2000272,
+      2000273,
+      2000274,
+      2000275,
+      2000276,
+      2000277,
+      2000278,
+      2000279,
+      2000280,
+      2000281,
+      2000282,
+      2000283,
+      2000284,
+      2000285,
+      2000286,
+      2000287,
+      2000288,
+      2000289,
+      2000290,
+      2000291,
+      2000292,
+      2000293,
+      2000294,
+      2000295,
+      2000296,
+      2000297,
+      2000298,
+      2000299
+    ],
+    "interpretation": "development diagnostic on chronological held-out games; not a confirmatory policy-quality estimate",
+    "macro_f1": 0.26056519487981156,
+    "macro_precision": 0.26376872277342517,
+    "macro_recall": 0.2658432913092275,
+    "n_rows": 27729,
+    "per_action_f1": [
+      0.3620388503678611,
+      0.18910917735713645,
+      0.26759167492566904,
+      0.2235210768685795
+    ],
+    "predictions_csv": "reports/highscore/2026-12-10/models/dagger2-s44.holdout-predictions.csv",
+    "predictions_csv_sha256": "696bfc70bcd1ba7fb0f6f711881a1cbb4f8a2f9d9ac7c47f183a98e0f3c96617"
+  },
+  "hyperparameter_optimization": null,
+  "manifest_schema": "game2048-ml.training-run",
+  "manifest_schema_version": 1,
+  "metadata": "data/raw/highscore-dagger2/training.metadata.csv",
+  "metadata_sha256": "c2eb42271d2f2d5622c904bd7c380cab39118e5a4fdc9e44e2ed135582730f9e",
+  "model": "random_forest",
+  "model_artifact": "reports/highscore/2026-12-10/models/dagger2-s44.json",
+  "model_artifact_sha256": "a67e8859e1b5afdb281f6a0f1ab92fee3afd9ec48fc22f352534fbc477245537",
+  "project_version": "0.1.0",
+  "seed_file": null,
+  "selected_max_depth": 6,
+  "selected_n_estimators": 100,
+  "source_revision": "2fb2c0a333dfa36c79eed35b451047962818e3cb",
+  "split_assignment": {
+    "development_games": 1040,
+    "held_out_test_games": 185,
+    "rule": "data_pipeline::split_boundaries (shared with `data-collector split`) when --development-fraction is omitted",
+    "validation_games_in_development_pool": "folded into grouped CV; no separate validation score is reported"
+  },
+  "split_protocol": "standalone-splitter-70-15-15",
+  "state_feature_count": 17,
+  "study_artifact": null,
+  "training_config": null,
+  "training_config_sha256": null,
+  "training_configuration": {
+    "cv_folds": 5,
+    "cv_strategy": "GroupKFold",
+    "development_fraction": 0.8489795918367347,
+    "early_stopping_enabled": false,
+    "feature_preprocessing": "canonical state encoder; deterministic scaling",
+    "final_fit_seed": 44,
+    "model": "random_forest",
+    "schema_version": 1,
+    "selected_max_depth": 6,
+    "selected_n_estimators": 100,
+    "split_protocol": "standalone-splitter-70-15-15",
+    "state_feature_count": 17,
+    "target_column": "action",
+    "task_type": "MultiClassification"
+  },
+  "training_data": "data/raw/highscore-dagger2/training.csv",
+  "training_data_sha256": "7806e199dab6693dc4e05e732eaea7948a53e0054c8eafaeb26047c0a3fe7e53",
+  "tune_trials": null
+}

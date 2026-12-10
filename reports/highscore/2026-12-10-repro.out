@@ -1,0 +1,4 @@
+{"ts": "2026-12-10T07:25:47.988448+00:00", "level": "info", "event": "stage_start", "stage": "repro"}
++ /Users/evintleovonzko/Documents/projects/evint/2048-ml/target/diag/release/game2048-ml benchmark highscore --agent expectimax --n-games 3 --seed 9200000 --threads 3 --output reports/highscore/2026-12-10/repro/expectimax.csv --trace reports/highscore/2026-12-10/repro/expectimax.jsonl --search-config reports/highscore/2026-12-10/search-config.json
+{"ts": "2026-12-10T07:41:01.133398+00:00", "level": "info", "event": "repro_check", "identical": {"0": true, "1": true, "2": true}}
+{"ts": "2026-12-10T07:41:01.428582+00:00", "level": "info", "event": "stage_end", "stage": "repro"}

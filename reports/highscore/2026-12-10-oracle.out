@@ -1,0 +1,5 @@
+{"ts": "2026-12-10T07:24:19.952919+00:00", "level": "info", "event": "stage_start", "stage": "oracle"}
+{"ts": "2026-12-10T07:25:40.914972+00:00", "level": "info", "event": "oracle_replay", "trace": "expectimax.jsonl", "exit_code": 0, "problems": 0}
+{"ts": "2026-12-10T07:25:46.350348+00:00", "level": "info", "event": "oracle_replay", "trace": "heuristic.jsonl", "exit_code": 0, "problems": 0}
+{"ts": "2026-12-10T07:25:47.580225+00:00", "level": "info", "event": "oracle_replay", "trace": "random.jsonl", "exit_code": 0, "problems": 0}
+{"ts": "2026-12-10T07:25:47.582878+00:00", "level": "info", "event": "stage_end", "stage": "oracle"}

@@ -1,0 +1,8 @@
+{"ts": "2026-12-10T02:07:48.049122+00:00", "level": "info", "event": "stage_start", "stage": "pilot"}
++ /Users/evintleovonzko/Documents/projects/evint/2048-ml/target/diag/release/game2048-ml benchmark highscore --agent expectimax --n-games 5 --seed 9300000 --threads 4 --output reports/highscore/2026-12-10/pilot/candidate-0.csv --search-config reports/highscore/2026-12-10/pilot/candidate-0.json
+{"ts": "2026-12-10T02:50:33.032754+00:00", "level": "info", "event": "pilot_candidate", "candidate": 0, "ms_per_move": 113.89, "mean_score": 414660.0}
++ /Users/evintleovonzko/Documents/projects/evint/2048-ml/target/diag/release/game2048-ml benchmark highscore --agent expectimax --n-games 5 --seed 9300000 --threads 4 --output reports/highscore/2026-12-10/pilot/candidate-1.csv --search-config reports/highscore/2026-12-10/pilot/candidate-1.json
+{"ts": "2026-12-10T03:12:50.197150+00:00", "level": "info", "event": "pilot_candidate", "candidate": 1, "ms_per_move": 46.31, "mean_score": 407504.0}
++ /Users/evintleovonzko/Documents/projects/evint/2048-ml/target/diag/release/game2048-ml benchmark highscore --agent expectimax --n-games 5 --seed 9300000 --threads 4 --output reports/highscore/2026-12-10/pilot/candidate-2.csv --search-config reports/highscore/2026-12-10/pilot/candidate-2.json
+{"ts": "2026-12-10T03:12:52.210475+00:00", "level": "info", "event": "pilot_candidate", "candidate": 2, "ms_per_move": 0.02, "mean_score": 94855.2}
+{"ts": "2026-12-10T03:12:52.212739+00:00", "level": "info", "event": "stage_end", "stage": "pilot"}

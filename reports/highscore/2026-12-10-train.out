@@ -1,0 +1,8 @@
+{"ts": "2026-12-10T04:05:58.606198+00:00", "level": "info", "event": "stage_start", "stage": "train"}
++ /Users/evintleovonzko/Documents/projects/evint/2048-ml/target/diag/release/game2048-ml train --data data/raw/highscore-bc/training.csv --metadata data/raw/highscore-bc/training.metadata.csv --model random_forest --seed 42 --output reports/highscore/2026-12-10/models/bc-s42.json
+{"ts": "2026-12-10T05:22:17.955576+00:00", "level": "info", "event": "train_done", "round": "bc", "seed": 42, "peak_mb": 1616, "exit_code": 0}
++ /Users/evintleovonzko/Documents/projects/evint/2048-ml/target/diag/release/game2048-ml train --data data/raw/highscore-bc/training.csv --metadata data/raw/highscore-bc/training.metadata.csv --model random_forest --seed 43 --output reports/highscore/2026-12-10/models/bc-s43.json
+{"ts": "2026-12-10T06:46:53.257965+00:00", "level": "info", "event": "train_done", "round": "bc", "seed": 43, "peak_mb": 1513, "exit_code": 0}
++ /Users/evintleovonzko/Documents/projects/evint/2048-ml/target/diag/release/game2048-ml train --data data/raw/highscore-bc/training.csv --metadata data/raw/highscore-bc/training.metadata.csv --model random_forest --seed 44 --output reports/highscore/2026-12-10/models/bc-s44.json
+{"ts": "2026-12-10T07:51:17.923249+00:00", "level": "info", "event": "train_done", "round": "bc", "seed": 44, "peak_mb": 1726, "exit_code": 0}
+{"ts": "2026-12-10T07:51:17.923955+00:00", "level": "info", "event": "stage_end", "stage": "train"}

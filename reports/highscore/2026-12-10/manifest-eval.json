@@ -1,0 +1,12 @@
+{
+  "stage": "eval",
+  "created_utc": "2026-12-10T07:24:19.423193+00:00",
+  "files": {
+    "reports/highscore/2026-12-10/eval/expectimax.csv": "8084a159f0a2c3bdd01d3b1ef17f69b6f0362b37b1e104d8fc0f6acd9cce9074",
+    "reports/highscore/2026-12-10/eval/expectimax.jsonl": "716022db64a223b19b73d4e10ca5fc0ce4923d4dc84f2271ec9b3abb387767db",
+    "reports/highscore/2026-12-10/eval/heuristic.csv": "083987e0478f509436dcdb20d28cd0a55e5989725d3a2dd52907468370200bd2",
+    "reports/highscore/2026-12-10/eval/heuristic.jsonl": "4c30383f6a6071366eb4746cdaa94272a56e1ce36f623632464fbb4fe66b474d",
+    "reports/highscore/2026-12-10/eval/random.csv": "b238feda856f3f6647faeb8d4961574424716328a5af0092f85f579ebb6c21fa",
+    "reports/highscore/2026-12-10/eval/random.jsonl": "12ddf330296453f023d70e3712abd027f040fa05af3daf50613b0653fb820109"
+  }
+}

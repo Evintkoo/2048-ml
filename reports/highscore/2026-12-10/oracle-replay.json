@@ -1,0 +1,47 @@
+{
+  "expectimax.jsonl": {
+    "exit_code": 0,
+    "summary": {
+      "games": 50,
+      "moves": 795207,
+      "spawns": 795207,
+      "spawn_four": 79486,
+      "spawn_four_fraction": 0.09996,
+      "spawn_four_z": -0.13,
+      "spawn_cell_uniformity_max_abs_z": 1.61,
+      "max_tile": 32768,
+      "problems": 0
+    },
+    "mismatches": []
+  },
+  "heuristic.jsonl": {
+    "exit_code": 0,
+    "summary": {
+      "games": 100,
+      "moves": 54223,
+      "spawns": 54223,
+      "spawn_four": 5508,
+      "spawn_four_fraction": 0.10158,
+      "spawn_four_z": 1.23,
+      "spawn_cell_uniformity_max_abs_z": 2.2,
+      "max_tile": 1024,
+      "problems": 0
+    },
+    "mismatches": []
+  },
+  "random.jsonl": {
+    "exit_code": 0,
+    "summary": {
+      "games": 100,
+      "moves": 12165,
+      "spawns": 12165,
+      "spawn_four": 1196,
+      "spawn_four_fraction": 0.09831,
+      "spawn_four_z": -0.62,
+      "spawn_cell_uniformity_max_abs_z": 1.61,
+      "max_tile": 256,
+      "problems": 0
+    },
+    "mismatches": []
+  }
+}
