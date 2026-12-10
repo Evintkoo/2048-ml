@@ -1,0 +1,56 @@
+\clearpage
+\section{High-score study: search, imitation and behaviour (exploratory)}\label{sec:highscore}
+\ifnum\HighScoreRun=1
+This section reports a separate, exploratory study whose aim is the highest score rather than reaching 2048. It was planned in \code{plans/10-High-Score/001-high-score-agent.md} after the declared confirmatory protocol was fixed, shares none of that protocol's corpus or seeds, and changes none of its decisions. Every game here is uncapped: it runs until no move is legal. All numbers are generated from \code{reports/highscore/2026-12-10/}.
+
+\paragraph{Validity of the games.} An independent Python oracle (\code{scripts/game\_oracle.py}) replayed all \HsOracleMoves{} moves of the expectimax, heuristic and random evaluation games and found \HsOracleProblems{} rule violations; new tiles were 4 in \HsSpawnFour\% of spawns, against the 10\% the rules specify. The bitboard used for lookahead was compared with the engine on $10^6$ random boards in all four directions with no mismatch, and rerunning expectimax games 0--2 reproduced their traces byte for byte.
+
+\subsection{How each agent decides}\label{sec:hs-walkthrough}
+All agents are called by one function, \code{Chooser::choose} (\code{src/highscore.rs:127--178}), once per move. An agent only proposes a direction; the game is always advanced by the exact engine in \code{src/game\_engine}, so no agent can change the rules.
+
+\paragraph{Random and heuristic.} The random agent draws uniformly from the legal moves. The heuristic (\code{src/policy.rs:35--55}) tries each legal move once, without modelling the spawn, and keeps the one maximising $100\,\mathrm{empty} + 25\,\mathrm{monotonicity} + 10\,\mathrm{smoothness} + 100\,\mathrm{corner\_max} + 15\,\mathrm{merges}$. Its ``monotonicity'' counts adjacent pairs that are equal or include an empty cell (\code{src/state.rs:104--128}), a coarse proxy rather than a test of ordering.
+
+\paragraph{Expectimax.} The board is packed into 64 bits, four bits per cell holding the tile's exponent (\code{src/search/bitboard.rs}). Tables of 65{,}536 entries give, for every possible row, the row after sliding, the points gained and an evaluation. A board's evaluation sums the row evaluation over its four rows and four columns:
+\[ 200{,}000 + 270\,\mathrm{empty} + 700\,\mathrm{merges} - 47\min(M_\ell, M_r) - 11\textstyle\sum r^{3.5}, \]
+where $r$ is a tile exponent and $M_\ell$, $M_r$ sum $a^4-b^4$ over the adjacent pairs that decrease or increase along the row; the weights are those of a public 2048 solver. Taking $\min(M_\ell,M_r)$ penalises rows that are ordered in neither direction, which pushes the large tiles into a monotone chain along an edge. The search (\code{src/search/expectimax.rs}) alternates max nodes (best legal move; a board with no legal move is worth 0) and chance nodes (every empty cell, a 2 with probability 0.9 and a 4 with 0.1). Branches below cumulative probability $10^{-4}$ are cut, and the depth is $\max(2,\ \text{distinct tiles}-3)$, so the search looks further as the board fills with different values. Values are cached by board, with one cache shared across the four root moves of a decision.
+
+\paragraph{Supervised imitation.} The model policy (\code{src/policy.rs:78--101}) sees 17 numbers, the 16 cells divided by 32{,}768 and a scaled log score, and plays the most probable legal move. Its labels come from a teacher, a fixed-depth-2 expectimax search chosen because the full search is too slow to label two million boards. Behaviour cloning (BC) uses 1{,}991{,}824 boards from 625 teacher games; a RandomForest is fitted on 1{,}690{,}122 of them, the rest being held out by game. Each of two DAgger rounds then lets the current best model play 300 games (with a 10\% chance of a random move), asks the teacher for its move on every board the model visited, appends those boards to the corpus (capped at 2.4 million rows, keeping the newest games) and retrains. Three model seeds (42, 43, 44) are trained in each round.
+
+\input{generated/tab_hs_scores}
+\input{generated/tab_hs_tests}
+
+\subsection{Scores}
+Table~\ref{tab:hs-scores} gives the results and Table~\ref{tab:hs-tests} the tests. Expectimax averaged \HsExMean{} points (median \HsExMedian, best \HsExBest), about fifty times the heuristic (\HsHeurMean) and nearly four hundred times random play (\HsRandMean). Every one of its 50 games reached 8192, \HsExReachSixteen\% reached 16{,}384 and \HsExReachThirtyTwo\% reached 32{,}768; none reached 65{,}536. H3 holds. The imitation policies did not come close: behaviour cloning averaged \HsBcMean{}, about twice random play but well below the heuristic, so H4 is falsified. The first DAgger round scored lower (\HsDaggerOneMean) and the second slightly higher (\HsDaggerTwoMean) than behaviour cloning, a difference that is not significant ($p=\HsPDAggerTwoBC$), so H5 is falsified. Figure~\ref{fig:hs-reach} shows where each agent stops.
+
+\begin{figure}[tb]\centering
+\includegraphics[width=0.8\linewidth]{generated/fig_hs_reach.pdf}
+\caption{Share of games whose largest tile reached each value, uncapped games. Imitation curves pool three model seeds.}\label{fig:hs-reach}
+\end{figure}
+
+\subsection{How the best agent plays}
+Four patterns describe the expectimax agent over its \HsExMoves{} decisions (Table~\ref{tab:hs-behavior}, Figure~\ref{fig:hs-corner}).
+\begin{enumerate}
+\item \textbf{One corner, held.} The largest tile was in a corner at \HsExCorner\% of decisions, and once in a corner it stayed in that corner after \HsExSticky\% of moves. Within a game the agent settles on one corner; across games the top-left was used most (43\% of decisions) but all four corners appear, because nothing in the evaluation prefers one.
+\item \textbf{No forbidden direction.} All four moves are used at 23--27\%. The common human rule of never pressing one direction is not what the agent does: the corner is kept because the search avoids moves that would dislodge the large tile, not because any direction is banned.
+\item \textbf{Space shrinks steadily.} Empty cells fall from \HsExEmptyEarly{} on average before the first 256 to \HsExEmptyLate{} once a 32{,}768 is on the board, while the share of ordered rows and columns rises from 0.71 in the middle game to 0.75 late (overall \HsExMono). The agent trades space for order as the tiles grow.
+\item \textbf{Doubling time.} The median game first reached 16{,}384 at move \HsExMedFirstSixteen{} and 32{,}768 at move \HsExMedFirstThirtyTwo: each tile takes about twice as long as the one before, as the sum of tile values requires.
+\end{enumerate}
+
+\begin{figure}[tb]\centering
+\includegraphics[width=\linewidth]{generated/fig_hs_corner.pdf}
+\caption{Share of decisions at which the largest tile sat in each cell (DAgger~2 averages three model seeds). The search agent keeps it in a corner; the imitation policy has learned the top-left preference only partly; the heuristic and random agents rarely keep it in a corner.}\label{fig:hs-corner}
+\end{figure}
+\input{generated/tab_hs_behavior}
+
+\subsection{How the best agent loses}\label{sec:hs-failure}
+Table~\ref{tab:hs-death} describes the final board of every lost game. The expectimax agent does not lose by abandoning its strategy: in 94\% of losses the largest tile was still in its corner, and the final boards hold a median of seven tiles of 256 or more arranged in a descending chain of about five cells from the corner. It loses by running out of room. Those seven large tiles leave about nine cells in which to build the next tile, and in the worst case building a tile of $2^k$ from new 2s needs a descending run of nearly $k$ cells. Over a whole game, the board was full after the new tile appeared on 11.5\% of moves (median over games), and in the last 20 moves before the end it was usually full after the new tile appeared (median 0 empty cells per game). In 70\% of losses the second-largest tile was exactly half the largest, so the game ended one merge short of doubling the top tile; in 56\% one or more powers of two were missing from the chain, which forces a long rebuild in the remaining space. This also explains why no game reached 65{,}536: building a second 32{,}768 beside the first needs a descending chain of about 14 further tiles, nearly the whole board.
+
+\input{generated/tab_hs_death}
+
+\subsection{Why imitation failed}
+The imitation policies agreed with the teacher on 45\% of the boards they visited, against 25\% for a uniform guess. They learned the teacher's \emph{average} style, a preference for Up and Left that piles large tiles into the top-left (Figure~\ref{fig:hs-corner}), but not its \emph{conditional} rule of when to break that habit: their largest tile was in a corner only about half the time. Their losses do not resemble the teacher's: the median final board holds no tile of 256 or more after behaviour cloning and at most one after DAgger. Two causes are likely and neither was isolated here: the teacher was the weaker fixed-depth-2 search, and the 16 raw cell values (plus the score) give a tree model no direct view of the relations (adjacency, order, equal neighbours) that the search evaluates. The search agent's corner rule therefore stays much stronger than a model trained to copy it. This repeats, with a far stronger teacher, the main exploratory finding of Section~\ref{sec:res-2048}: under this feature set, the classifier policies sit near the bottom of the score range however good their labels are.
+
+\paragraph{Deviations from the plan.} The evaluation used 50 expectimax games instead of 100, because each game takes about 11 minutes (median wall-clock time on the shared host). The depth rule and the shared cache were the investigator's choice after the pilot, recorded alongside, not in place of, the frozen pilot values (\code{frozen-thresholds.json}). The imitation teacher was fixed depth 2, not the full search. RandomForest used fixed default settings, not tuned ones: one fixed fit took about 15 minutes, and tuning would multiply that by the number of trials for each of nine fits. No uncapped rollout-teacher games were run, so H3's comparison with that teacher uses 20 games capped at 1{,}000 moves.
+\else
+The high-score study has not been run.
+\fi

@@ -25,6 +25,9 @@ The confirmatory protocol declared before fitting was executed on the 20{,}000-g
 The decisions on H1--H3, the candidate ranking and the winner-or-none statement are those of Section~\ref{sec:confirmatory-results}; they hold only under that protocol, corpus and seed range, and answer ``best model'' only in that sense.
 \fi
 
+\paragraph{High-score study.}
+\ifnum\HighScoreRun=1 For the highest score, search beats learning by a wide margin in this study: expectimax averaged \HsExMean{} points, the heuristic \HsHeurMean{} and the best imitation round \HsDaggerTwoMean{}. The imitation policies copied the search agent's average move preferences but not its corner discipline, and DAgger gave no significant gain. This is exploratory evidence from one teacher, one feature set and one model family (Section~\ref{sec:highscore}).\fi
+
 \paragraph{RQ4: uncertainty and seed sensitivity.}
 \ifnum\ConfirmatoryRun=0
 Not answered.

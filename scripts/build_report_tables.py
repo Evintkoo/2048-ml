@@ -356,6 +356,120 @@ else:
           " Rule: " + tex(a["winner_rule"]) + ".\n"
     write("confirmatory.tex", s)
 
+# ---------------------------------------------------------------- high-score study (exploratory, plan 10-High-Score/001)
+HS = R / "highscore/2026-12-10"
+HSB = HS / "behavior/behavior.json"
+if not HSB.exists():
+    MISSING.append(str(HSB)); macro("HighScoreRun", "0")
+else:
+    from scipy.stats import mannwhitneyu
+    macro("HighScoreRun", "1")
+    beh = json.load(open(HSB))
+    SEEDS3 = (42, 43, 44)
+    def hs_scores(paths):
+        return [(int(g["score"]), int(g["max_tile"])) for p in paths for g in csv.DictReader(open(p))]
+    groups = {  # display name -> (score csvs, behaviour keys)
+        "Expectimax": ([HS / "eval/expectimax.csv"], ["expectimax"]),
+        "Heuristic": ([HS / "eval/heuristic.csv"], ["heuristic"]),
+        "Random": ([HS / "eval/random.csv"], ["random"]),
+        "BC": ([HS / f"eval-ml/bc-s{s}.csv" for s in SEEDS3], [f"bc-s{s}" for s in SEEDS3]),
+        "DAgger 1": ([HS / f"eval-ml/dagger1-s{s}.csv" for s in SEEDS3], [f"dagger1-s{s}" for s in SEEDS3]),
+        "DAgger 2": ([HS / f"eval-ml/dagger2-s{s}.csv" for s in SEEDS3], [f"dagger2-s{s}" for s in SEEDS3]),
+    }
+    S = {k: hs_scores(v[0]) for k, v in groups.items()}
+    sc = {k: [a for a, _ in v] for k, v in S.items()}
+    share = lambda k, t: np.mean([m >= t for _, m in S[k]])
+    rows = []
+    for k in groups:
+        x = np.array(sc[k])
+        rows.append([k, intf(len(x)), intf(round(x.mean())), intf(np.median(x)), intf(x.max()), intf(max(m for _, m in S[k]))]
+                    + [num(share(k, t), 2) for t in (2048, 8192, 16384, 32768)])
+    write("tab_hs_scores.tex", table(
+        ["Agent", "Games", "Mean", "Median", "Best", "Max tile", "$\\geq$2048", "$\\geq$8192", "$\\geq$16384", "$\\geq$32768"], rows, "lrrrrrrrrr",
+        "High-score study: uncapped games (no move limit) from evaluation seeds 9\\,200\\,000 onward. Imitation rows pool three model seeds (42, 43, 44) of 100 games each.",
+        "tab:hs-scores", small="\\footnotesize\\setlength{\\tabcolsep}{3.5pt}",
+        note="Shares are the fraction of games whose largest tile reached at least the stated value. Every game ended with no legal move; none reached the 65\\,536 representation limit."))
+    tests = [("H3", "Expectimax $>$ heuristic", "Expectimax", "Heuristic", 0.01),
+             ("H3", "Expectimax $>$ random", "Expectimax", "Random", 0.01),
+             ("H4", "BC $>$ heuristic", "BC", "Heuristic", 0.05),
+             ("--", "BC $>$ random", "BC", "Random", 0.05),
+             ("H5", "DAgger 2 $>$ BC", "DAgger 2", "BC", 0.05),
+             ("--", "DAgger 1 $>$ BC", "DAgger 1", "BC", 0.05)]
+    trow = []
+    for hid, lab, a, b, alpha in tests:
+        p = mannwhitneyu(sc[a], sc[b], alternative="greater").pvalue
+        macro("HsP" + re.sub(r"[^A-Za-z]", "", (a + b).replace("1", "One").replace("2", "Two")), sci(p))
+        trow.append([hid, lab, intf(round(np.mean(sc[a]))), intf(round(np.mean(sc[b]))), sci(p), f"{alpha:g}", ("holds" if p < alpha else "falsified") if hid != "--" else ("sig." if p < alpha else "not sig.")])
+    write("tab_hs_tests.tex", table(["Hyp.", "Comparison", "Mean A", "Mean B", "One-sided $p$", "$\\alpha$", "Verdict"], trow, "llrrrrl",
+        "High-score study: one-sided Mann--Whitney tests on final game score. H3--H5 are the plan's exploratory hypotheses; rows marked -- are descriptive.",
+        "tab:hs-tests", note="H3 also required at least half of the expectimax games to reach 8192 (observed: all 50). The declared H3 comparison with an uncapped rollout teacher was not run; the capped 1{,}000-move rollout teacher averaged 18{,}917 over 20 games."))
+    def avg(keys, f): return float(np.mean([f(beh[k]) for k in keys]))
+    brow = []
+    for k, (_, keys) in groups.items():
+        ms = [avg(keys, lambda b, d=d: b["move_share"][d]) for d in ("Up", "Down", "Left", "Right")]
+        agree = "--" if "teacher_disagreement" not in beh[keys[0]] or not beh[keys[0]]["teacher_disagreement"] else num(1 - avg(keys, lambda b: b["teacher_disagreement"]["overall"]), 2)
+        brow.append([k] + [num(m, 2) for m in ms] + [num(avg(keys, lambda b: b["max_tile_position"]["corner"]), 3),
+                     num(avg(keys, lambda b: b["corner_stickiness"]), 3), num(avg(keys, lambda b: b["monotonicity"]["overall"]), 2), agree])
+    write("tab_hs_behavior.tex", table(["Agent", "Up", "Down", "Left", "Right", "Max in corner", "Corner kept", "Monotone", "Agrees w/ teacher"], brow, "lrrrrrrrr",
+        "High-score study: play-style metrics over every decision. Imitation rows average the three model seeds.",
+        "tab:hs-behavior", small="\\footnotesize\\setlength{\\tabcolsep}{3.5pt}",
+        note="Max in corner: share of decisions with the largest tile in a corner. Corner kept: share of moves after which a corner-held largest tile is still in the same corner. Monotone: share of rows and columns whose tiles are ordered. Agrees w/ teacher: share of the model's moves equal to the fixed-depth-2 expectimax teacher's move on the same board."))
+    drow = []
+    for k, (_, keys) in groups.items():
+        ds = lambda b: b["death_structure"]
+        h = lambda keys, f, key: sum(int(ds(beh[x])[f]["hist"].get(key, 0)) for x in keys) / sum(ds(beh[x])["games"] for x in keys)
+        drow.append([k, num(avg(keys, lambda b: ds(b)["snake_chain"]["median"]), 1), num(avg(keys, lambda b: ds(b)["ladder_cells"]["median"]), 1),
+                     num(h(keys, "second_ratio", "2"), 2), num(h(keys, "ladder_gaps", "0"), 2),
+                     num(avg(keys, lambda b: ds(b)["full_board_move_share"]["median"]), 3),
+                     num(avg(keys, lambda b: b["endings"]["game_over_max_tile_in_corner_share"]), 2),
+                     num(avg(keys, lambda b: b["endings"]["game_over_mean_distinct_tiles"]), 1)])
+    write("tab_hs_death.tex", table(["Agent", "Snake chain", "Cells $\\geq$256", "2nd = max/2", "No gap", "Full-board moves", "Max in corner", "Distinct tiles"], drow, "lrrrrrrr",
+        "High-score study: structure of the final board of every lost game.",
+        "tab:hs-death", small="\\footnotesize\\setlength{\\tabcolsep}{3pt}",
+        note="Snake chain: median length of the longest non-increasing run from a corner along a boustrophedon path. Cells $\\geq$256: median number of such cells. 2nd = max/2: share of games whose second-largest tile is half the largest. No gap: share with every power of two from 256 up to half the largest tile present. Full-board moves: median share of moves after which the board had no empty cell. Imitation rows average the medians of the three model seeds."))
+    # reach curve: share of games reaching each tile
+    TILES = [256, 512, 1024, 2048, 4096, 8192, 16384, 32768]
+    COL = {"Expectimax": "#257de0", "DAgger 2": "#f47230", "BC": "#00b894", "Heuristic": "#f2a600", "Random": "#ee7fac"}
+    MK = {"Expectimax": "o", "DAgger 2": "s", "BC": "^", "Heuristic": "D", "Random": "v"}
+    fig, ax = plt.subplots(figsize=(6.2, 3.2))
+    for k in COL:
+        y = [share(k, t) for t in TILES]
+        ax.plot(range(len(TILES)), y, color=COL[k], lw=2, marker=MK[k], ms=5, label=k)
+    ax.set_xticks(range(len(TILES))); ax.set_xticklabels([str(t) for t in TILES], fontsize=8)
+    ax.set_ylabel("Share of games reaching tile"); ax.set_xlabel("Tile"); ax.set_ylim(-0.02, 1.02)
+    ax.grid(axis="y", color="#e5e5e5", lw=0.6); ax.spines[["top", "right"]].set_visible(False)
+    ax.legend(frameon=False, fontsize=8, loc="center", bbox_to_anchor=(0.6, 0.5))
+    fig.tight_layout(); fig.savefig(OUT / "fig_hs_reach.pdf"); plt.close(fig)
+    # where the largest tile sits: per-cell share heatmaps
+    hm = [("Expectimax", ["expectimax"]), ("DAgger 2", groups["DAgger 2"][1]), ("Heuristic", ["heuristic"]), ("Random", ["random"])]
+    fig, axs = plt.subplots(1, 4, figsize=(7.4, 2.2))
+    for ax, (k, keys) in zip(axs, hm):
+        g = np.mean([beh[x]["max_tile_cell_share"] for x in keys], axis=0).reshape(4, 4)
+        ax.imshow(g, cmap="Blues", vmin=0, vmax=0.5)
+        for r in range(4):
+            for c in range(4):
+                ax.text(c, r, f"{g[r, c]:.2f}", ha="center", va="center", fontsize=6.5, color="white" if g[r, c] > 0.25 else "#333333")
+        ax.set_title(k, fontsize=9); ax.set_xticks([]); ax.set_yticks([])
+    fig.tight_layout(); fig.savefig(OUT / "fig_hs_corner.pdf"); plt.close(fig)
+    ex = beh["expectimax"]
+    macro("HsExMean", intf(round(np.mean(sc["Expectimax"])))); macro("HsExBest", intf(max(sc["Expectimax"])))
+    macro("HsExMedian", intf(np.median(sc["Expectimax"])))
+    macro("HsExMoves", intf(ex["moves"])); macro("HsExCorner", num(100 * ex["max_tile_position"]["corner"], 1))
+    macro("HsExSticky", num(100 * ex["corner_stickiness"], 1))
+    macro("HsExMono", num(ex["monotonicity"]["overall"], 2))
+    macro("HsExEmptyEarly", num(ex["empty_by_phase"]["<256"], 1)); macro("HsExEmptyLate", num(ex["empty_by_phase"]["32768"], 1))
+    macro("HsExReachThirtyTwo", intf(round(100 * share("Expectimax", 32768))))
+    macro("HsExReachSixteen", intf(round(100 * share("Expectimax", 16384))))
+    macro("HsExMedFirstThirtyTwo", intf(ex["reach"]["32768"]["median_first_move"]))
+    macro("HsExMedFirstSixteen", intf(ex["reach"]["16384"]["median_first_move"]))
+    macro("HsHeurMean", intf(round(np.mean(sc["Heuristic"])))); macro("HsRandMean", intf(round(np.mean(sc["Random"]))))
+    macro("HsBcMean", intf(round(np.mean(sc["BC"])))); macro("HsDaggerTwoMean", intf(round(np.mean(sc["DAgger 2"]))))
+    macro("HsDaggerOneMean", intf(round(np.mean(sc["DAgger 1"]))))
+    oracle = json.load(open(HS / "oracle-replay.json"))
+    macro("HsOracleMoves", intf(sum(v["summary"]["moves"] for v in oracle.values())))
+    macro("HsOracleProblems", intf(sum(v["summary"]["problems"] for v in oracle.values())))
+    macro("HsSpawnFour", num(100 * oracle["expectimax.jsonl"]["summary"]["spawn_four_fraction"], 2))
+
 # ---------------------------------------------------------------- macros
 write("macros.tex", "\n".join(rf"\newcommand{{\{k}}}{{{v}}}" for k, v in macros.items()) + "\n")
 if MISSING: print("WARNING missing/unmapped:", MISSING, file=sys.stderr)

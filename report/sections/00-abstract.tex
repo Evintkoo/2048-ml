@@ -17,6 +17,8 @@ baseline and far below the heuristic baseline. An adversarial self-review found 
 zero; exact recomputations are reported instead.
 \textbf{Confirmatory study.}
 \ifnum\ConfirmatoryRun=1 Results are reported in Section~\ref{sec:confirmatory-results}.\else The confirmatory study has not yet been run; this version contains no confirmatory result, ranking or winner.\fi\ 
+\textbf{High-score study (exploratory).}
+\ifnum\HighScoreRun=1 An expectimax search agent averaged \HsExMean{} points over 50 uncapped games (best \HsExBest; every game reached 8192, \HsExReachThirtyTwo\% reached 32{,}768), keeping its largest tile in a corner at \HsExCorner\% of decisions and losing by running out of space rather than losing the corner. RandomForest policies imitating a depth-2 search teacher, with two DAgger rounds, scored \HsBcMean--\HsDaggerTwoMean, below the heuristic (Section~\ref{sec:highscore}).\fi
 \textbf{Conclusion.} The evidence supports implementation-level claims (rule correctness, repeatability, resource observations) under the
 stated protocols. It supports no claim of AutoML superiority, no claim that one language or framework is faster, and no selected-model result for 2048.
 \end{abstract}
