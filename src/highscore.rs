@@ -385,8 +385,11 @@ pub fn run(config: &RunConfig) -> Result<RunSummary, String> {
         Some(p) => {
             let meta = p.with_extension("metadata.csv");
             Some((
-                open_append(p, Some(&csv_header()))?,
-                open_append(&meta, Some("row_index,game_id,move_index,score"))?,
+                std::io::BufWriter::new(open_append(p, Some(&csv_header()))?),
+                std::io::BufWriter::new(open_append(
+                    &meta,
+                    Some("row_index,game_id,move_index,score"),
+                )?),
                 count_rows(p)?,
             ))
         }
@@ -501,7 +504,12 @@ fn count_rows(path: &Path) -> Result<usize, String> {
     Ok(lines.saturating_sub(1))
 }
 
-type Corpus<'a> = (std::fs::File, std::fs::File, usize);
+/// Buffered corpus writers (one row is 18 formatted fields) and the next row index.
+type Corpus = (
+    std::io::BufWriter<std::fs::File>,
+    std::io::BufWriter<std::fs::File>,
+    usize,
+);
 
 fn write_record(
     record: &GameRecord,
