@@ -242,6 +242,86 @@ class TestFailures(Base):
         self.assertEqual(len(rows), 1)
 
 
+class TestDeathStructure(Base):
+    SNAKE = [65536, 32768, 16384, 8192, 512, 1024, 2048, 4096, 256, 128, 64, 32, 2, 4, 8, 16]
+
+    def test_snake_chain_perfect_snake(self):
+        # row-wise from corner 0: row0 L->R, row1 R->L (cells 7,6,5,4), row2 L->R, row3 R->L: all descending
+        self.assertEqual(aab.snake_chain(self.SNAKE), 16)
+
+    def test_snake_chain_column_snake(self):
+        # column-wise from corner 0: col0 top->bottom 256,128,64,32 then col1 bottom->top 16,8,4,2 (cells 13,9,5,1);
+        # next cell (2) is empty -> 8. Row-wise paths are shorter (row0 = 256, 0 -> 1).
+        b = z(c0=256, c4=128, c8=64, c12=32, c13=16, c9=8, c5=4, c1=2)
+        self.assertEqual(aab.snake_chain(b), 8)
+
+    def test_snake_chain_interior_max_and_equal_tiles(self):
+        # every corner cell is empty, so no path gets past its first cell
+        self.assertEqual(aab.snake_chain(z(c5=64, c6=32, c9=16)), 1)
+        # equal neighbours are allowed (<=): 8,8,8 along row 0 from corner 0, then cell 7 empty -> 3
+        self.assertEqual(aab.snake_chain(z(c0=8, c1=8, c2=8)), 3)
+
+    def test_snake_chain_rising_tile_breaks(self):
+        # row 0: 2048, 1024, 256, 2 then cell 7 empty -> 4 ; 256 -> 512 increase would break
+        self.assertEqual(aab.snake_chain(z(c0=2048, c1=1024, c2=256, c3=2)), 4)
+        self.assertEqual(aab.snake_chain(z(c0=256, c1=512, c2=2)), 1)
+
+    def test_ladder_cells(self):
+        self.assertEqual(aab.ladder_cells(self.SNAKE), 9)  # 256..65536
+        self.assertEqual(aab.ladder_cells(z(c0=2048, c1=1024, c2=256, c3=2)), 3)
+        self.assertEqual(aab.ladder_cells(z(c0=128, c1=64)), 0)
+
+    def test_second_ratio(self):
+        self.assertEqual(aab.second_ratio(self.SNAKE), 2)
+        self.assertEqual(aab.second_ratio(z(c0=2048, c1=1024, c2=256, c3=2)), 2)
+        self.assertEqual(aab.second_ratio(z(c0=8, c1=8)), 1)  # duplicates count
+        self.assertEqual(aab.second_ratio(z(c0=4096, c1=64, c2=8)), 64)
+
+    def test_ladder_gaps(self):
+        # max 2048: k = 8..10 -> 256, 512, 1024; 512 absent -> 1
+        self.assertEqual(aab.ladder_gaps(z(c0=2048, c1=1024, c2=256, c3=2)), 1)
+        self.assertEqual(aab.ladder_gaps(self.SNAKE), 0)
+        self.assertEqual(aab.ladder_gaps(z(c0=2048)), 3)
+        self.assertEqual(aab.ladder_gaps(z(c0=256, c1=2)), 0)  # no k in range(8, 8)
+        self.assertEqual(aab.ladder_gaps(z(c0=128)), 0)
+
+    def test_full_board_move_share(self):
+        full = [2, 4, 2, 4, 4, 2, 4, 2, 2, 4, 2, 4, 4, 2, 4, 2]
+        steps = [{"after_spawn": full}, {"after_spawn": z(c0=2)}, {"after_spawn": full}, {"after_spawn": z(c1=2)}]
+        self.assertEqual(aab.full_board_move_share(steps), 0.5)
+        self.assertEqual(aab.full_board_move_share([{"after_spawn": z(c0=2)}]), 0.0)
+
+    def test_behavior_json_block(self):
+        # final board of each game = after_spawn of its only step (hand-derived)
+        # g1: [2@0,2@3] Left -> [4,0..], spawn 2@15: chain 1, ladder 0, ratio 4/2=2, gaps 0, full share 0
+        g1 = build_game(z(c0=2, c3=2), [(LEFT, 15, 2)], seed=1, ended_by="terminal")
+        # g2: [8@0,8@1] Left -> [16,0,..], spawn 2@15 -> same shape, ratio 8
+        g2 = build_game(z(c0=8, c1=8), [(LEFT, 15, 2)], seed=2, ended_by="terminal")
+        g3 = one_step(z(c0=2, c3=2), 3)  # move_limit game: excluded
+        m, _ = self.analyse([g1, g2, g3])
+        d = m["death_structure"]
+        self.assertEqual(d["games"], 2)
+        self.assertEqual(d["snake_chain"], {"median": 1, "hist": {"1": 2}})
+        self.assertEqual(d["ladder_cells"], {"median": 0})
+        self.assertEqual(d["second_ratio"], {"hist": {"2": 1, "8": 1}})
+        self.assertEqual(d["ladder_gaps"], {"hist": {"0": 2}})
+        self.assertEqual(d["full_board_move_share"], {"median": 0.0})
+
+    def test_behavior_json_no_lost_games(self):
+        m, _ = self.analyse([share_game()])
+        d = m["death_structure"]
+        self.assertEqual(d["games"], 0)
+        self.assertIsNone(d["snake_chain"]["median"])
+        self.assertEqual(d["snake_chain"]["hist"], {})
+
+    def test_failures_md_has_death_structure(self):
+        _, out = self.analyse([lost_game()])
+        with open(os.path.join(out, "failures.md")) as f:
+            text = f.read()
+        self.assertIn("## Death structure", text)
+        self.assertIn("| snake_chain median |", text)
+
+
 class TestFaults(Base):
     def run_bad(self, lines, games=()):
         trace = os.path.join(self.dir, "bad.jsonl")

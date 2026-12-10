@@ -96,6 +96,88 @@ def merges_in_move(before, after_move):
     return sum(1 for v in before if v) - sum(1 for v in after_move if v)
 
 
+def _snake_paths():
+    """The 8 boustrophedon paths: row-wise and column-wise, starting at each corner; alternate lines reverse."""
+    paths = []
+    for rows_first in (True, False):
+        for flip_r in (False, True):
+            for flip_c in (False, True):
+                path = []
+                for a in range(4):
+                    seq = list(range(4))[::-1] if a % 2 else list(range(4))
+                    for b in seq:
+                        r, c = (a, b) if rows_first else (b, a)
+                        path.append((3 - r if flip_r else r) * 4 + (3 - c if flip_c else c))
+                paths.append(path)
+    return paths
+
+
+SNAKE_PATHS = _snake_paths()
+
+
+def snake_chain(board):
+    """Max over the 8 snake paths of the prefix length where each next cell is non-zero and <= the previous."""
+    best = 0
+    for p in SNAKE_PATHS:
+        n = 1
+        for i in range(1, 16):
+            if board[p[i]] and board[p[i]] <= board[p[i - 1]]:
+                n += 1
+            else:
+                break
+        best = max(best, n)
+    return best
+
+
+def ladder_cells(board):
+    """Number of cells holding a tile >= 256."""
+    return sum(1 for v in board if v >= 256)
+
+
+def second_ratio(board):
+    """Max tile / second-largest value (duplicates counted: sorted(board)[-2])."""
+    s = sorted(board)
+    return s[-1] / s[-2]
+
+
+def ladder_gaps(board):
+    """Powers of two 2^k, k = 8 .. log2(max)-1, absent from the board."""
+    present = set(board)
+    return sum(1 for k in range(8, max(board).bit_length() - 1) if 2 ** k not in present)
+
+
+def full_board_move_share(steps):
+    """Fraction of steps whose after_spawn has no empty cell."""
+    return sum(1 for s in steps if empties(s["after_spawn"]) == 0) / len(steps) if steps else None
+
+
+def _hist(values):
+    """{value: count} sorted by value, integral floats shown as ints, keys as strings for JSON."""
+    acc = {}
+    for v in values:
+        v = int(v) if float(v).is_integer() else v
+        acc[v] = acc.get(v, 0) + 1
+    return {str(k): acc[k] for k in sorted(acc)}
+
+
+def death_structure(games):
+    """Structure of the final board of game_over games: snake_chain (median + histogram), ladder_cells
+    (median), second_ratio (histogram), ladder_gaps (histogram), full_board_move_share (per-game median)."""
+    over = [g for g in games if g["game"].get("end_reason") == "game_over"]
+    fb = [g["game"]["final_board"] for g in over]
+    med = lambda xs: statistics.median(xs) if xs else None  # noqa: E731
+    chains = [snake_chain(b) for b in fb]
+    return {
+        "games": len(over),
+        "snake_chain": {"median": med(chains), "hist": _hist(chains)},
+        "ladder_cells": {"median": med([ladder_cells(b) for b in fb])},
+        "second_ratio": {"hist": _hist([second_ratio(b) for b in fb])},
+        "ladder_gaps": {"hist": _hist([ladder_gaps(b) for b in fb])},
+        "full_board_move_share": {"median": med([full_board_move_share(g["game"]["steps"]) for g in over
+                                                 if g["game"]["steps"]])},
+    }
+
+
 # ------------------------------------------------------------------ reading + replay
 def sha256_file(path):
     h = hashlib.sha256()
@@ -197,6 +279,7 @@ def analyse_games(games):
       (moves made) at which it first appears among those games.
     endings: counts of end_reason; for game_over games, share whose final max tile is in a corner and
       mean number of distinct tile values on the final board.
+    death_structure: see death_structure() (final_board of game_over games).
     teacher_disagreement: (only if steps carry teacher_action) rate action != teacher_action, overall
       and by phase, excluding explored steps."""
     n_games = len(games)
@@ -259,6 +342,7 @@ def analyse_games(games):
         "game_over_max_tile_in_corner_share": _mean([1.0 if max_pos(g["last"]) in CORNERS else 0.0 for g in over]),
         "game_over_mean_distinct_tiles": _mean([len({v for v in g["last"] if v}) for g in over]),
     }
+    out["death_structure"] = death_structure(games)
     # teacher
     td = [(phase_of(max(b)), s["action"] != s["teacher_action"]) for b, _, s in decisions
           if "teacher_action" in s and not s.get("explored")]
@@ -312,6 +396,16 @@ def failure_report(name, games, last_moves):
         lines.append(f"- Median empty cells at {last_moves} moves before the end: {med}")
     else:
         lines.append("- No lost games in this trace.")
+    ds = death_structure(games)
+    fmt = lambda h: ", ".join(f"{k}: {v}" for k, v in h.items()) or "-"  # noqa: E731
+    lines += ["", "## Death structure", "", f"Final boards of {ds['games']} lost games.", "",
+              "| metric | value |", "|---|---|",
+              f"| snake_chain median | {ds['snake_chain']['median']} |",
+              f"| snake_chain histogram | {fmt(ds['snake_chain']['hist'])} |",
+              f"| ladder_cells median | {ds['ladder_cells']['median']} |",
+              f"| second_ratio histogram | {fmt(ds['second_ratio']['hist'])} |",
+              f"| ladder_gaps histogram | {fmt(ds['ladder_gaps']['hist'])} |",
+              f"| full_board_move_share median | {ds['full_board_move_share']['median']} |"]
     return "\n".join(lines) + "\n"
 
 
