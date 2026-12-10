@@ -12,6 +12,7 @@ pub mod hyperopt_config;
 pub mod parquet_io;
 pub mod policy;
 pub mod registry;
+pub mod search;
 pub mod seeds;
 pub mod state;
 pub mod training;
