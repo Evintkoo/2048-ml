@@ -161,6 +161,7 @@ Execution order is repository-relative lexicographic order, beginning with `plan
 | 155 | [`plans/09-Quality/04-Review/README.md`](plans/09-Quality/04-Review/README.md) | Complete: review index reconciled | Re-read index and confirmed procedure-only status; no independent peer, code, or experiment review is recorded. |
 | 156 | [`plans/09-Quality/README.md`](plans/09-Quality/README.md) | Complete: quality index reconciled | Quality index and ticket dispositions remain accurate: 39/39 root tests, hosted CI, no coverage/oracle/full replication, and no independent reviews. |
 | 157 | [`plans/README.md`](plans/README.md) | Complete: root plan index reconciled | Re-read root index and confirmed child series are linked; ticket-level completion and partial/N/A dispositions remain in the ledger. |
+| 158 | [`plans/10-High-Score/001-high-score-agent.md`](plans/10-High-Score/001-high-score-agent.md) | Complete: H1, H2, H3, H6, H7 hold; H4, H5 falsified; F2 partial (unit level) | Expectimax mean 427,735 over 50 uncapped games (best 838,408; all reached 8192, 26% reached 32768). BC/DAgger RandomForest 2,283-2,521, below the heuristic. Proof log with run logs, sha256 and deviations D1-D8: `reports/highscore/2026-12-10/PROOF-LOG.md`; report Section `sec:highscore`. |
 
 ## Separate final task: Planout standards pass
 

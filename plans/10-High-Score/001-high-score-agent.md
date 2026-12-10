@@ -12,7 +12,7 @@ Part 1: implementation plan. Part 2: test specification.
 
 **Spec:** None. Derived from the 2026-12-09/10 conversation: the confirmatory study's policies score like random (1,142 vs 1,129). The rollout labeller as a player scores 18,917 with 16/20 games reaching 2048 at the 1,000-move cap (`reports/confirmatory/2026-10-07/diagnosis-2026-12-09.md`). Investigator decisions (2026-12-10): search agent plus imitation policy; no move cap for high-score runs; up to 4 threads alongside the running study; behavioural analysis covers play-style metrics, a code walk-through and failure analysis.
 
-**Status:** 📋 PLANNED
+**Status:** ✅ DONE — landed `src/search/{mod,bitboard,expectimax}.rs`, `src/highscore.rs`, `benchmark highscore` in `src/main.rs`, `scripts/run_highscore_pipeline.py`, `scripts/analyze_agent_behavior.py` (+ tests), `report/sections/04b-highscore.tex`, `reports/highscore/2026-12-10/PROOF-LOG.md`. H4 and H5 falsified (see proof log).
 
 ## What the operator does
 

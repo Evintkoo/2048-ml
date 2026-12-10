@@ -16,6 +16,7 @@ This index lists ordered tickets, their evidence, and remaining acceptance work.
 | [07-Benchmarking](07-Benchmarking/README.md) | Plan series index | See child index; ticket dispositions in root ledger |
 | [08-Research-Report](08-Research-Report/README.md) | Plan series index | Partial — implementation and research evidence remain incomplete |
 | [09-Quality](09-Quality/README.md) | Plan series index | Partial — see child dispositions |
+| [10-High-Score](10-High-Score/001-high-score-agent.md) | High-score agent, imitation and behavioural analysis | Complete — see ledger #158 |
 
 ## Reading paths
 
