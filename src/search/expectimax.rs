@@ -7,6 +7,28 @@ use super::SearchError;
 use crate::game_engine::{Direction, RawBoardState};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
+use std::hash::{BuildHasherDefault, Hasher};
+
+/// Multiply-xorshift hasher for u64 board keys (the default SipHash dominated search time).
+#[derive(Default)]
+struct BoardHasher(u64);
+
+impl Hasher for BoardHasher {
+    fn finish(&self) -> u64 {
+        self.0
+    }
+    fn write(&mut self, bytes: &[u8]) {
+        for &b in bytes {
+            self.0 = (self.0.rotate_left(8) ^ b as u64).wrapping_mul(0x9E37_79B9_7F4A_7C15);
+        }
+    }
+    fn write_u64(&mut self, x: u64) {
+        let h = (x ^ (x >> 31)).wrapping_mul(0x9E37_79B9_7F4A_7C15);
+        self.0 = h ^ (h >> 29);
+    }
+}
+
+type BoardMap = HashMap<u64, (u32, f64), BuildHasherDefault<BoardHasher>>;
 
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "kind")]
@@ -67,7 +89,7 @@ struct Search<'a> {
     depth: u32,
     nodes: u64,
     cache_hits: u64,
-    cache: HashMap<u64, (u32, f64)>,
+    cache: BoardMap,
 }
 
 impl Search<'_> {
@@ -81,20 +103,24 @@ impl Search<'_> {
                 return value;
             }
         }
-        let empties: Vec<usize> = (0..16).filter(|&i| board.exponent(i) == 0).collect();
-        if empties.is_empty() {
+        let empty_mask = board.empty_mask();
+        let empties = empty_mask.count_ones();
+        if empties == 0 {
             return board.heuristic(self.tables);
         }
         let p4 = self.config.spawn_prob_4;
-        let cell_prob = prob / empties.len() as f64;
+        let cell_prob = prob / empties as f64;
         let mut total = 0.0;
-        for &i in &empties {
-            let two = Bitboard(board.0 | (1_u64 << (4 * i)));
-            let four = Bitboard(board.0 | (2_u64 << (4 * i)));
+        let mut bits = empty_mask;
+        while bits != 0 {
+            let shift = bits.trailing_zeros();
+            bits &= bits - 1;
+            let two = Bitboard(board.0 | (1_u64 << shift));
+            let four = Bitboard(board.0 | (2_u64 << shift));
             total += (1.0 - p4) * self.max_node(two, cell_prob * (1.0 - p4));
             total += p4 * self.max_node(four, cell_prob * p4);
         }
-        let value = total / empties.len() as f64;
+        let value = total / empties as f64;
         self.cache.insert(board.0, (self.depth, value));
         value
     }
@@ -103,8 +129,7 @@ impl Search<'_> {
     fn max_node(&mut self, board: Bitboard, prob: f64) -> f64 {
         let mut best = 0.0_f64;
         self.depth += 1;
-        for direction in Direction::ALL {
-            let (next, _) = board.apply(direction, self.tables);
+        for next in board.all_moves(self.tables) {
             if next != board {
                 self.nodes += 1;
                 best = best.max(self.chance(next, prob));
@@ -145,7 +170,7 @@ impl Expectimax {
                 depth: 0,
                 nodes: 1,
                 cache_hits: 0,
-                cache: HashMap::new(),
+                cache: BoardMap::default(),
             };
             let value = search.chance(next, 1.0) + 1e-6;
             stats.nodes += search.nodes;

@@ -243,6 +243,34 @@ impl Bitboard {
         }
     }
 
+    /// Bit `4 * i` is set for every empty cell `i` (the lowest bit of each empty nibble).
+    #[inline]
+    pub fn empty_mask(self) -> u64 {
+        let mut x = self.0;
+        x |= x >> 2;
+        x |= x >> 1;
+        !x & 0x1111_1111_1111_1111
+    }
+
+    /// Boards after Up, Down, Left, Right (unchanged value when a move is illegal); one transpose.
+    #[inline]
+    pub fn all_moves(self, t: &Tables) -> [Bitboard; 4] {
+        let rows = |b: Bitboard, result: &[u16]| -> Bitboard {
+            let mut out = 0_u64;
+            for r in 0..4 {
+                out |= (result[((b.0 >> (16 * r)) & 0xFFFF) as usize] as u64) << (16 * r);
+            }
+            Bitboard(out)
+        };
+        let tr = self.transpose();
+        [
+            rows(tr, &t.left).transpose(),
+            rows(tr, &t.right).transpose(),
+            rows(self, &t.left),
+            rows(self, &t.right),
+        ]
+    }
+
     #[inline]
     pub fn empty_count(self) -> u32 {
         (0..16).filter(|&i| self.exponent(i) == 0).count() as u32
@@ -374,6 +402,24 @@ mod tests {
             Bitboard::try_from_grid(&g),
             Err(SearchError::UnrepresentableTile(65_536))
         );
+    }
+
+    #[test]
+    fn empty_mask_and_all_moves_agree_with_slow_paths() {
+        let t = Tables::global();
+        let mut rng = ChaCha8Rng::seed_from_u64(14);
+        for _ in 0..200_000 {
+            let b = Bitboard::try_from_grid(&random_grid(&mut rng)).unwrap();
+            let mask = b.empty_mask();
+            for i in 0..16 {
+                assert_eq!(mask >> (4 * i) & 1 == 1, b.exponent(i) == 0);
+            }
+            assert_eq!(mask.count_ones(), b.empty_count());
+            let all = b.all_moves(t);
+            for d in Direction::ALL {
+                assert_eq!(all[d as usize], b.apply(d, t).0);
+            }
+        }
     }
 
     #[test]

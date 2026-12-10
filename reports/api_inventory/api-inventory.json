@@ -1,6 +1,6 @@
 {
  "scope": "root crate game2048-ml (src/), source scan; automl/ submodule excluded",
- "item_count": 453,
+ "item_count": 455,
  "items": [
   {
    "module": "crate::ablation",
@@ -3254,11 +3254,29 @@
   {
    "module": "crate::search::bitboard",
    "kind": "fn",
+   "name": "empty_mask",
+   "owner": "Bitboard",
+   "signature": "pub fn empty_mask(self) -> u64",
+   "doc": "Bit `4 * i` is set for every empty cell `i` (the lowest bit of each empty nibble).",
+   "location": "src/search/bitboard.rs:248"
+  },
+  {
+   "module": "crate::search::bitboard",
+   "kind": "fn",
+   "name": "all_moves",
+   "owner": "Bitboard",
+   "signature": "pub fn all_moves(self, t: &Tables) -> [Bitboard",
+   "doc": "Boards after Up, Down, Left, Right (unchanged value when a move is illegal); one transpose.",
+   "location": "src/search/bitboard.rs:257"
+  },
+  {
+   "module": "crate::search::bitboard",
+   "kind": "fn",
    "name": "empty_count",
    "owner": "Bitboard",
    "signature": "pub fn empty_count(self) -> u32",
    "doc": "",
-   "location": "src/search/bitboard.rs:247"
+   "location": "src/search/bitboard.rs:275"
   },
   {
    "module": "crate::search::bitboard",
@@ -3267,7 +3285,7 @@
    "owner": "Bitboard",
    "signature": "pub fn distinct_tiles(self) -> u32",
    "doc": "Number of distinct non-empty tile values.",
-   "location": "src/search/bitboard.rs:253"
+   "location": "src/search/bitboard.rs:281"
   },
   {
    "module": "crate::search::bitboard",
@@ -3276,7 +3294,7 @@
    "owner": "Bitboard",
    "signature": "pub fn heuristic(self, t: &Tables) -> f64",
    "doc": "Sum of the row heuristic over the 4 rows and 4 columns.",
-   "location": "src/search/bitboard.rs:266"
+   "location": "src/search/bitboard.rs:294"
   },
   {
    "module": "crate::search::expectimax",
@@ -3285,7 +3303,7 @@
    "owner": null,
    "signature": "pub enum DepthRule",
    "doc": "",
-   "location": "src/search/expectimax.rs:13"
+   "location": "src/search/expectimax.rs:35"
   },
   {
    "module": "crate::search::expectimax",
@@ -3294,7 +3312,7 @@
    "owner": "DepthRule",
    "signature": "pub fn depth_for(self, board: Bitboard) -> u32",
    "doc": "",
-   "location": "src/search/expectimax.rs:21"
+   "location": "src/search/expectimax.rs:43"
   },
   {
    "module": "crate::search::expectimax",
@@ -3303,7 +3321,7 @@
    "owner": null,
    "signature": "pub struct ExpectimaxConfig",
    "doc": "",
-   "location": "src/search/expectimax.rs:32"
+   "location": "src/search/expectimax.rs:54"
   },
   {
    "module": "crate::search::expectimax",
@@ -3312,7 +3330,7 @@
    "owner": null,
    "signature": "prob_cutoff: f64",
    "doc": "Chance branches whose probability falls below this are scored by the evaluation.",
-   "location": "src/search/expectimax.rs:34"
+   "location": "src/search/expectimax.rs:56"
   },
   {
    "module": "crate::search::expectimax",
@@ -3321,7 +3339,7 @@
    "owner": null,
    "signature": "depth_rule: DepthRule",
    "doc": "",
-   "location": "src/search/expectimax.rs:35"
+   "location": "src/search/expectimax.rs:57"
   },
   {
    "module": "crate::search::expectimax",
@@ -3330,7 +3348,7 @@
    "owner": null,
    "signature": "spawn_prob_4: f64",
    "doc": "",
-   "location": "src/search/expectimax.rs:36"
+   "location": "src/search/expectimax.rs:58"
   },
   {
    "module": "crate::search::expectimax",
@@ -3339,7 +3357,7 @@
    "owner": null,
    "signature": "pub struct SearchStats",
    "doc": "",
-   "location": "src/search/expectimax.rs:50"
+   "location": "src/search/expectimax.rs:72"
   },
   {
    "module": "crate::search::expectimax",
@@ -3348,7 +3366,7 @@
    "owner": null,
    "signature": "depth: u32",
    "doc": "",
-   "location": "src/search/expectimax.rs:51"
+   "location": "src/search/expectimax.rs:73"
   },
   {
    "module": "crate::search::expectimax",
@@ -3357,7 +3375,7 @@
    "owner": null,
    "signature": "nodes: u64",
    "doc": "",
-   "location": "src/search/expectimax.rs:52"
+   "location": "src/search/expectimax.rs:74"
   },
   {
    "module": "crate::search::expectimax",
@@ -3366,7 +3384,7 @@
    "owner": null,
    "signature": "cache_hits: u64",
    "doc": "",
-   "location": "src/search/expectimax.rs:53"
+   "location": "src/search/expectimax.rs:75"
   },
   {
    "module": "crate::search::expectimax",
@@ -3375,7 +3393,7 @@
    "owner": null,
    "signature": "values: [Option<f64>; 4]",
    "doc": "Root value per direction (Up, Down, Left, Right); `None` when the move is illegal.",
-   "location": "src/search/expectimax.rs:55"
+   "location": "src/search/expectimax.rs:77"
   },
   {
    "module": "crate::search::expectimax",
@@ -3384,7 +3402,7 @@
    "owner": null,
    "signature": "pub struct Expectimax",
    "doc": "",
-   "location": "src/search/expectimax.rs:58"
+   "location": "src/search/expectimax.rs:80"
   },
   {
    "module": "crate::search::expectimax",
@@ -3393,7 +3411,7 @@
    "owner": "Expectimax",
    "signature": "pub fn new(config: ExpectimaxConfig) -> Self",
    "doc": "",
-   "location": "src/search/expectimax.rs:119"
+   "location": "src/search/expectimax.rs:144"
   },
   {
    "module": "crate::search::expectimax",
@@ -3402,7 +3420,7 @@
    "owner": "Expectimax",
    "signature": "pub fn config(&self) -> &ExpectimaxConfig",
    "doc": "",
-   "location": "src/search/expectimax.rs:126"
+   "location": "src/search/expectimax.rs:151"
   },
   {
    "module": "crate::search::expectimax",
@@ -3411,7 +3429,7 @@
    "owner": "Expectimax",
    "signature": "pub fn select_move( &self, board: &RawBoardState, ) -> Result<(Direction, SearchStats), SearchError>",
    "doc": "Highest-value legal move; ties go to the lowest direction index (Up, Down, Left, Right).",
-   "location": "src/search/expectimax.rs:159"
+   "location": "src/search/expectimax.rs:184"
   },
   {
    "module": "crate::search",
