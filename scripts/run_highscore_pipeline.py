@@ -22,7 +22,8 @@ SEED_PILOT = 9_300_000
 SEED_BC = 9_400_000
 SEED_DAGGER = 9_500_000  # round r uses SEED_DAGGER + r * 100_000
 T_CORPUS_ROWS = 2_400_000
-N_EVAL = {"expectimax": 100, "heuristic": 100, "random": 100, "rollout": 20}
+# Investigator 2026-12-10: keep the evaluation short; expectimax 50 games, no uncapped rollout run.
+N_EVAL = {"expectimax": 50, "heuristic": 100, "random": 100}
 N_ML_EVAL = 100
 FIT_SEEDS = [42, 43, 44]
 DAGGER_ROUNDS = 2
@@ -111,15 +112,21 @@ class Pipeline:
 
     # ---------------------------------------------------------------- helpers
     def search_config_path(self):
+        """Expectimax settings of the high-score agent."""
         return self.out / "search-config.json"
 
-    def highscore(self, agent, n, seed, out_csv, trace=None, threads=None, extra=(), log_name=None):
+    def teacher_config_path(self):
+        """Expectimax settings that label imitation and DAgger corpora (and shadow ML games)."""
+        return self.out / "teacher-config.json"
+
+    def highscore(self, agent, n, seed, out_csv, trace=None, threads=None, extra=(), log_name=None, config=None):
         cmd = [self.bin, "benchmark", "highscore", "--agent", agent, "--n-games", n, "--seed", seed,
                "--threads", threads or self.threads, "--output", out_csv, *extra]
         if trace:
             cmd += ["--trace", trace]
-        if self.search_config_path().exists():
-            cmd += ["--search-config", self.search_config_path()]
+        config = config or self.search_config_path()
+        if config.exists():
+            cmd += ["--search-config", config]
         code, _ = run(cmd, log_name or Path(out_csv).with_suffix(".log"))
         check(code, f"highscore:{agent}")
 
@@ -221,11 +228,15 @@ class Pipeline:
             log("info", "stage_skipped", stage="bc")
             return
         d.mkdir(parents=True, exist_ok=True)
-        eval_games = self.read_games(self.out / "eval" / "expectimax.csv")
-        mean_moves = sum(int(g["move_count"]) for g in eval_games) / len(eval_games)
-        n_games = max(1, int(T_CORPUS_ROWS / mean_moves) + 2)
+        teacher = json.loads(self.teacher_config_path().read_text())
+        pilot = json.loads((self.out / "frozen-thresholds.json").read_text())["pilot"]
+        match = [c for c in pilot if c["config"]["depth_rule"] == teacher["depth_rule"]]
+        games_csv = self.out / "pilot" / f"candidate-{match[0]['candidate']}.csv"
+        pilot_games = self.read_games(games_csv)
+        mean_moves = sum(int(g["move_count"]) for g in pilot_games) / len(pilot_games)
+        n_games = max(1, int(T_CORPUS_ROWS / mean_moves * 1.1) + 2)
         raw = d / "raw.csv"
-        self.highscore("expectimax", n_games, SEED_BC, d / "games.csv",
+        self.highscore("expectimax", n_games, SEED_BC, d / "games.csv", config=self.teacher_config_path(),
                        extra=["--relabel-output", raw], log_name=d / "collect.log")
         truncate_corpus([(raw, raw.with_suffix(".metadata.csv"), 0)], final, T_CORPUS_ROWS)
         self.validate(final)
@@ -256,7 +267,8 @@ class Pipeline:
             model = self.out / "models" / f"{round_name}-s{seed}.json"
             stem = d / f"{round_name}-s{seed}"
             self.highscore("model", N_ML_EVAL, T_SEED_EVAL, stem.with_suffix(".csv"), stem.with_suffix(".jsonl"),
-                           threads=1, extra=["--model", model, "--shadow-expectimax"])
+                           threads=1, extra=["--model", model, "--shadow-expectimax"],
+                           config=self.teacher_config_path())
 
     def best_seed(self, round_name):
         best = None
@@ -286,7 +298,7 @@ class Pipeline:
                 new = d / "new.csv"
                 self.highscore("model", DAGGER_GAMES, SEED_DAGGER + r * 100_000, d / "games.csv", threads=1,
                                extra=["--model", model, "--epsilon", DAGGER_EPSILON, "--relabel-output", new],
-                               log_name=d / "collect.log")
+                               log_name=d / "collect.log", config=self.teacher_config_path())
                 # Oldest data first; keep the newest games when capping. Game ids are offset per round.
                 truncate_corpus([(previous_corpus, previous_corpus.with_suffix(".metadata.csv"), None),
                                  (new, new.with_suffix(".metadata.csv"), r * 1_000_000)],

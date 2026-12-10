@@ -1,0 +1,1 @@
+{"prob_cutoff": 0.0001, "depth_rule": {"kind": "DistinctTilesMinus", "k": 3, "min": 2}, "spawn_prob_4": 0.1}

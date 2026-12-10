@@ -1,0 +1,6 @@
+game_id,seed,score,max_tile,move_count,game_over,up_moves,down_moves,left_moves,right_moves,agent,end_reason,ms
+3,9300003,387420,16384,14921,true,2102,4968,4431,3420,expectimax,game_over,1848945
+2,9300002,386796,16384,14888,true,2257,4643,3206,4782,expectimax,game_over,1889318
+0,9300000,387272,16384,14911,true,4807,2766,4049,3289,expectimax,game_over,1911063
+1,9300001,621240,32768,21928,true,3417,7164,6964,4383,expectimax,game_over,2501408
+4,9300004,290572,16384,11196,true,2123,3573,3513,1987,expectimax,game_over,715108

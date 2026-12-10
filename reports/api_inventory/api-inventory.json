@@ -1,6 +1,6 @@
 {
  "scope": "root crate game2048-ml (src/), source scan; automl/ submodule excluded",
- "item_count": 455,
+ "item_count": 456,
  "items": [
   {
    "module": "crate::ablation",
@@ -3352,12 +3352,21 @@
   },
   {
    "module": "crate::search::expectimax",
+   "kind": "field",
+   "name": "ExpectimaxConfig.shared_cache",
+   "owner": null,
+   "signature": "shared_cache: bool",
+   "doc": "Share one transposition cache across the root moves of a decision (faster; values become",
+   "location": "src/search/expectimax.rs:62"
+  },
+  {
+   "module": "crate::search::expectimax",
    "kind": "struct",
    "name": "SearchStats",
    "owner": null,
    "signature": "pub struct SearchStats",
    "doc": "",
-   "location": "src/search/expectimax.rs:72"
+   "location": "src/search/expectimax.rs:77"
   },
   {
    "module": "crate::search::expectimax",
@@ -3366,7 +3375,7 @@
    "owner": null,
    "signature": "depth: u32",
    "doc": "",
-   "location": "src/search/expectimax.rs:73"
+   "location": "src/search/expectimax.rs:78"
   },
   {
    "module": "crate::search::expectimax",
@@ -3375,7 +3384,7 @@
    "owner": null,
    "signature": "nodes: u64",
    "doc": "",
-   "location": "src/search/expectimax.rs:74"
+   "location": "src/search/expectimax.rs:79"
   },
   {
    "module": "crate::search::expectimax",
@@ -3384,7 +3393,7 @@
    "owner": null,
    "signature": "cache_hits: u64",
    "doc": "",
-   "location": "src/search/expectimax.rs:75"
+   "location": "src/search/expectimax.rs:80"
   },
   {
    "module": "crate::search::expectimax",
@@ -3393,7 +3402,7 @@
    "owner": null,
    "signature": "values: [Option<f64>; 4]",
    "doc": "Root value per direction (Up, Down, Left, Right); `None` when the move is illegal.",
-   "location": "src/search/expectimax.rs:77"
+   "location": "src/search/expectimax.rs:82"
   },
   {
    "module": "crate::search::expectimax",
@@ -3402,7 +3411,7 @@
    "owner": null,
    "signature": "pub struct Expectimax",
    "doc": "",
-   "location": "src/search/expectimax.rs:80"
+   "location": "src/search/expectimax.rs:85"
   },
   {
    "module": "crate::search::expectimax",
@@ -3411,7 +3420,7 @@
    "owner": "Expectimax",
    "signature": "pub fn new(config: ExpectimaxConfig) -> Self",
    "doc": "",
-   "location": "src/search/expectimax.rs:144"
+   "location": "src/search/expectimax.rs:149"
   },
   {
    "module": "crate::search::expectimax",
@@ -3420,7 +3429,7 @@
    "owner": "Expectimax",
    "signature": "pub fn config(&self) -> &ExpectimaxConfig",
    "doc": "",
-   "location": "src/search/expectimax.rs:151"
+   "location": "src/search/expectimax.rs:156"
   },
   {
    "module": "crate::search::expectimax",
@@ -3429,7 +3438,7 @@
    "owner": "Expectimax",
    "signature": "pub fn select_move( &self, board: &RawBoardState, ) -> Result<(Direction, SearchStats), SearchError>",
    "doc": "Highest-value legal move; ties go to the lowest direction index (Up, Down, Left, Right).",
-   "location": "src/search/expectimax.rs:184"
+   "location": "src/search/expectimax.rs:197"
   },
   {
    "module": "crate::search",

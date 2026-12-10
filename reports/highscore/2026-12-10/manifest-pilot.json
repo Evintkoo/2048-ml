@@ -1,0 +1,17 @@
+{
+  "stage": "pilot",
+  "created_utc": "2026-12-10T03:12:52.211057+00:00",
+  "files": {
+    "reports/highscore/2026-12-10/frozen-thresholds.json": "7dc15c3397a7546b6e95d953d5e50887675ea0da6fc9d543ae557859ead13ca7",
+    "reports/highscore/2026-12-10/pilot/candidate-0.csv": "7b3b8a980fadc51c385609bacfe53f9d19067e86abd061897352822ad542b74a",
+    "reports/highscore/2026-12-10/pilot/candidate-0.json": "cedfbab1806211392cac362e2426dec40aa35db029569d281029238a582a6bc6",
+    "reports/highscore/2026-12-10/pilot/candidate-0.log": "03047c08b05aed472b2fecbb6e42561680b825048ef91ef9b1f7884655993fde",
+    "reports/highscore/2026-12-10/pilot/candidate-1.csv": "37b5c6e7404645e105ee0265e31d89cd70c13558044672853936d38e73252680",
+    "reports/highscore/2026-12-10/pilot/candidate-1.json": "3d93e6abff586efdfdcac7809deb2a2387e0443412a7f387d2af1c55fb03039b",
+    "reports/highscore/2026-12-10/pilot/candidate-1.log": "99c9b35ad16c7ff68abfc0bf379848b09ae59dbe9e4d92f4c304628a469f7b36",
+    "reports/highscore/2026-12-10/pilot/candidate-2.csv": "2014ab57aaceb62951be2e99bfffe58a636daf7a78be57ec7e23be44409d2581",
+    "reports/highscore/2026-12-10/pilot/candidate-2.json": "d44f1a6f486229e8b7ac3b2004e26c2e91f0516e7e39fbb1dd088fb106c3b648",
+    "reports/highscore/2026-12-10/pilot/candidate-2.log": "d4c8863c88b68919441536628c74585e9329ceb8b3a3ac3a583124e0a8b8e499",
+    "reports/highscore/2026-12-10/search-config.json": "d44f1a6f486229e8b7ac3b2004e26c2e91f0516e7e39fbb1dd088fb106c3b648"
+  }
+}

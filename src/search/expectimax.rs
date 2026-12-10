@@ -56,6 +56,10 @@ pub struct ExpectimaxConfig {
     pub prob_cutoff: f64,
     pub depth_rule: DepthRule,
     pub spawn_prob_4: f64,
+    /// Share one transposition cache across the root moves of a decision (faster; values become
+    /// slightly path-dependent through the probability cut-off). Off by default.
+    #[serde(default)]
+    pub shared_cache: bool,
 }
 
 impl Default for ExpectimaxConfig {
@@ -64,6 +68,7 @@ impl Default for ExpectimaxConfig {
             prob_cutoff: 1e-4,
             depth_rule: DepthRule::DistinctTilesMinus { k: 2, min: 3 },
             spawn_prob_4: 0.1,
+            shared_cache: false,
         }
     }
 }
@@ -158,6 +163,7 @@ impl Expectimax {
             depth: depth_limit,
             ..SearchStats::default()
         };
+        let mut shared = BoardMap::default();
         for direction in Direction::ALL {
             let (next, _) = board.apply(direction, self.tables);
             if next == board {
@@ -170,12 +176,19 @@ impl Expectimax {
                 depth: 0,
                 nodes: 1,
                 cache_hits: 0,
-                cache: BoardMap::default(),
+                cache: if self.config.shared_cache {
+                    std::mem::take(&mut shared)
+                } else {
+                    BoardMap::default()
+                },
             };
             let value = search.chance(next, 1.0) + 1e-6;
             stats.nodes += search.nodes;
             stats.cache_hits += search.cache_hits;
             stats.values[direction as usize] = Some(value);
+            if self.config.shared_cache {
+                shared = search.cache;
+            }
         }
         stats
     }
@@ -269,6 +282,7 @@ mod tests {
             prob_cutoff: 0.0,
             depth_rule: DepthRule::Fixed { depth: 1 },
             spawn_prob_4: 0.1,
+            shared_cache: false,
         });
         for seed in 0..200 {
             let board = played_board(seed);

@@ -1,0 +1,105 @@
+{
+  "frozen_utc": "2026-12-10T03:12:52.210759+00:00",
+  "rule": "first candidate with ms/move <= 25.0 over 5 games (seed 9300000)",
+  "T_PROB_CUTOFF": 0.0001,
+  "T_DEPTH_RULE": {
+    "kind": "Fixed",
+    "depth": 2
+  },
+  "pilot": [
+    {
+      "candidate": 0,
+      "config": {
+        "prob_cutoff": 0.0001,
+        "depth_rule": {
+          "kind": "DistinctTilesMinus",
+          "k": 2,
+          "min": 3
+        },
+        "spawn_prob_4": 0.1
+      },
+      "ms_per_move": 113.89242587739582,
+      "mean_score": 414660.0,
+      "max_tiles": [
+        16384,
+        16384,
+        16384,
+        32768,
+        16384
+      ]
+    },
+    {
+      "candidate": 1,
+      "config": {
+        "prob_cutoff": 0.0001,
+        "depth_rule": {
+          "kind": "DistinctTilesMinus",
+          "k": 3,
+          "min": 2
+        },
+        "spawn_prob_4": 0.1
+      },
+      "ms_per_move": 46.313293874237225,
+      "mean_score": 407504.0,
+      "max_tiles": [
+        16384,
+        16384,
+        16384,
+        8192,
+        32768
+      ]
+    },
+    {
+      "candidate": 2,
+      "config": {
+        "prob_cutoff": 0.0001,
+        "depth_rule": {
+          "kind": "Fixed",
+          "depth": 2
+        },
+        "spawn_prob_4": 0.1
+      },
+      "ms_per_move": 0.021647681618376897,
+      "mean_score": 94855.2,
+      "max_tiles": [
+        4096,
+        4096,
+        4096,
+        8192,
+        4096
+      ]
+    }
+  ],
+  "deviation_2026_12_10": {
+    "decided_by": "investigator, after the pilot (conversation 2026-12-10)",
+    "frozen_rule_result": "Fixed depth 2 (first candidate under 25 ms/move), unchanged above",
+    "why": "The 25 ms/move limit was a run-time estimate, not a score criterion. Fixed depth 2 scored about 4x lower in the pilot (94,855 vs 407,504-414,660). Investigator: keep the evaluation short and optimize instead of a 12 h run.",
+    "high_score_agent_config": {
+      "prob_cutoff": 0.0001,
+      "depth_rule": {
+        "kind": "DistinctTilesMinus",
+        "k": 3,
+        "min": 2
+      },
+      "spawn_prob_4": 0.1,
+      "shared_cache": true
+    },
+    "high_score_agent_basis": "pilot candidate 1 (mean 407,504, 46 ms/move) plus a shared transposition cache across root moves, measured 1.84x faster on a 3,000-move game (111.0 s -> 60.3 s, scores 66,976 vs 67,108)",
+    "teacher_config": {
+      "prob_cutoff": 0.0001,
+      "depth_rule": {
+        "kind": "Fixed",
+        "depth": 2
+      },
+      "spawn_prob_4": 0.1,
+      "shared_cache": false
+    },
+    "teacher_basis": "investigator choice: fixed depth 2 labels the imitation and DAgger corpora (pilot mean 94,855)",
+    "eval_games": {
+      "expectimax": 50,
+      "heuristic": 100,
+      "random": 100
+    },
+    "dropped": "uncapped rollout-teacher run (20 games); the existing 1,000-move-capped run (reports/confirmatory/2026-10-07/teacher-r100.csv) is reported as a lower bound instead"
+  }
+}
