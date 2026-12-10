@@ -1,6 +1,6 @@
 {
  "scope": "root crate game2048-ml (src/), source scan; automl/ submodule excluded",
- "item_count": 259,
+ "item_count": 453,
  "items": [
   {
    "module": "crate::ablation",
@@ -255,13 +255,148 @@
    "location": "src/actions.rs:49"
   },
   {
+   "module": "crate::cleaning",
+   "kind": "struct",
+   "name": "CleaningConfig",
+   "owner": null,
+   "signature": "pub struct CleaningConfig",
+   "doc": "",
+   "location": "src/cleaning.rs:17"
+  },
+  {
+   "module": "crate::cleaning",
+   "kind": "field",
+   "name": "CleaningConfig.remove_exact_duplicates",
+   "owner": null,
+   "signature": "remove_exact_duplicates: bool",
+   "doc": "Drop a repeated `(game_id, move_index)` whose full row is bit-identical.",
+   "location": "src/cleaning.rs:19"
+  },
+  {
+   "module": "crate::cleaning",
+   "kind": "field",
+   "name": "CleaningConfig.check_legality",
+   "owner": null,
+   "signature": "check_legality: bool",
+   "doc": "Rebuild each board from the features and require the label to be legal.",
+   "location": "src/cleaning.rs:21"
+  },
+  {
+   "module": "crate::cleaning",
+   "kind": "struct",
+   "name": "CleaningReport",
+   "owner": null,
+   "signature": "pub struct CleaningReport",
+   "doc": "",
+   "location": "src/cleaning.rs:34"
+  },
+  {
+   "module": "crate::cleaning",
+   "kind": "field",
+   "name": "CleaningReport.rows_in",
+   "owner": null,
+   "signature": "rows_in: usize",
+   "doc": "",
+   "location": "src/cleaning.rs:35"
+  },
+  {
+   "module": "crate::cleaning",
+   "kind": "field",
+   "name": "CleaningReport.rows_out",
+   "owner": null,
+   "signature": "rows_out: usize",
+   "doc": "",
+   "location": "src/cleaning.rs:36"
+  },
+  {
+   "module": "crate::cleaning",
+   "kind": "field",
+   "name": "CleaningReport.invalid_rows_removed",
+   "owner": null,
+   "signature": "invalid_rows_removed: usize",
+   "doc": "",
+   "location": "src/cleaning.rs:37"
+  },
+  {
+   "module": "crate::cleaning",
+   "kind": "field",
+   "name": "CleaningReport.undecodable_board_rows_removed",
+   "owner": null,
+   "signature": "undecodable_board_rows_removed: usize",
+   "doc": "",
+   "location": "src/cleaning.rs:38"
+  },
+  {
+   "module": "crate::cleaning",
+   "kind": "field",
+   "name": "CleaningReport.score_mismatch_rows_removed",
+   "owner": null,
+   "signature": "score_mismatch_rows_removed: usize",
+   "doc": "",
+   "location": "src/cleaning.rs:39"
+  },
+  {
+   "module": "crate::cleaning",
+   "kind": "field",
+   "name": "CleaningReport.illegal_action_rows_removed",
+   "owner": null,
+   "signature": "illegal_action_rows_removed: usize",
+   "doc": "",
+   "location": "src/cleaning.rs:40"
+  },
+  {
+   "module": "crate::cleaning",
+   "kind": "field",
+   "name": "CleaningReport.exact_duplicate_rows_removed",
+   "owner": null,
+   "signature": "exact_duplicate_rows_removed: usize",
+   "doc": "",
+   "location": "src/cleaning.rs:41"
+  },
+  {
+   "module": "crate::cleaning",
+   "kind": "field",
+   "name": "CleaningReport.conflicting_key_rows_kept",
+   "owner": null,
+   "signature": "conflicting_key_rows_kept: usize",
+   "doc": "Same `(game_id, move_index)` with different content: kept (\"if in",
+   "location": "src/cleaning.rs:44"
+  },
+  {
+   "module": "crate::cleaning",
+   "kind": "fn",
+   "name": "decode_board",
+   "owner": null,
+   "signature": "pub fn decode_board( features: &[f64",
+   "doc": "Recover the board from the canonical features. Fails unless every cell is",
+   "location": "src/cleaning.rs:49"
+  },
+  {
+   "module": "crate::cleaning",
+   "kind": "fn",
+   "name": "clean_samples",
+   "owner": null,
+   "signature": "pub fn clean_samples( samples: &[TrainingSample], config: CleaningConfig, ) -> (Vec<TrainingSample>, CleaningReport)",
+   "doc": "",
+   "location": "src/cleaning.rs:78"
+  },
+  {
+   "module": "crate::collection",
+   "kind": "enum",
+   "name": "CollectionSource",
+   "owner": null,
+   "signature": "pub enum CollectionSource",
+   "doc": "Where trajectory moves come from. Labels are always rollout labels, so",
+   "location": "src/collection.rs:25"
+  },
+  {
    "module": "crate::collection",
    "kind": "struct",
    "name": "CollectionConfig",
    "owner": null,
    "signature": "pub struct CollectionConfig",
    "doc": "",
-   "location": "src/collection.rs:21"
+   "location": "src/collection.rs:34"
   },
   {
    "module": "crate::collection",
@@ -270,7 +405,7 @@
    "owner": null,
    "signature": "n_games: usize",
    "doc": "",
-   "location": "src/collection.rs:22"
+   "location": "src/collection.rs:35"
   },
   {
    "module": "crate::collection",
@@ -279,7 +414,7 @@
    "owner": null,
    "signature": "seed: u64",
    "doc": "",
-   "location": "src/collection.rs:23"
+   "location": "src/collection.rs:36"
   },
   {
    "module": "crate::collection",
@@ -288,7 +423,7 @@
    "owner": null,
    "signature": "rollouts_per_valid_action: usize",
    "doc": "",
-   "location": "src/collection.rs:24"
+   "location": "src/collection.rs:37"
   },
   {
    "module": "crate::collection",
@@ -297,7 +432,7 @@
    "owner": null,
    "signature": "threads: usize",
    "doc": "",
-   "location": "src/collection.rs:25"
+   "location": "src/collection.rs:38"
   },
   {
    "module": "crate::collection",
@@ -306,7 +441,70 @@
    "owner": null,
    "signature": "checkpoint_every: usize",
    "doc": "",
-   "location": "src/collection.rs:26"
+   "location": "src/collection.rs:39"
+  },
+  {
+   "module": "crate::collection",
+   "kind": "field",
+   "name": "CollectionConfig.source",
+   "owner": null,
+   "signature": "source: CollectionSource",
+   "doc": "Absent in pre-policy checkpoints, which were all random-play runs.",
+   "location": "src/collection.rs:42"
+  },
+  {
+   "module": "crate::collection",
+   "kind": "struct",
+   "name": "SplitAssignment",
+   "owner": null,
+   "signature": "pub struct SplitAssignment",
+   "doc": "Chronological 70/15/15 game-ID assignment, fixed from `n_games` alone",
+   "location": "src/collection.rs:49"
+  },
+  {
+   "module": "crate::collection",
+   "kind": "field",
+   "name": "SplitAssignment.train_end",
+   "owner": null,
+   "signature": "train_end: usize",
+   "doc": "",
+   "location": "src/collection.rs:50"
+  },
+  {
+   "module": "crate::collection",
+   "kind": "field",
+   "name": "SplitAssignment.validation_end",
+   "owner": null,
+   "signature": "validation_end: usize",
+   "doc": "",
+   "location": "src/collection.rs:51"
+  },
+  {
+   "module": "crate::collection",
+   "kind": "field",
+   "name": "SplitAssignment.n_games",
+   "owner": null,
+   "signature": "n_games: usize",
+   "doc": "",
+   "location": "src/collection.rs:52"
+  },
+  {
+   "module": "crate::collection",
+   "kind": "fn",
+   "name": "for_games",
+   "owner": "SplitAssignment",
+   "signature": "pub fn for_games(n_games: usize) -> Option<Self>",
+   "doc": "`None` for fewer than three games (no valid three-way split).",
+   "location": "src/collection.rs:57"
+  },
+  {
+   "module": "crate::collection",
+   "kind": "fn",
+   "name": "split_of",
+   "owner": "SplitAssignment",
+   "signature": "pub fn split_of(&self, game_id: usize) -> &'static str",
+   "doc": "",
+   "location": "src/collection.rs:67"
   },
   {
    "module": "crate::collection",
@@ -315,7 +513,7 @@
    "owner": null,
    "signature": "pub struct CollectionSummary",
    "doc": "",
-   "location": "src/collection.rs:49"
+   "location": "src/collection.rs:98"
   },
   {
    "module": "crate::collection",
@@ -324,7 +522,7 @@
    "owner": null,
    "signature": "rows: usize",
    "doc": "",
-   "location": "src/collection.rs:50"
+   "location": "src/collection.rs:99"
   },
   {
    "module": "crate::collection",
@@ -333,7 +531,7 @@
    "owner": null,
    "signature": "states_collected: usize",
    "doc": "",
-   "location": "src/collection.rs:51"
+   "location": "src/collection.rs:100"
   },
   {
    "module": "crate::collection",
@@ -342,7 +540,7 @@
    "owner": null,
    "signature": "rollouts_evaluated: usize",
    "doc": "",
-   "location": "src/collection.rs:52"
+   "location": "src/collection.rs:101"
   },
   {
    "module": "crate::collection",
@@ -351,7 +549,7 @@
    "owner": null,
    "signature": "elapsed_seconds: f64",
    "doc": "",
-   "location": "src/collection.rs:53"
+   "location": "src/collection.rs:102"
   },
   {
    "module": "crate::collection",
@@ -360,7 +558,25 @@
    "owner": null,
    "signature": "resumed: bool",
    "doc": "",
-   "location": "src/collection.rs:54"
+   "location": "src/collection.rs:103"
+  },
+  {
+   "module": "crate::collection",
+   "kind": "field",
+   "name": "CollectionSummary.rollouts_reused",
+   "owner": null,
+   "signature": "rollouts_reused: usize",
+   "doc": "Rollouts already stored in checkpoint parts when this run started",
+   "location": "src/collection.rs:106"
+  },
+  {
+   "module": "crate::collection",
+   "kind": "field",
+   "name": "CollectionSummary.rollouts_computed",
+   "owner": null,
+   "signature": "rollouts_computed: usize",
+   "doc": "",
+   "location": "src/collection.rs:107"
   },
   {
    "module": "crate::collection",
@@ -369,7 +585,7 @@
    "owner": null,
    "signature": "checkpoint_dir: PathBuf",
    "doc": "",
-   "location": "src/collection.rs:55"
+   "location": "src/collection.rs:108"
   },
   {
    "module": "crate::collection",
@@ -378,7 +594,7 @@
    "owner": null,
    "signature": "pub fn collect( config: &CollectionConfig, checkpoint_dir: &Path, resume: bool, progress: &ProgressBar, ) -> anyhow::Result<CollectionSummary>",
    "doc": "",
-   "location": "src/collection.rs:58"
+   "location": "src/collection.rs:111"
   },
   {
    "module": "crate::collection",
@@ -387,7 +603,7 @@
    "owner": null,
    "signature": "pub fn assemble( checkpoint_dir: &Path, output: &Path, metadata_output: &Path, ) -> anyhow::Result<usize>",
    "doc": "",
-   "location": "src/collection.rs:189"
+   "location": "src/collection.rs:307"
   },
   {
    "module": "crate::data_pipeline",
@@ -419,11 +635,20 @@
   {
    "module": "crate::data_pipeline",
    "kind": "fn",
+   "name": "write_sample_row",
+   "owner": null,
+   "signature": "pub fn write_sample_row(writer: &mut impl Write, sample: &TrainingSample) -> Result<(), DataError>",
+   "doc": "Append one validated training row in the `csv_header()` column order.",
+   "location": "src/data_pipeline.rs:44"
+  },
+  {
+   "module": "crate::data_pipeline",
+   "kind": "fn",
    "name": "write_samples_csv",
    "owner": null,
    "signature": "pub fn write_samples_csv( path: impl AsRef<Path>, samples: &[TrainingSample], ) -> Result<(), DataError>",
    "doc": "",
-   "location": "src/data_pipeline.rs:43"
+   "location": "src/data_pipeline.rs:53"
   },
   {
    "module": "crate::data_pipeline",
@@ -432,7 +657,7 @@
    "owner": null,
    "signature": "pub fn write_sample_metadata_csv( path: impl AsRef<Path>, samples: &[TrainingSample], ) -> Result<(), DataError>",
    "doc": "Write row-aligned provenance metadata separately from the training CSV,",
-   "location": "src/data_pipeline.rs:66"
+   "location": "src/data_pipeline.rs:76"
   },
   {
    "module": "crate::data_pipeline",
@@ -441,7 +666,7 @@
    "owner": null,
    "signature": "pub fn validate_csv(path: impl AsRef<Path>) -> Result<usize, DataError>",
    "doc": "",
-   "location": "src/data_pipeline.rs:87"
+   "location": "src/data_pipeline.rs:97"
   },
   {
    "module": "crate::data_pipeline",
@@ -450,7 +675,7 @@
    "owner": null,
    "signature": "pub fn validate_sample(sample: &TrainingSample) -> Result<(), String>",
    "doc": "",
-   "location": "src/data_pipeline.rs:143"
+   "location": "src/data_pipeline.rs:153"
   },
   {
    "module": "crate::data_pipeline",
@@ -459,7 +684,25 @@
    "owner": null,
    "signature": "pub fn read_game_ids_csv(path: impl AsRef<Path>) -> Result<Vec<i64>, DataError>",
    "doc": "",
-   "location": "src/data_pipeline.rs:155"
+   "location": "src/data_pipeline.rs:165"
+  },
+  {
+   "module": "crate::data_pipeline",
+   "kind": "fn",
+   "name": "read_samples_csv",
+   "owner": null,
+   "signature": "pub fn read_samples_csv( training_path: impl AsRef<Path>, metadata_path: impl AsRef<Path>, ) -> Result<Vec<TrainingSample>, DataError>",
+   "doc": "Read the training CSV and its row-aligned metadata sidecar back into",
+   "location": "src/data_pipeline.rs:212"
+  },
+  {
+   "module": "crate::data_pipeline",
+   "kind": "fn",
+   "name": "split_boundaries",
+   "owner": null,
+   "signature": "pub fn split_boundaries(n_games: usize) -> Result<(usize, usize), DataError>",
+   "doc": "Single source of truth for the chronological 70/15/15 game partition:",
+   "location": "src/data_pipeline.rs:271"
   },
   {
    "module": "crate::data_pipeline",
@@ -468,7 +711,7 @@
    "owner": null,
    "signature": "pub struct GameDataSplit",
    "doc": "",
-   "location": "src/data_pipeline.rs:200"
+   "location": "src/data_pipeline.rs:284"
   },
   {
    "module": "crate::data_pipeline",
@@ -477,7 +720,7 @@
    "owner": null,
    "signature": "train_indices: Vec<usize>",
    "doc": "",
-   "location": "src/data_pipeline.rs:201"
+   "location": "src/data_pipeline.rs:285"
   },
   {
    "module": "crate::data_pipeline",
@@ -486,7 +729,7 @@
    "owner": null,
    "signature": "validation_indices: Vec<usize>",
    "doc": "",
-   "location": "src/data_pipeline.rs:202"
+   "location": "src/data_pipeline.rs:286"
   },
   {
    "module": "crate::data_pipeline",
@@ -495,7 +738,7 @@
    "owner": null,
    "signature": "test_indices: Vec<usize>",
    "doc": "",
-   "location": "src/data_pipeline.rs:203"
+   "location": "src/data_pipeline.rs:287"
   },
   {
    "module": "crate::data_pipeline",
@@ -504,7 +747,7 @@
    "owner": null,
    "signature": "train_games: Vec<u64>",
    "doc": "",
-   "location": "src/data_pipeline.rs:204"
+   "location": "src/data_pipeline.rs:288"
   },
   {
    "module": "crate::data_pipeline",
@@ -513,7 +756,7 @@
    "owner": null,
    "signature": "validation_games: Vec<u64>",
    "doc": "",
-   "location": "src/data_pipeline.rs:205"
+   "location": "src/data_pipeline.rs:289"
   },
   {
    "module": "crate::data_pipeline",
@@ -522,7 +765,7 @@
    "owner": null,
    "signature": "test_games: Vec<u64>",
    "doc": "",
-   "location": "src/data_pipeline.rs:206"
+   "location": "src/data_pipeline.rs:290"
   },
   {
    "module": "crate::data_pipeline",
@@ -531,7 +774,7 @@
    "owner": null,
    "signature": "pub fn chronological_game_split(samples: &[TrainingSample]) -> Result<GameDataSplit, DataError>",
    "doc": "Chronological 70/15/15 split on unique game IDs. Rows from a game always",
-   "location": "src/data_pipeline.rs:211"
+   "location": "src/data_pipeline.rs:295"
   },
   {
    "module": "crate::data_pipeline",
@@ -540,7 +783,7 @@
    "owner": null,
    "signature": "pub fn split_csv_by_game( training_path: impl AsRef<Path>, metadata_path: impl AsRef<Path>, output_dir: impl AsRef<Path>, ) -> Result<(), DataError>",
    "doc": "",
-   "location": "src/data_pipeline.rs:257"
+   "location": "src/data_pipeline.rs:331"
   },
   {
    "module": "crate::evaluation",
@@ -860,11 +1103,20 @@
   {
    "module": "crate::framework_validation::benchmark",
    "kind": "fn",
+   "name": "run_optimizer_arms",
+   "owner": null,
+   "signature": "pub fn run_optimizer_arms(data_dir: &Path, protocol_path: &Path, output_dir: &Path) -> Result<()>",
+   "doc": "Run the owner-declared optimizer-vs-manual comparison for the AutoML arms",
+   "location": "src/framework_validation/benchmark.rs:854"
+  },
+  {
+   "module": "crate::framework_validation::benchmark",
+   "kind": "fn",
    "name": "run_standard_datasets",
    "owner": null,
    "signature": "pub fn run_standard_datasets( data_dir: &Path, output_dir: &Path, model_filter: Option<&str>, dataset_filter: Option<&str>, seed: u64, test_fraction: f64, ) -> Result<()>",
    "doc": "Run a deterministic stratified holdout study over selected acquired UCI cases.",
-   "location": "src/framework_validation/benchmark.rs:801"
+   "location": "src/framework_validation/benchmark.rs:1191"
   },
   {
    "module": "crate::framework_validation::benchmark",
@@ -873,7 +1125,7 @@
    "owner": null,
    "signature": "pub fn run_standard_datasets_with_memory( data_dir: &Path, output_dir: &Path, model_filter: Option<&str>, dataset_filter: Option<&str>, seed: u64, test_fraction: f64, ) -> Result<()>",
    "doc": "Run the fixed-split study while sampling process RSS around each model fit.",
-   "location": "src/framework_validation/benchmark.rs:821"
+   "location": "src/framework_validation/benchmark.rs:1211"
   },
   {
    "module": "crate::framework_validation",
@@ -1580,11 +1832,38 @@
   {
    "module": "crate::game_engine",
    "kind": "fn",
+   "name": "collect_game_with",
+   "owner": null,
+   "signature": "pub fn collect_game_with<F>( game_id: u64, seed: u64, spawn_prob_4: f64, max_moves: u64, mut choose: F, ) -> Result<RecordedGame, GameError> where",
+   "doc": "Record one trajectory whose moves come from `choose`. The closure sees the",
+   "location": "src/game_engine/mod.rs:446"
+  },
+  {
+   "module": "crate::game_engine",
+   "kind": "fn",
+   "name": "collect_policy_game",
+   "owner": null,
+   "signature": "pub fn collect_policy_game<P>( game_id: u64, seed: u64, spawn_prob_4: f64, max_moves: u64, epsilon: f64, mut policy: P, ) -> Result<RecordedGame, GameError>",
+   "doc": "Epsilon-greedy policy trajectory: with probability `epsilon` a uniformly",
+   "location": "src/game_engine/mod.rs:511"
+  },
+  {
+   "module": "crate::game_engine",
+   "kind": "fn",
+   "name": "validate_epsilon",
+   "owner": null,
+   "signature": "pub fn validate_epsilon(epsilon: f64) -> Result<(), GameError>",
+   "doc": "",
+   "location": "src/game_engine/mod.rs:532"
+  },
+  {
+   "module": "crate::game_engine",
+   "kind": "fn",
    "name": "simulate_random_batch",
    "owner": null,
    "signature": "pub fn simulate_random_batch( first_game_id: u64, n_games: usize, global_seed: u64, spawn_prob_4: f64, max_moves: u64, ) -> Result<Vec<GameResult>, GameError>",
    "doc": "Run a numbered range of random games. Game seeds depend only on the global",
-   "location": "src/game_engine/mod.rs:487"
+   "location": "src/game_engine/mod.rs:542"
   },
   {
    "module": "crate::game_engine",
@@ -1593,7 +1872,7 @@
    "owner": null,
    "signature": "pub fn relabel_game( game: &mut RecordedGame, labeler: &RolloutLabeler, base_seed: u64, ) -> Result<(), GameError>",
    "doc": "",
-   "location": "src/game_engine/mod.rs:510"
+   "location": "src/game_engine/mod.rs:565"
   },
   {
    "module": "crate::game_engine",
@@ -1602,7 +1881,7 @@
    "owner": null,
    "signature": "pub fn rollout_score_from( initial: RawBoardState, first_action: Direction, seed: u64, spawn_prob_4: f64, max_moves: u64, ) -> Result<u64, GameError>",
    "doc": "",
-   "location": "src/game_engine/mod.rs:522"
+   "location": "src/game_engine/mod.rs:577"
   },
   {
    "module": "crate::game_engine",
@@ -1611,7 +1890,7 @@
    "owner": null,
    "signature": "pub const MAX_ROLLOUTS_PER_ACTION: usize = 250",
    "doc": "Largest rollout count whose seeds (`rollout * 4 + direction < 1000`) stay inside one move's seed stride.",
-   "location": "src/game_engine/mod.rs:550"
+   "location": "src/game_engine/mod.rs:605"
   },
   {
    "module": "crate::game_engine",
@@ -1620,7 +1899,7 @@
    "owner": null,
    "signature": "pub struct RolloutLabeler",
    "doc": "",
-   "location": "src/game_engine/mod.rs:553"
+   "location": "src/game_engine/mod.rs:608"
   },
   {
    "module": "crate::game_engine",
@@ -1629,7 +1908,7 @@
    "owner": null,
    "signature": "n_rollouts: usize",
    "doc": "",
-   "location": "src/game_engine/mod.rs:554"
+   "location": "src/game_engine/mod.rs:609"
   },
   {
    "module": "crate::game_engine",
@@ -1638,7 +1917,7 @@
    "owner": null,
    "signature": "max_moves: u64",
    "doc": "",
-   "location": "src/game_engine/mod.rs:555"
+   "location": "src/game_engine/mod.rs:610"
   },
   {
    "module": "crate::game_engine",
@@ -1647,7 +1926,7 @@
    "owner": null,
    "signature": "spawn_prob_4: f64",
    "doc": "",
-   "location": "src/game_engine/mod.rs:556"
+   "location": "src/game_engine/mod.rs:611"
   },
   {
    "module": "crate::game_engine",
@@ -1656,7 +1935,7 @@
    "owner": "RolloutLabeler",
    "signature": "pub fn label( &self, board: &RawBoardState, base_seed: u64, game_id: u64, move_index: u64, ) -> Result<(u8, f64), GameError>",
    "doc": "",
-   "location": "src/game_engine/mod.rs:570"
+   "location": "src/game_engine/mod.rs:625"
   },
   {
    "module": "crate::game_engine",
@@ -1665,7 +1944,7 @@
    "owner": null,
    "signature": "pub enum GameError",
    "doc": "",
-   "location": "src/game_engine/mod.rs:614"
+   "location": "src/game_engine/mod.rs:669"
   },
   {
    "module": "crate::game_engine",
@@ -1674,7 +1953,7 @@
    "owner": null,
    "signature": "pub fn validate_spawn_probability(probability: f64) -> Result<(), GameError>",
    "doc": "",
-   "location": "src/game_engine/mod.rs:645"
+   "location": "src/game_engine/mod.rs:702"
   },
   {
    "module": "crate::game_engine",
@@ -1683,7 +1962,7 @@
    "owner": null,
    "signature": "pub fn slide_row_left(row: [u32",
    "doc": "",
-   "location": "src/game_engine/mod.rs:656"
+   "location": "src/game_engine/mod.rs:713"
   },
   {
    "module": "crate::game_engine",
@@ -1692,7 +1971,349 @@
    "owner": null,
    "signature": "pub fn slide(grid: [u32",
    "doc": "",
-   "location": "src/game_engine/mod.rs:738"
+   "location": "src/game_engine/mod.rs:795"
+  },
+  {
+   "module": "crate::highscore",
+   "kind": "const",
+   "name": "MAX_THREADS",
+   "owner": null,
+   "signature": "pub const MAX_THREADS: usize = 4",
+   "doc": "",
+   "location": "src/highscore.rs:19"
+  },
+  {
+   "module": "crate::highscore",
+   "kind": "const",
+   "name": "SPAWN_PROB_4",
+   "owner": null,
+   "signature": "pub const SPAWN_PROB_4: f64 = 0.1",
+   "doc": "",
+   "location": "src/highscore.rs:20"
+  },
+  {
+   "module": "crate::highscore",
+   "kind": "enum",
+   "name": "AgentKind",
+   "owner": null,
+   "signature": "pub enum AgentKind",
+   "doc": "",
+   "location": "src/highscore.rs:23"
+  },
+  {
+   "module": "crate::highscore",
+   "kind": "fn",
+   "name": "name",
+   "owner": "AgentKind",
+   "signature": "pub fn name(&self) -> &'static str",
+   "doc": "",
+   "location": "src/highscore.rs:32"
+  },
+  {
+   "module": "crate::highscore",
+   "kind": "struct",
+   "name": "RunConfig",
+   "owner": null,
+   "signature": "pub struct RunConfig",
+   "doc": "",
+   "location": "src/highscore.rs:44"
+  },
+  {
+   "module": "crate::highscore",
+   "kind": "field",
+   "name": "RunConfig.agent",
+   "owner": null,
+   "signature": "agent: AgentKind",
+   "doc": "",
+   "location": "src/highscore.rs:45"
+  },
+  {
+   "module": "crate::highscore",
+   "kind": "field",
+   "name": "RunConfig.n_games",
+   "owner": null,
+   "signature": "n_games: usize",
+   "doc": "",
+   "location": "src/highscore.rs:46"
+  },
+  {
+   "module": "crate::highscore",
+   "kind": "field",
+   "name": "RunConfig.global_seed",
+   "owner": null,
+   "signature": "global_seed: u64",
+   "doc": "",
+   "location": "src/highscore.rs:47"
+  },
+  {
+   "module": "crate::highscore",
+   "kind": "field",
+   "name": "RunConfig.max_moves",
+   "owner": null,
+   "signature": "max_moves: u64",
+   "doc": "",
+   "location": "src/highscore.rs:48"
+  },
+  {
+   "module": "crate::highscore",
+   "kind": "field",
+   "name": "RunConfig.threads",
+   "owner": null,
+   "signature": "threads: usize",
+   "doc": "",
+   "location": "src/highscore.rs:49"
+  },
+  {
+   "module": "crate::highscore",
+   "kind": "field",
+   "name": "RunConfig.output",
+   "owner": null,
+   "signature": "output: PathBuf",
+   "doc": "",
+   "location": "src/highscore.rs:50"
+  },
+  {
+   "module": "crate::highscore",
+   "kind": "field",
+   "name": "RunConfig.trace",
+   "owner": null,
+   "signature": "trace: Option<PathBuf>",
+   "doc": "",
+   "location": "src/highscore.rs:51"
+  },
+  {
+   "module": "crate::highscore",
+   "kind": "field",
+   "name": "RunConfig.shadow",
+   "owner": null,
+   "signature": "shadow: Option<ExpectimaxConfig>",
+   "doc": "Record expectimax's choice on every visited board (teacher-learner disagreement).",
+   "location": "src/highscore.rs:53"
+  },
+  {
+   "module": "crate::highscore",
+   "kind": "field",
+   "name": "RunConfig.epsilon",
+   "owner": null,
+   "signature": "epsilon: f64",
+   "doc": "Probability of replacing the agent's move with a uniformly random legal move (DAgger).",
+   "location": "src/highscore.rs:55"
+  },
+  {
+   "module": "crate::highscore",
+   "kind": "field",
+   "name": "RunConfig.relabel_output",
+   "owner": null,
+   "signature": "relabel_output: Option<PathBuf>",
+   "doc": "Write visited boards labelled by this expectimax as a training corpus (DAgger relabel).",
+   "location": "src/highscore.rs:57"
+  },
+  {
+   "module": "crate::highscore",
+   "kind": "field",
+   "name": "RunConfig.debug",
+   "owner": null,
+   "signature": "debug: bool",
+   "doc": "",
+   "location": "src/highscore.rs:58"
+  },
+  {
+   "module": "crate::highscore",
+   "kind": "enum",
+   "name": "EndReason",
+   "owner": null,
+   "signature": "pub enum EndReason",
+   "doc": "",
+   "location": "src/highscore.rs:62"
+  },
+  {
+   "module": "crate::highscore",
+   "kind": "fn",
+   "name": "as_str",
+   "owner": "EndReason",
+   "signature": "pub fn as_str(self) -> &'static str",
+   "doc": "",
+   "location": "src/highscore.rs:69"
+  },
+  {
+   "module": "crate::highscore",
+   "kind": "struct",
+   "name": "GameRecord",
+   "owner": null,
+   "signature": "pub struct GameRecord",
+   "doc": "",
+   "location": "src/highscore.rs:87"
+  },
+  {
+   "module": "crate::highscore",
+   "kind": "field",
+   "name": "GameRecord.game_id",
+   "owner": null,
+   "signature": "game_id: u64",
+   "doc": "",
+   "location": "src/highscore.rs:88"
+  },
+  {
+   "module": "crate::highscore",
+   "kind": "field",
+   "name": "GameRecord.seed",
+   "owner": null,
+   "signature": "seed: u64",
+   "doc": "",
+   "location": "src/highscore.rs:89"
+  },
+  {
+   "module": "crate::highscore",
+   "kind": "field",
+   "name": "GameRecord.score",
+   "owner": null,
+   "signature": "score: u64",
+   "doc": "",
+   "location": "src/highscore.rs:90"
+  },
+  {
+   "module": "crate::highscore",
+   "kind": "field",
+   "name": "GameRecord.max_tile",
+   "owner": null,
+   "signature": "max_tile: u32",
+   "doc": "",
+   "location": "src/highscore.rs:91"
+  },
+  {
+   "module": "crate::highscore",
+   "kind": "field",
+   "name": "GameRecord.move_count",
+   "owner": null,
+   "signature": "move_count: u64",
+   "doc": "",
+   "location": "src/highscore.rs:92"
+  },
+  {
+   "module": "crate::highscore",
+   "kind": "field",
+   "name": "GameRecord.game_over",
+   "owner": null,
+   "signature": "game_over: bool",
+   "doc": "",
+   "location": "src/highscore.rs:93"
+  },
+  {
+   "module": "crate::highscore",
+   "kind": "field",
+   "name": "GameRecord.action_counts",
+   "owner": null,
+   "signature": "action_counts: [u64; 4]",
+   "doc": "",
+   "location": "src/highscore.rs:94"
+  },
+  {
+   "module": "crate::highscore",
+   "kind": "field",
+   "name": "GameRecord.end_reason",
+   "owner": null,
+   "signature": "end_reason: EndReason",
+   "doc": "",
+   "location": "src/highscore.rs:95"
+  },
+  {
+   "module": "crate::highscore",
+   "kind": "field",
+   "name": "GameRecord.ms",
+   "owner": null,
+   "signature": "ms: u128",
+   "doc": "",
+   "location": "src/highscore.rs:96"
+  },
+  {
+   "module": "crate::highscore",
+   "kind": "field",
+   "name": "GameRecord.trace_line",
+   "owner": null,
+   "signature": "trace_line: Option<String>",
+   "doc": "",
+   "location": "src/highscore.rs:97"
+  },
+  {
+   "module": "crate::highscore",
+   "kind": "fn",
+   "name": "log_event",
+   "owner": null,
+   "signature": "pub fn log_event(level: &str, event: &str, fields: Value)",
+   "doc": "",
+   "location": "src/highscore.rs:102"
+  },
+  {
+   "module": "crate::highscore",
+   "kind": "fn",
+   "name": "play_game",
+   "owner": null,
+   "signature": "pub fn play_game( config: &RunConfig, model: Option<&ModelPolicy>, game_id: u64, seed: u64, ) -> Result<GameRecord, String>",
+   "doc": "Play one game to the end (or `max_moves`). Deterministic for a given (agent, seed, game_id).",
+   "location": "src/highscore.rs:182"
+  },
+  {
+   "module": "crate::highscore",
+   "kind": "const",
+   "name": "CSV_HEADER",
+   "owner": null,
+   "signature": "pub const CSV_HEADER: &str = \"game_id,seed,score,max_tile,move_count,game_over,up_moves,down_moves,left_moves,right_moves,agent,end_reason,ms\"",
+   "doc": "",
+   "location": "src/highscore.rs:304"
+  },
+  {
+   "module": "crate::highscore",
+   "kind": "fn",
+   "name": "completed_games",
+   "owner": null,
+   "signature": "pub fn completed_games(output: &Path) -> std::io::Result<BTreeSet<u64>>",
+   "doc": "Game ids already present in an existing results CSV (resume support).",
+   "location": "src/highscore.rs:307"
+  },
+  {
+   "module": "crate::highscore",
+   "kind": "struct",
+   "name": "RunSummary",
+   "owner": null,
+   "signature": "pub struct RunSummary",
+   "doc": "",
+   "location": "src/highscore.rs:321"
+  },
+  {
+   "module": "crate::highscore",
+   "kind": "field",
+   "name": "RunSummary.games",
+   "owner": null,
+   "signature": "games: usize",
+   "doc": "",
+   "location": "src/highscore.rs:322"
+  },
+  {
+   "module": "crate::highscore",
+   "kind": "field",
+   "name": "RunSummary.scores",
+   "owner": null,
+   "signature": "scores: Vec<u64>",
+   "doc": "",
+   "location": "src/highscore.rs:323"
+  },
+  {
+   "module": "crate::highscore",
+   "kind": "field",
+   "name": "RunSummary.max_tiles",
+   "owner": null,
+   "signature": "max_tiles: Vec<u32>",
+   "doc": "",
+   "location": "src/highscore.rs:324"
+  },
+  {
+   "module": "crate::highscore",
+   "kind": "fn",
+   "name": "run",
+   "owner": null,
+   "signature": "pub fn run(config: &RunConfig) -> Result<RunSummary, String>",
+   "doc": "Play `n_games` (skipping game ids already in `output`), writing CSV rows, trace lines and",
+   "location": "src/highscore.rs:329"
   },
   {
    "module": "crate::hyperopt_config",
@@ -1733,11 +2354,56 @@
   {
    "module": "crate::hyperopt_config",
    "kind": "struct",
+   "name": "PrunerSettings",
+   "owner": null,
+   "signature": "pub struct PrunerSettings",
+   "doc": "Optional median pruner over per-fold running-mean grouped-CV accuracy.",
+   "location": "src/hyperopt_config.rs:18"
+  },
+  {
+   "module": "crate::hyperopt_config",
+   "kind": "field",
+   "name": "PrunerSettings.kind",
+   "owner": null,
+   "signature": "kind: String",
+   "doc": "",
+   "location": "src/hyperopt_config.rs:19"
+  },
+  {
+   "module": "crate::hyperopt_config",
+   "kind": "field",
+   "name": "PrunerSettings.n_startup_trials",
+   "owner": null,
+   "signature": "n_startup_trials: usize",
+   "doc": "",
+   "location": "src/hyperopt_config.rs:21"
+  },
+  {
+   "module": "crate::hyperopt_config",
+   "kind": "field",
+   "name": "PrunerSettings.n_warmup_steps",
+   "owner": null,
+   "signature": "n_warmup_steps: usize",
+   "doc": "",
+   "location": "src/hyperopt_config.rs:23"
+  },
+  {
+   "module": "crate::hyperopt_config",
+   "kind": "fn",
+   "name": "to_automl",
+   "owner": "PrunerSettings",
+   "signature": "pub fn to_automl(&self) -> automl::optimizer::PrunerConfig",
+   "doc": "",
+   "location": "src/hyperopt_config.rs:31"
+  },
+  {
+   "module": "crate::hyperopt_config",
+   "kind": "struct",
    "name": "HyperOptSearchConfig",
    "owner": null,
    "signature": "pub struct HyperOptSearchConfig",
    "doc": "",
-   "location": "src/hyperopt_config.rs:17"
+   "location": "src/hyperopt_config.rs:41"
   },
   {
    "module": "crate::hyperopt_config",
@@ -1746,7 +2412,7 @@
    "owner": null,
    "signature": "schema_version: u32",
    "doc": "",
-   "location": "src/hyperopt_config.rs:18"
+   "location": "src/hyperopt_config.rs:42"
   },
   {
    "module": "crate::hyperopt_config",
@@ -1755,7 +2421,7 @@
    "owner": null,
    "signature": "n_trials: usize",
    "doc": "",
-   "location": "src/hyperopt_config.rs:19"
+   "location": "src/hyperopt_config.rs:43"
   },
   {
    "module": "crate::hyperopt_config",
@@ -1764,7 +2430,7 @@
    "owner": null,
    "signature": "sampler: String",
    "doc": "",
-   "location": "src/hyperopt_config.rs:20"
+   "location": "src/hyperopt_config.rs:44"
   },
   {
    "module": "crate::hyperopt_config",
@@ -1773,7 +2439,7 @@
    "owner": null,
    "signature": "n_estimators: IntegerRange",
    "doc": "",
-   "location": "src/hyperopt_config.rs:21"
+   "location": "src/hyperopt_config.rs:45"
   },
   {
    "module": "crate::hyperopt_config",
@@ -1782,7 +2448,16 @@
    "owner": null,
    "signature": "max_depth: IntegerRange",
    "doc": "",
-   "location": "src/hyperopt_config.rs:22"
+   "location": "src/hyperopt_config.rs:46"
+  },
+  {
+   "module": "crate::hyperopt_config",
+   "kind": "field",
+   "name": "HyperOptSearchConfig.pruner",
+   "owner": null,
+   "signature": "pruner: Option<PrunerSettings>",
+   "doc": "Absent (the default) disables pruning; schema version 1 files without it stay valid.",
+   "location": "src/hyperopt_config.rs:49"
   },
   {
    "module": "crate::hyperopt_config",
@@ -1791,7 +2466,7 @@
    "owner": "HyperOptSearchConfig",
    "signature": "pub fn defaults(n_trials: usize) -> Self",
    "doc": "",
-   "location": "src/hyperopt_config.rs:26"
+   "location": "src/hyperopt_config.rs:53"
   },
   {
    "module": "crate::hyperopt_config",
@@ -1800,7 +2475,7 @@
    "owner": "HyperOptSearchConfig",
    "signature": "pub fn validate(&self) -> anyhow::Result<()>",
    "doc": "",
-   "location": "src/hyperopt_config.rs:36"
+   "location": "src/hyperopt_config.rs:64"
   },
   {
    "module": "crate::hyperopt_config",
@@ -1809,7 +2484,7 @@
    "owner": "HyperOptSearchConfig",
    "signature": "pub fn read(path: &Path) -> anyhow::Result<Self>",
    "doc": "",
-   "location": "src/hyperopt_config.rs:53"
+   "location": "src/hyperopt_config.rs:87"
   },
   {
    "module": "crate",
@@ -1832,11 +2507,20 @@
   {
    "module": "crate",
    "kind": "mod",
+   "name": "cleaning",
+   "owner": null,
+   "signature": "pub mod cleaning",
+   "doc": "",
+   "location": "src/lib.rs:5"
+  },
+  {
+   "module": "crate",
+   "kind": "mod",
    "name": "collection",
    "owner": null,
    "signature": "pub mod collection",
    "doc": "",
-   "location": "src/lib.rs:5"
+   "location": "src/lib.rs:6"
   },
   {
    "module": "crate",
@@ -1845,7 +2529,7 @@
    "owner": null,
    "signature": "pub mod data_pipeline",
    "doc": "",
-   "location": "src/lib.rs:6"
+   "location": "src/lib.rs:7"
   },
   {
    "module": "crate",
@@ -1854,7 +2538,7 @@
    "owner": null,
    "signature": "pub mod evaluation",
    "doc": "",
-   "location": "src/lib.rs:7"
+   "location": "src/lib.rs:8"
   },
   {
    "module": "crate",
@@ -1863,7 +2547,7 @@
    "owner": null,
    "signature": "pub mod framework_validation",
    "doc": "",
-   "location": "src/lib.rs:8"
+   "location": "src/lib.rs:9"
   },
   {
    "module": "crate",
@@ -1872,7 +2556,16 @@
    "owner": null,
    "signature": "pub mod game_engine",
    "doc": "",
-   "location": "src/lib.rs:9"
+   "location": "src/lib.rs:10"
+  },
+  {
+   "module": "crate",
+   "kind": "mod",
+   "name": "highscore",
+   "owner": null,
+   "signature": "pub mod highscore",
+   "doc": "",
+   "location": "src/lib.rs:11"
   },
   {
    "module": "crate",
@@ -1881,7 +2574,16 @@
    "owner": null,
    "signature": "pub mod hyperopt_config",
    "doc": "",
-   "location": "src/lib.rs:10"
+   "location": "src/lib.rs:12"
+  },
+  {
+   "module": "crate",
+   "kind": "mod",
+   "name": "parquet_io",
+   "owner": null,
+   "signature": "pub mod parquet_io",
+   "doc": "",
+   "location": "src/lib.rs:13"
   },
   {
    "module": "crate",
@@ -1890,7 +2592,25 @@
    "owner": null,
    "signature": "pub mod policy",
    "doc": "",
-   "location": "src/lib.rs:11"
+   "location": "src/lib.rs:14"
+  },
+  {
+   "module": "crate",
+   "kind": "mod",
+   "name": "registry",
+   "owner": null,
+   "signature": "pub mod registry",
+   "doc": "",
+   "location": "src/lib.rs:15"
+  },
+  {
+   "module": "crate",
+   "kind": "mod",
+   "name": "search",
+   "owner": null,
+   "signature": "pub mod search",
+   "doc": "",
+   "location": "src/lib.rs:16"
   },
   {
    "module": "crate",
@@ -1899,7 +2619,7 @@
    "owner": null,
    "signature": "pub mod seeds",
    "doc": "",
-   "location": "src/lib.rs:12"
+   "location": "src/lib.rs:17"
   },
   {
    "module": "crate",
@@ -1908,7 +2628,7 @@
    "owner": null,
    "signature": "pub mod state",
    "doc": "",
-   "location": "src/lib.rs:13"
+   "location": "src/lib.rs:18"
   },
   {
    "module": "crate",
@@ -1917,7 +2637,88 @@
    "owner": null,
    "signature": "pub mod training",
    "doc": "",
-   "location": "src/lib.rs:14"
+   "location": "src/lib.rs:19"
+  },
+  {
+   "module": "crate",
+   "kind": "mod",
+   "name": "training_config",
+   "owner": null,
+   "signature": "pub mod training_config",
+   "doc": "",
+   "location": "src/lib.rs:20"
+  },
+  {
+   "module": "crate::parquet_io",
+   "kind": "fn",
+   "name": "is_parquet",
+   "owner": null,
+   "signature": "pub fn is_parquet(path: &Path) -> bool",
+   "doc": "",
+   "location": "src/parquet_io.rs:30"
+  },
+  {
+   "module": "crate::parquet_io",
+   "kind": "fn",
+   "name": "write_samples_parquet",
+   "owner": null,
+   "signature": "pub fn write_samples_parquet( training_path: impl AsRef<Path>, metadata_path: impl AsRef<Path>, samples: &[TrainingSample], ) -> Result<(), DataError>",
+   "doc": "",
+   "location": "src/parquet_io.rs:49"
+  },
+  {
+   "module": "crate::parquet_io",
+   "kind": "fn",
+   "name": "validate_parquet",
+   "owner": null,
+   "signature": "pub fn validate_parquet(path: impl AsRef<Path>) -> Result<usize, DataError>",
+   "doc": "Check the exact column names/types of a Parquet training table and apply",
+   "location": "src/parquet_io.rs:90"
+  },
+  {
+   "module": "crate::parquet_io",
+   "kind": "fn",
+   "name": "read_samples_parquet",
+   "owner": null,
+   "signature": "pub fn read_samples_parquet( training_path: impl AsRef<Path>, metadata_path: impl AsRef<Path>, ) -> Result<Vec<TrainingSample>, DataError>",
+   "doc": "",
+   "location": "src/parquet_io.rs:162"
+  },
+  {
+   "module": "crate::parquet_io",
+   "kind": "fn",
+   "name": "validate_dataset",
+   "owner": null,
+   "signature": "pub fn validate_dataset(path: impl AsRef<Path>) -> Result<usize, DataError>",
+   "doc": "Validate a training table in either supported format; returns the row count.",
+   "location": "src/parquet_io.rs:196"
+  },
+  {
+   "module": "crate::parquet_io",
+   "kind": "fn",
+   "name": "read_game_ids",
+   "owner": null,
+   "signature": "pub fn read_game_ids(path: impl AsRef<Path>) -> Result<Vec<i64>, DataError>",
+   "doc": "Game IDs from a metadata sidecar in either format (for grouped splits).",
+   "location": "src/parquet_io.rs:206"
+  },
+  {
+   "module": "crate::parquet_io",
+   "kind": "fn",
+   "name": "read_samples",
+   "owner": null,
+   "signature": "pub fn read_samples( training_path: impl AsRef<Path>, metadata_path: impl AsRef<Path>, ) -> Result<Vec<TrainingSample>, DataError>",
+   "doc": "",
+   "location": "src/parquet_io.rs:218"
+  },
+  {
+   "module": "crate::parquet_io",
+   "kind": "fn",
+   "name": "write_samples",
+   "owner": null,
+   "signature": "pub fn write_samples( training_path: impl AsRef<Path>, metadata_path: impl AsRef<Path>, samples: &[TrainingSample], ) -> Result<(), DataError>",
+   "doc": "",
+   "location": "src/parquet_io.rs:229"
   },
   {
    "module": "crate::policy",
@@ -1999,6 +2800,645 @@
    "signature": "pub fn simulate_heuristic_game( seed: u64, max_moves: u64, ) -> Result<crate::game_engine::GameResult, GameError>",
    "doc": "",
    "location": "src/policy.rs:121"
+  },
+  {
+   "module": "crate::registry",
+   "kind": "const",
+   "name": "DATASET_SCHEMA",
+   "owner": null,
+   "signature": "pub const DATASET_SCHEMA: &str = \"2048-action-policy-v2\"",
+   "doc": "",
+   "location": "src/registry.rs:21"
+  },
+  {
+   "module": "crate::registry",
+   "kind": "struct",
+   "name": "FileDigest",
+   "owner": null,
+   "signature": "pub struct FileDigest",
+   "doc": "",
+   "location": "src/registry.rs:24"
+  },
+  {
+   "module": "crate::registry",
+   "kind": "field",
+   "name": "FileDigest.path",
+   "owner": null,
+   "signature": "path: PathBuf",
+   "doc": "",
+   "location": "src/registry.rs:25"
+  },
+  {
+   "module": "crate::registry",
+   "kind": "field",
+   "name": "FileDigest.sha256",
+   "owner": null,
+   "signature": "sha256: String",
+   "doc": "",
+   "location": "src/registry.rs:26"
+  },
+  {
+   "module": "crate::registry",
+   "kind": "struct",
+   "name": "RegistryEntry",
+   "owner": null,
+   "signature": "pub struct RegistryEntry",
+   "doc": "",
+   "location": "src/registry.rs:30"
+  },
+  {
+   "module": "crate::registry",
+   "kind": "field",
+   "name": "RegistryEntry.schema_version",
+   "owner": null,
+   "signature": "schema_version: u32",
+   "doc": "",
+   "location": "src/registry.rs:31"
+  },
+  {
+   "module": "crate::registry",
+   "kind": "field",
+   "name": "RegistryEntry.dataset_id",
+   "owner": null,
+   "signature": "dataset_id: String",
+   "doc": "",
+   "location": "src/registry.rs:32"
+  },
+  {
+   "module": "crate::registry",
+   "kind": "field",
+   "name": "RegistryEntry.dataset_schema",
+   "owner": null,
+   "signature": "dataset_schema: String",
+   "doc": "",
+   "location": "src/registry.rs:33"
+  },
+  {
+   "module": "crate::registry",
+   "kind": "field",
+   "name": "RegistryEntry.format",
+   "owner": null,
+   "signature": "format: String",
+   "doc": "",
+   "location": "src/registry.rs:34"
+  },
+  {
+   "module": "crate::registry",
+   "kind": "field",
+   "name": "RegistryEntry.training",
+   "owner": null,
+   "signature": "training: FileDigest",
+   "doc": "",
+   "location": "src/registry.rs:35"
+  },
+  {
+   "module": "crate::registry",
+   "kind": "field",
+   "name": "RegistryEntry.metadata",
+   "owner": null,
+   "signature": "metadata: FileDigest",
+   "doc": "",
+   "location": "src/registry.rs:36"
+  },
+  {
+   "module": "crate::registry",
+   "kind": "field",
+   "name": "RegistryEntry.rows",
+   "owner": null,
+   "signature": "rows: usize",
+   "doc": "",
+   "location": "src/registry.rs:37"
+  },
+  {
+   "module": "crate::registry",
+   "kind": "field",
+   "name": "RegistryEntry.games",
+   "owner": null,
+   "signature": "games: usize",
+   "doc": "",
+   "location": "src/registry.rs:38"
+  },
+  {
+   "module": "crate::registry",
+   "kind": "field",
+   "name": "RegistryEntry.source_manifest",
+   "owner": null,
+   "signature": "source_manifest: Option<FileDigest>",
+   "doc": "Collection manifest cross-checked at registration time, if supplied.",
+   "location": "src/registry.rs:40"
+  },
+  {
+   "module": "crate::registry",
+   "kind": "field",
+   "name": "RegistryEntry.registered_utc",
+   "owner": null,
+   "signature": "registered_utc: String",
+   "doc": "",
+   "location": "src/registry.rs:41"
+  },
+  {
+   "module": "crate::registry",
+   "kind": "field",
+   "name": "RegistryEntry.source_revision",
+   "owner": null,
+   "signature": "source_revision: Option<String>",
+   "doc": "",
+   "location": "src/registry.rs:42"
+  },
+  {
+   "module": "crate::registry",
+   "kind": "field",
+   "name": "RegistryEntry.note",
+   "owner": null,
+   "signature": "note: Option<String>",
+   "doc": "",
+   "location": "src/registry.rs:43"
+  },
+  {
+   "module": "crate::registry",
+   "kind": "enum",
+   "name": "Registration",
+   "owner": null,
+   "signature": "pub enum Registration",
+   "doc": "",
+   "location": "src/registry.rs:47"
+  },
+  {
+   "module": "crate::registry",
+   "kind": "fn",
+   "name": "sha256_file",
+   "owner": null,
+   "signature": "pub fn sha256_file(path: &Path) -> anyhow::Result<String>",
+   "doc": "",
+   "location": "src/registry.rs:52"
+  },
+  {
+   "module": "crate::registry",
+   "kind": "fn",
+   "name": "dataset_id",
+   "owner": null,
+   "signature": "pub fn dataset_id(training_sha256: &str, metadata_sha256: &str) -> String",
+   "doc": "",
+   "location": "src/registry.rs:66"
+  },
+  {
+   "module": "crate::registry",
+   "kind": "struct",
+   "name": "RegisterRequest",
+   "owner": null,
+   "signature": "pub struct RegisterRequest<'a>",
+   "doc": "",
+   "location": "src/registry.rs:75"
+  },
+  {
+   "module": "crate::registry",
+   "kind": "field",
+   "name": "RegisterRequest.training",
+   "owner": null,
+   "signature": "training: &'a Path",
+   "doc": "",
+   "location": "src/registry.rs:76"
+  },
+  {
+   "module": "crate::registry",
+   "kind": "field",
+   "name": "RegisterRequest.metadata",
+   "owner": null,
+   "signature": "metadata: &'a Path",
+   "doc": "",
+   "location": "src/registry.rs:77"
+  },
+  {
+   "module": "crate::registry",
+   "kind": "field",
+   "name": "RegisterRequest.collection_manifest",
+   "owner": null,
+   "signature": "collection_manifest: Option<&'a Path>",
+   "doc": "",
+   "location": "src/registry.rs:78"
+  },
+  {
+   "module": "crate::registry",
+   "kind": "field",
+   "name": "RegisterRequest.source_revision",
+   "owner": null,
+   "signature": "source_revision: Option<String>",
+   "doc": "",
+   "location": "src/registry.rs:79"
+  },
+  {
+   "module": "crate::registry",
+   "kind": "field",
+   "name": "RegisterRequest.note",
+   "owner": null,
+   "signature": "note: Option<String>",
+   "doc": "",
+   "location": "src/registry.rs:80"
+  },
+  {
+   "module": "crate::registry",
+   "kind": "fn",
+   "name": "register",
+   "owner": null,
+   "signature": "pub fn register(registry: &Path, request: RegisterRequest<'_>) -> anyhow::Result<Registration>",
+   "doc": "",
+   "location": "src/registry.rs:83"
+  },
+  {
+   "module": "crate::registry",
+   "kind": "fn",
+   "name": "catalog",
+   "owner": null,
+   "signature": "pub fn catalog(registry: &Path) -> anyhow::Result<Vec<RegistryEntry>>",
+   "doc": "All entries, oldest first (the catalog).",
+   "location": "src/registry.rs:174"
+  },
+  {
+   "module": "crate::registry",
+   "kind": "fn",
+   "name": "verify_entry",
+   "owner": null,
+   "signature": "pub fn verify_entry(registry: &Path, id: &str, root: &Path) -> anyhow::Result<RegistryEntry>",
+   "doc": "Re-derive every claim of one entry from the bytes on disk. Relative file",
+   "location": "src/registry.rs:194"
+  },
+  {
+   "module": "crate::registry",
+   "kind": "fn",
+   "name": "verify",
+   "owner": null,
+   "signature": "pub fn verify(registry: &Path, id: Option<&str>, root: &Path) -> anyhow::Result<Vec<String>>",
+   "doc": "Verify one entry (`id`) or all entries; returns the verified IDs or fails",
+   "location": "src/registry.rs:229"
+  },
+  {
+   "module": "crate::search::bitboard",
+   "kind": "const",
+   "name": "MAX_EXPONENT",
+   "owner": null,
+   "signature": "pub const MAX_EXPONENT: u32 = 15",
+   "doc": "Largest representable exponent (tile 32,768).",
+   "location": "src/search/bitboard.rs:9"
+  },
+  {
+   "module": "crate::search::bitboard",
+   "kind": "struct",
+   "name": "Bitboard",
+   "owner": null,
+   "signature": "pub struct Bitboard(pub u64)",
+   "doc": "",
+   "location": "src/search/bitboard.rs:12"
+  },
+  {
+   "module": "crate::search::bitboard",
+   "kind": "struct",
+   "name": "Tables",
+   "owner": null,
+   "signature": "pub struct Tables",
+   "doc": "Precomputed per-row results. Index = 16-bit row with column 0 in the low nibble.",
+   "location": "src/search/bitboard.rs:15"
+  },
+  {
+   "module": "crate::search::bitboard",
+   "kind": "mod",
+   "name": "weights",
+   "owner": null,
+   "signature": "pub mod weights",
+   "doc": "Evaluation weights of the public nneonneo 2048 expectimax solver.",
+   "location": "src/search/bitboard.rs:28"
+  },
+  {
+   "module": "crate::search::bitboard",
+   "kind": "const",
+   "name": "LOST_PENALTY",
+   "owner": null,
+   "signature": "pub const LOST_PENALTY: f64 = 200_000.0",
+   "doc": "",
+   "location": "src/search/bitboard.rs:29"
+  },
+  {
+   "module": "crate::search::bitboard",
+   "kind": "const",
+   "name": "MONOTONICITY_POWER",
+   "owner": null,
+   "signature": "pub const MONOTONICITY_POWER: f64 = 4.0",
+   "doc": "",
+   "location": "src/search/bitboard.rs:30"
+  },
+  {
+   "module": "crate::search::bitboard",
+   "kind": "const",
+   "name": "MONOTONICITY_WEIGHT",
+   "owner": null,
+   "signature": "pub const MONOTONICITY_WEIGHT: f64 = 47.0",
+   "doc": "",
+   "location": "src/search/bitboard.rs:31"
+  },
+  {
+   "module": "crate::search::bitboard",
+   "kind": "const",
+   "name": "SUM_POWER",
+   "owner": null,
+   "signature": "pub const SUM_POWER: f64 = 3.5",
+   "doc": "",
+   "location": "src/search/bitboard.rs:32"
+  },
+  {
+   "module": "crate::search::bitboard",
+   "kind": "const",
+   "name": "SUM_WEIGHT",
+   "owner": null,
+   "signature": "pub const SUM_WEIGHT: f64 = 11.0",
+   "doc": "",
+   "location": "src/search/bitboard.rs:33"
+  },
+  {
+   "module": "crate::search::bitboard",
+   "kind": "const",
+   "name": "MERGES_WEIGHT",
+   "owner": null,
+   "signature": "pub const MERGES_WEIGHT: f64 = 700.0",
+   "doc": "",
+   "location": "src/search/bitboard.rs:34"
+  },
+  {
+   "module": "crate::search::bitboard",
+   "kind": "const",
+   "name": "EMPTY_WEIGHT",
+   "owner": null,
+   "signature": "pub const EMPTY_WEIGHT: f64 = 270.0",
+   "doc": "",
+   "location": "src/search/bitboard.rs:35"
+  },
+  {
+   "module": "crate::search::bitboard",
+   "kind": "fn",
+   "name": "row_heuristic",
+   "owner": null,
+   "signature": "pub(crate) fn row_heuristic(line: [u32",
+   "doc": "",
+   "location": "src/search/bitboard.rs:76"
+  },
+  {
+   "module": "crate::search::bitboard",
+   "kind": "fn",
+   "name": "build",
+   "owner": "Tables",
+   "signature": "pub fn build() -> Self",
+   "doc": "",
+   "location": "src/search/bitboard.rs:111"
+  },
+  {
+   "module": "crate::search::bitboard",
+   "kind": "fn",
+   "name": "global",
+   "owner": "Tables",
+   "signature": "pub fn global() -> &'static Tables",
+   "doc": "Process-wide tables, built once (about 2 MB).",
+   "location": "src/search/bitboard.rs:140"
+  },
+  {
+   "module": "crate::search::bitboard",
+   "kind": "fn",
+   "name": "try_from_grid",
+   "owner": "Bitboard",
+   "signature": "pub fn try_from_grid(grid: &[u32",
+   "doc": "",
+   "location": "src/search/bitboard.rs:147"
+  },
+  {
+   "module": "crate::search::bitboard",
+   "kind": "fn",
+   "name": "to_grid",
+   "owner": "Bitboard",
+   "signature": "pub fn to_grid(self) -> [u32",
+   "doc": "",
+   "location": "src/search/bitboard.rs:165"
+  },
+  {
+   "module": "crate::search::bitboard",
+   "kind": "fn",
+   "name": "exponent",
+   "owner": "Bitboard",
+   "signature": "pub fn exponent(self, index: usize) -> u32",
+   "doc": "",
+   "location": "src/search/bitboard.rs:175"
+  },
+  {
+   "module": "crate::search::bitboard",
+   "kind": "fn",
+   "name": "transpose",
+   "owner": "Bitboard",
+   "signature": "pub fn transpose(self) -> Bitboard",
+   "doc": "Swap cell (r, c) with (c, r).",
+   "location": "src/search/bitboard.rs:181"
+  },
+  {
+   "module": "crate::search::bitboard",
+   "kind": "fn",
+   "name": "apply",
+   "owner": "Bitboard",
+   "signature": "pub fn apply(self, direction: Direction, t: &Tables) -> (Bitboard, u64)",
+   "doc": "Search move: a 32,768 + 32,768 merge saturates at 32,768 (gain still counted).",
+   "location": "src/search/bitboard.rs:227"
+  },
+  {
+   "module": "crate::search::bitboard",
+   "kind": "fn",
+   "name": "apply_checked",
+   "owner": "Bitboard",
+   "signature": "pub fn apply_checked( self, direction: Direction, t: &Tables, ) -> Result<(Bitboard, u64), SearchError>",
+   "doc": "Exact move: errors when the result would need a 65,536 tile.",
+   "location": "src/search/bitboard.rs:233"
+  },
+  {
+   "module": "crate::search::bitboard",
+   "kind": "fn",
+   "name": "empty_count",
+   "owner": "Bitboard",
+   "signature": "pub fn empty_count(self) -> u32",
+   "doc": "",
+   "location": "src/search/bitboard.rs:247"
+  },
+  {
+   "module": "crate::search::bitboard",
+   "kind": "fn",
+   "name": "distinct_tiles",
+   "owner": "Bitboard",
+   "signature": "pub fn distinct_tiles(self) -> u32",
+   "doc": "Number of distinct non-empty tile values.",
+   "location": "src/search/bitboard.rs:253"
+  },
+  {
+   "module": "crate::search::bitboard",
+   "kind": "fn",
+   "name": "heuristic",
+   "owner": "Bitboard",
+   "signature": "pub fn heuristic(self, t: &Tables) -> f64",
+   "doc": "Sum of the row heuristic over the 4 rows and 4 columns.",
+   "location": "src/search/bitboard.rs:266"
+  },
+  {
+   "module": "crate::search::expectimax",
+   "kind": "enum",
+   "name": "DepthRule",
+   "owner": null,
+   "signature": "pub enum DepthRule",
+   "doc": "",
+   "location": "src/search/expectimax.rs:13"
+  },
+  {
+   "module": "crate::search::expectimax",
+   "kind": "fn",
+   "name": "depth_for",
+   "owner": "DepthRule",
+   "signature": "pub fn depth_for(self, board: Bitboard) -> u32",
+   "doc": "",
+   "location": "src/search/expectimax.rs:21"
+  },
+  {
+   "module": "crate::search::expectimax",
+   "kind": "struct",
+   "name": "ExpectimaxConfig",
+   "owner": null,
+   "signature": "pub struct ExpectimaxConfig",
+   "doc": "",
+   "location": "src/search/expectimax.rs:32"
+  },
+  {
+   "module": "crate::search::expectimax",
+   "kind": "field",
+   "name": "ExpectimaxConfig.prob_cutoff",
+   "owner": null,
+   "signature": "prob_cutoff: f64",
+   "doc": "Chance branches whose probability falls below this are scored by the evaluation.",
+   "location": "src/search/expectimax.rs:34"
+  },
+  {
+   "module": "crate::search::expectimax",
+   "kind": "field",
+   "name": "ExpectimaxConfig.depth_rule",
+   "owner": null,
+   "signature": "depth_rule: DepthRule",
+   "doc": "",
+   "location": "src/search/expectimax.rs:35"
+  },
+  {
+   "module": "crate::search::expectimax",
+   "kind": "field",
+   "name": "ExpectimaxConfig.spawn_prob_4",
+   "owner": null,
+   "signature": "spawn_prob_4: f64",
+   "doc": "",
+   "location": "src/search/expectimax.rs:36"
+  },
+  {
+   "module": "crate::search::expectimax",
+   "kind": "struct",
+   "name": "SearchStats",
+   "owner": null,
+   "signature": "pub struct SearchStats",
+   "doc": "",
+   "location": "src/search/expectimax.rs:50"
+  },
+  {
+   "module": "crate::search::expectimax",
+   "kind": "field",
+   "name": "SearchStats.depth",
+   "owner": null,
+   "signature": "depth: u32",
+   "doc": "",
+   "location": "src/search/expectimax.rs:51"
+  },
+  {
+   "module": "crate::search::expectimax",
+   "kind": "field",
+   "name": "SearchStats.nodes",
+   "owner": null,
+   "signature": "nodes: u64",
+   "doc": "",
+   "location": "src/search/expectimax.rs:52"
+  },
+  {
+   "module": "crate::search::expectimax",
+   "kind": "field",
+   "name": "SearchStats.cache_hits",
+   "owner": null,
+   "signature": "cache_hits: u64",
+   "doc": "",
+   "location": "src/search/expectimax.rs:53"
+  },
+  {
+   "module": "crate::search::expectimax",
+   "kind": "field",
+   "name": "SearchStats.values",
+   "owner": null,
+   "signature": "values: [Option<f64>; 4]",
+   "doc": "Root value per direction (Up, Down, Left, Right); `None` when the move is illegal.",
+   "location": "src/search/expectimax.rs:55"
+  },
+  {
+   "module": "crate::search::expectimax",
+   "kind": "struct",
+   "name": "Expectimax",
+   "owner": null,
+   "signature": "pub struct Expectimax",
+   "doc": "",
+   "location": "src/search/expectimax.rs:58"
+  },
+  {
+   "module": "crate::search::expectimax",
+   "kind": "fn",
+   "name": "new",
+   "owner": "Expectimax",
+   "signature": "pub fn new(config: ExpectimaxConfig) -> Self",
+   "doc": "",
+   "location": "src/search/expectimax.rs:119"
+  },
+  {
+   "module": "crate::search::expectimax",
+   "kind": "fn",
+   "name": "config",
+   "owner": "Expectimax",
+   "signature": "pub fn config(&self) -> &ExpectimaxConfig",
+   "doc": "",
+   "location": "src/search/expectimax.rs:126"
+  },
+  {
+   "module": "crate::search::expectimax",
+   "kind": "fn",
+   "name": "select_move",
+   "owner": "Expectimax",
+   "signature": "pub fn select_move( &self, board: &RawBoardState, ) -> Result<(Direction, SearchStats), SearchError>",
+   "doc": "Highest-value legal move; ties go to the lowest direction index (Up, Down, Left, Right).",
+   "location": "src/search/expectimax.rs:159"
+  },
+  {
+   "module": "crate::search",
+   "kind": "mod",
+   "name": "bitboard",
+   "owner": null,
+   "signature": "pub mod bitboard",
+   "doc": "",
+   "location": "src/search/mod.rs:4"
+  },
+  {
+   "module": "crate::search",
+   "kind": "mod",
+   "name": "expectimax",
+   "owner": null,
+   "signature": "pub mod expectimax",
+   "doc": "",
+   "location": "src/search/mod.rs:5"
+  },
+  {
+   "module": "crate::search",
+   "kind": "enum",
+   "name": "SearchError",
+   "owner": null,
+   "signature": "pub enum SearchError",
+   "doc": "",
+   "location": "src/search/mod.rs:10"
   },
   {
    "module": "crate::seeds",
@@ -2098,6 +3538,42 @@
    "signature": "pub fn comparison_seed(self, pair_index: usize) -> u64",
    "doc": "",
    "location": "src/seeds.rs:50"
+  },
+  {
+   "module": "crate::seeds",
+   "kind": "fn",
+   "name": "from_file",
+   "owner": "SeedManager",
+   "signature": "pub fn from_file(path: impl AsRef<std::path::Path>) -> anyhow::Result<Self>",
+   "doc": "Load the global seed from a JSON seed file; component seeds still come",
+   "location": "src/seeds.rs:58"
+  },
+  {
+   "module": "crate::seeds",
+   "kind": "struct",
+   "name": "SeedFile",
+   "owner": null,
+   "signature": "pub struct SeedFile",
+   "doc": "Versioned JSON seed file: `{\"schema_version\": 1, \"global_seed\": 42}`.",
+   "location": "src/seeds.rs:75"
+  },
+  {
+   "module": "crate::seeds",
+   "kind": "field",
+   "name": "SeedFile.schema_version",
+   "owner": null,
+   "signature": "schema_version: u32",
+   "doc": "",
+   "location": "src/seeds.rs:76"
+  },
+  {
+   "module": "crate::seeds",
+   "kind": "field",
+   "name": "SeedFile.global_seed",
+   "owner": null,
+   "signature": "global_seed: u64",
+   "doc": "",
+   "location": "src/seeds.rs:77"
   },
   {
    "module": "crate::state",
@@ -2308,12 +3784,21 @@
   },
   {
    "module": "crate::training",
+   "kind": "field",
+   "name": "GroupedCvResult.pruned",
+   "owner": null,
+   "signature": "pruned: bool",
+   "doc": "True when a progress callback stopped CV early; scores then cover only the completed folds.",
+   "location": "src/training.rs:30"
+  },
+  {
+   "module": "crate::training",
    "kind": "fn",
    "name": "policy_training_config",
    "owner": null,
    "signature": "pub fn policy_training_config( model: ModelType, seed: u64, n_estimators: usize, max_depth: usize, ) -> TrainingConfig",
    "doc": "Builds the canonical tree-policy training configuration. Classical tree",
-   "location": "src/training.rs:34"
+   "location": "src/training.rs:36"
   },
   {
    "module": "crate::training",
@@ -2322,7 +3807,7 @@
    "owner": null,
    "signature": "pub fn grouped_cross_validate( data: &DataFrame, groups: &[i64], model: ModelType, seed: u64, n_splits: usize, ) -> Result<GroupedCvResult, TrainingError>",
    "doc": "Runs AutoML training independently on game-group folds. The framework's",
-   "location": "src/training.rs:52"
+   "location": "src/training.rs:54"
   },
   {
    "module": "crate::training",
@@ -2331,7 +3816,268 @@
    "owner": null,
    "signature": "pub fn grouped_cross_validate_configured( data: &DataFrame, groups: &[i64], model: ModelType, seed: u64, n_splits: usize, n_estimators: usize, max_depth: usize",
    "doc": "Runs grouped CV with the model parameters used by a training trial. This",
-   "location": "src/training.rs:65"
+   "location": "src/training.rs:67"
+  },
+  {
+   "module": "crate::training",
+   "kind": "fn",
+   "name": "grouped_cross_validate_with_progress",
+   "owner": null,
+   "signature": "pub fn grouped_cross_validate_with_progress( data: &DataFrame, groups: &[i64], model: ModelType, seed: u64, n_splits: usize, n_estimators: usize, max_depth: usize",
+   "doc": "Like [`grouped_cross_validate_configured`], but after each completed fold calls",
+   "location": "src/training.rs:92"
+  },
+  {
+   "module": "crate::training_config",
+   "kind": "const",
+   "name": "TRAINING_CONFIG_SCHEMA_VERSION",
+   "owner": null,
+   "signature": "pub const TRAINING_CONFIG_SCHEMA_VERSION: u32 = 1",
+   "doc": "",
+   "location": "src/training_config.rs:11"
+  },
+  {
+   "module": "crate::training_config",
+   "kind": "struct",
+   "name": "ExperimentSection",
+   "owner": null,
+   "signature": "pub struct ExperimentSection",
+   "doc": "",
+   "location": "src/training_config.rs:15"
+  },
+  {
+   "module": "crate::training_config",
+   "kind": "field",
+   "name": "ExperimentSection.name",
+   "owner": null,
+   "signature": "name: Option<String>",
+   "doc": "",
+   "location": "src/training_config.rs:16"
+  },
+  {
+   "module": "crate::training_config",
+   "kind": "field",
+   "name": "ExperimentSection.version",
+   "owner": null,
+   "signature": "version: Option<String>",
+   "doc": "",
+   "location": "src/training_config.rs:17"
+  },
+  {
+   "module": "crate::training_config",
+   "kind": "struct",
+   "name": "TrainingSection",
+   "owner": null,
+   "signature": "pub struct TrainingSection",
+   "doc": "",
+   "location": "src/training_config.rs:22"
+  },
+  {
+   "module": "crate::training_config",
+   "kind": "field",
+   "name": "TrainingSection.task_type",
+   "owner": null,
+   "signature": "task_type: Option<String>",
+   "doc": "Only `MultiClassification` is meaningful for the four-action policy.",
+   "location": "src/training_config.rs:24"
+  },
+  {
+   "module": "crate::training_config",
+   "kind": "field",
+   "name": "TrainingSection.model",
+   "owner": null,
+   "signature": "model: Option<String>",
+   "doc": "",
+   "location": "src/training_config.rs:25"
+  },
+  {
+   "module": "crate::training_config",
+   "kind": "field",
+   "name": "TrainingSection.n_estimators",
+   "owner": null,
+   "signature": "n_estimators: Option<usize>",
+   "doc": "",
+   "location": "src/training_config.rs:26"
+  },
+  {
+   "module": "crate::training_config",
+   "kind": "field",
+   "name": "TrainingSection.max_depth",
+   "owner": null,
+   "signature": "max_depth: Option<usize>",
+   "doc": "",
+   "location": "src/training_config.rs:27"
+  },
+  {
+   "module": "crate::training_config",
+   "kind": "struct",
+   "name": "ValidationSection",
+   "owner": null,
+   "signature": "pub struct ValidationSection",
+   "doc": "",
+   "location": "src/training_config.rs:32"
+  },
+  {
+   "module": "crate::training_config",
+   "kind": "field",
+   "name": "ValidationSection.cv_folds",
+   "owner": null,
+   "signature": "cv_folds: Option<usize>",
+   "doc": "",
+   "location": "src/training_config.rs:33"
+  },
+  {
+   "module": "crate::training_config",
+   "kind": "field",
+   "name": "ValidationSection.development_fraction",
+   "owner": null,
+   "signature": "development_fraction: Option<f64>",
+   "doc": "",
+   "location": "src/training_config.rs:34"
+  },
+  {
+   "module": "crate::training_config",
+   "kind": "field",
+   "name": "ValidationSection.early_stopping",
+   "owner": null,
+   "signature": "early_stopping: Option<bool>",
+   "doc": "Must be absent or `false`: the framework's tree adapters have no early stopping.",
+   "location": "src/training_config.rs:36"
+  },
+  {
+   "module": "crate::training_config",
+   "kind": "struct",
+   "name": "OptimizerSection",
+   "owner": null,
+   "signature": "pub struct OptimizerSection",
+   "doc": "",
+   "location": "src/training_config.rs:41"
+  },
+  {
+   "module": "crate::training_config",
+   "kind": "field",
+   "name": "OptimizerSection.enabled",
+   "owner": null,
+   "signature": "enabled: bool",
+   "doc": "",
+   "location": "src/training_config.rs:43"
+  },
+  {
+   "module": "crate::training_config",
+   "kind": "field",
+   "name": "OptimizerSection.n_trials",
+   "owner": null,
+   "signature": "n_trials: Option<usize>",
+   "doc": "Shorthand for `HyperOptSearchConfig::defaults(n_trials)`.",
+   "location": "src/training_config.rs:45"
+  },
+  {
+   "module": "crate::training_config",
+   "kind": "field",
+   "name": "OptimizerSection.hyperopt_config",
+   "owner": null,
+   "signature": "hyperopt_config: Option<std::path::PathBuf>",
+   "doc": "Path to a schema-v1 HyperOpt JSON search file (alternative to `n_trials`).",
+   "location": "src/training_config.rs:47"
+  },
+  {
+   "module": "crate::training_config",
+   "kind": "field",
+   "name": "OptimizerSection.pruner",
+   "owner": null,
+   "signature": "pruner: Option<PrunerSettings>",
+   "doc": "Median pruner; only used together with `n_trials`",
+   "location": "src/training_config.rs:50"
+  },
+  {
+   "module": "crate::training_config",
+   "kind": "struct",
+   "name": "TrainingConfigFile",
+   "owner": null,
+   "signature": "pub struct TrainingConfigFile",
+   "doc": "",
+   "location": "src/training_config.rs:55"
+  },
+  {
+   "module": "crate::training_config",
+   "kind": "field",
+   "name": "TrainingConfigFile.schema_version",
+   "owner": null,
+   "signature": "schema_version: u32",
+   "doc": "",
+   "location": "src/training_config.rs:56"
+  },
+  {
+   "module": "crate::training_config",
+   "kind": "field",
+   "name": "TrainingConfigFile.experiment",
+   "owner": null,
+   "signature": "experiment: ExperimentSection",
+   "doc": "",
+   "location": "src/training_config.rs:58"
+  },
+  {
+   "module": "crate::training_config",
+   "kind": "field",
+   "name": "TrainingConfigFile.training",
+   "owner": null,
+   "signature": "training: TrainingSection",
+   "doc": "",
+   "location": "src/training_config.rs:60"
+  },
+  {
+   "module": "crate::training_config",
+   "kind": "field",
+   "name": "TrainingConfigFile.validation",
+   "owner": null,
+   "signature": "validation: ValidationSection",
+   "doc": "",
+   "location": "src/training_config.rs:62"
+  },
+  {
+   "module": "crate::training_config",
+   "kind": "field",
+   "name": "TrainingConfigFile.optimizer",
+   "owner": null,
+   "signature": "optimizer: OptimizerSection",
+   "doc": "",
+   "location": "src/training_config.rs:64"
+  },
+  {
+   "module": "crate::training_config",
+   "kind": "field",
+   "name": "TrainingConfigFile.seed",
+   "owner": null,
+   "signature": "seed: Option<u64>",
+   "doc": "",
+   "location": "src/training_config.rs:65"
+  },
+  {
+   "module": "crate::training_config",
+   "kind": "fn",
+   "name": "validate",
+   "owner": "TrainingConfigFile",
+   "signature": "pub fn validate(&self) -> anyhow::Result<()>",
+   "doc": "",
+   "location": "src/training_config.rs:69"
+  },
+  {
+   "module": "crate::training_config",
+   "kind": "fn",
+   "name": "read",
+   "owner": "TrainingConfigFile",
+   "signature": "pub fn read(path: &Path) -> anyhow::Result<Self>",
+   "doc": "",
+   "location": "src/training_config.rs:114"
+  },
+  {
+   "module": "crate::training_config",
+   "kind": "fn",
+   "name": "search_config",
+   "owner": "TrainingConfigFile",
+   "signature": "pub fn search_config(&self, yaml_path: &Path) -> anyhow::Result<Option<HyperOptSearchConfig>>",
+   "doc": "Search settings implied by the optimizer section, if tuning is enabled.",
+   "location": "src/training_config.rs:122"
   }
  ],
  "cli": [
@@ -2345,7 +4091,7 @@
      "type": "GameEngineCommand"
     }
    ],
-   "location": "src/main.rs:21"
+   "location": "src/main.rs:23"
   },
   {
    "enum": "Commands",
@@ -2357,7 +4103,7 @@
      "type": "DataCollectorCommand"
     }
    ],
-   "location": "src/main.rs:26"
+   "location": "src/main.rs:28"
   },
   {
    "enum": "Commands",
@@ -2369,7 +4115,7 @@
      "type": "BenchmarkCommand"
     }
    ],
-   "location": "src/main.rs:31"
+   "location": "src/main.rs:33"
   },
   {
    "enum": "Commands",
@@ -2405,7 +4151,7 @@
      "type": "bool"
     }
    ],
-   "location": "src/main.rs:36"
+   "location": "src/main.rs:38"
   },
   {
    "enum": "Commands",
@@ -2417,7 +4163,7 @@
      "type": "std::path::PathBuf"
     }
    ],
-   "location": "src/main.rs:56"
+   "location": "src/main.rs:58"
   },
   {
    "enum": "Commands",
@@ -2453,7 +4199,27 @@
      "type": "f64"
     }
    ],
-   "location": "src/main.rs:61"
+   "location": "src/main.rs:63"
+  },
+  {
+   "enum": "Commands",
+   "variant": "FrameworkOptimizerArms",
+   "doc": "Run the AutoML optimizer-vs-manual arms (TPE, random, manual default) on a matched-grid protocol's exact splits.",
+   "flags": [
+    {
+     "name": "--data-dir",
+     "type": "std::path::PathBuf"
+    },
+    {
+     "name": "--protocol",
+     "type": "std::path::PathBuf"
+    },
+    {
+     "name": "--output-dir",
+     "type": "std::path::PathBuf"
+    }
+   ],
+   "location": "src/main.rs:85"
   },
   {
    "enum": "Commands",
@@ -2517,7 +4283,7 @@
      "type": "bool"
     }
    ],
-   "location": "src/main.rs:83"
+   "location": "src/main.rs:95"
   },
   {
    "enum": "Commands",
@@ -2529,8 +4295,12 @@
      "type": "std::path::PathBuf"
     },
     {
+     "name": "--training-config",
+     "type": "Option<std::path::PathBuf>"
+    },
+    {
      "name": "--cv-folds",
-     "type": "usize"
+     "type": "Option<usize>"
     },
     {
      "name": "--tune-trials",
@@ -2542,15 +4312,19 @@
     },
     {
      "name": "--development-fraction",
-     "type": "f64"
+     "type": "Option<f64>"
     },
     {
      "name": "--model",
-     "type": "String"
+     "type": "Option<String>"
     },
     {
      "name": "--seed",
-     "type": "u64"
+     "type": "Option<u64>"
+    },
+    {
+     "name": "--seed-file",
+     "type": "Option<std::path::PathBuf>"
     },
     {
      "name": "--metadata",
@@ -2561,7 +4335,7 @@
      "type": "std::path::PathBuf"
     }
    ],
-   "location": "src/main.rs:118"
+   "location": "src/main.rs:130"
   },
   {
    "enum": "GameEngineCommand",
@@ -2573,11 +4347,15 @@
      "type": "u64"
     },
     {
+     "name": "--seed-file",
+     "type": "Option<std::path::PathBuf>"
+    },
+    {
      "name": "--n-games",
      "type": "usize"
     }
    ],
-   "location": "src/main.rs:146"
+   "location": "src/main.rs:168"
   },
   {
    "enum": "DataCollectorCommand",
@@ -2591,6 +4369,22 @@
     {
      "name": "--seed",
      "type": "u64"
+    },
+    {
+     "name": "--seed-file",
+     "type": "Option<std::path::PathBuf>"
+    },
+    {
+     "name": "--policy-model",
+     "type": "Option<std::path::PathBuf>"
+    },
+    {
+     "name": "--epsilon",
+     "type": "f64"
+    },
+    {
+     "name": "--also-parquet",
+     "type": "bool"
     },
     {
      "name": "--rollouts",
@@ -2613,7 +4407,7 @@
      "type": "std::path::PathBuf"
     }
    ],
-   "location": "src/main.rs:156"
+   "location": "src/main.rs:181"
   },
   {
    "enum": "DataCollectorCommand",
@@ -2625,19 +4419,135 @@
      "type": "std::path::PathBuf"
     }
    ],
-   "location": "src/main.rs:172"
+   "location": "src/main.rs:209"
   },
   {
    "enum": "DataCollectorCommand",
    "variant": "Validate",
-   "doc": "",
+   "doc": "Validate a training table (CSV or Parquet, by extension).",
    "flags": [
     {
      "name": "--input",
      "type": "std::path::PathBuf"
     }
    ],
-   "location": "src/main.rs:176"
+   "location": "src/main.rs:214"
+  },
+  {
+   "enum": "DataCollectorCommand",
+   "variant": "Convert",
+   "doc": "Convert a table plus sidecar between CSV and Parquet (by extension).",
+   "flags": [
+    {
+     "name": "--input",
+     "type": "std::path::PathBuf"
+    },
+    {
+     "name": "--metadata",
+     "type": "std::path::PathBuf"
+    },
+    {
+     "name": "--output",
+     "type": "std::path::PathBuf"
+    },
+    {
+     "name": "--metadata-output",
+     "type": "std::path::PathBuf"
+    }
+   ],
+   "location": "src/main.rs:219"
+  },
+  {
+   "enum": "DataCollectorCommand",
+   "variant": "Clean",
+   "doc": "on the board recovered from the features. Never filters by score.",
+   "flags": [
+    {
+     "name": "--input",
+     "type": "std::path::PathBuf"
+    },
+    {
+     "name": "--metadata",
+     "type": "std::path::PathBuf"
+    },
+    {
+     "name": "--output",
+     "type": "std::path::PathBuf"
+    },
+    {
+     "name": "--metadata-output",
+     "type": "std::path::PathBuf"
+    },
+    {
+     "name": "--skip-legality",
+     "type": "bool"
+    },
+    {
+     "name": "--report",
+     "type": "Option<std::path::PathBuf>"
+    }
+   ],
+   "location": "src/main.rs:231"
+  },
+  {
+   "enum": "DataCollectorCommand",
+   "variant": "Register",
+   "doc": "Register a dataset in the immutable content-addressed registry.",
+   "flags": [
+    {
+     "name": "--input",
+     "type": "std::path::PathBuf"
+    },
+    {
+     "name": "--metadata",
+     "type": "std::path::PathBuf"
+    },
+    {
+     "name": "--manifest",
+     "type": "Option<std::path::PathBuf>"
+    },
+    {
+     "name": "--note",
+     "type": "Option<String>"
+    },
+    {
+     "name": "--registry",
+     "type": "std::path::PathBuf"
+    }
+   ],
+   "location": "src/main.rs:248"
+  },
+  {
+   "enum": "DataCollectorCommand",
+   "variant": "VerifyRegistry",
+   "doc": "Re-hash and re-validate registered datasets (one `--id`, or all).",
+   "flags": [
+    {
+     "name": "--id",
+     "type": "Option<String>"
+    },
+    {
+     "name": "--registry",
+     "type": "std::path::PathBuf"
+    },
+    {
+     "name": "--root",
+     "type": "std::path::PathBuf"
+    }
+   ],
+   "location": "src/main.rs:262"
+  },
+  {
+   "enum": "DataCollectorCommand",
+   "variant": "Catalog",
+   "doc": "List registered datasets (the dataset catalog).",
+   "flags": [
+    {
+     "name": "--registry",
+     "type": "std::path::PathBuf"
+    }
+   ],
+   "location": "src/main.rs:272"
   },
   {
    "enum": "DataCollectorCommand",
@@ -2657,7 +4567,7 @@
      "type": "std::path::PathBuf"
     }
    ],
-   "location": "src/main.rs:180"
+   "location": "src/main.rs:276"
   },
   {
    "enum": "BenchmarkCommand",
@@ -2677,11 +4587,79 @@
      "type": "u64"
     },
     {
+     "name": "--seed-file",
+     "type": "Option<std::path::PathBuf>"
+    },
+    {
      "name": "--output",
      "type": "std::path::PathBuf"
     }
    ],
-   "location": "src/main.rs:192"
+   "location": "src/main.rs:288"
+  },
+  {
+   "enum": "BenchmarkCommand",
+   "variant": "Highscore",
+   "doc": "Uncapped high-score games for any agent, with oracle-format traces and JSON-lines logs.",
+   "flags": [
+    {
+     "name": "--agent",
+     "type": "String"
+    },
+    {
+     "name": "--model",
+     "type": "Option<std::path::PathBuf>"
+    },
+    {
+     "name": "--n-games",
+     "type": "usize"
+    },
+    {
+     "name": "--seed",
+     "type": "u64"
+    },
+    {
+     "name": "--max-moves",
+     "type": "u64"
+    },
+    {
+     "name": "--threads",
+     "type": "usize"
+    },
+    {
+     "name": "--output",
+     "type": "std::path::PathBuf"
+    },
+    {
+     "name": "--trace",
+     "type": "Option<std::path::PathBuf>"
+    },
+    {
+     "name": "--search-config",
+     "type": "Option<std::path::PathBuf>"
+    },
+    {
+     "name": "--rollouts",
+     "type": "usize"
+    },
+    {
+     "name": "--shadow-expectimax",
+     "type": "bool"
+    },
+    {
+     "name": "--epsilon",
+     "type": "f64"
+    },
+    {
+     "name": "--relabel-output",
+     "type": "Option<std::path::PathBuf>"
+    },
+    {
+     "name": "--debug",
+     "type": "bool"
+    }
+   ],
+   "location": "src/main.rs:302"
   },
   {
    "enum": "BenchmarkCommand",
@@ -2701,11 +4679,15 @@
      "type": "u64"
     },
     {
+     "name": "--seed-file",
+     "type": "Option<std::path::PathBuf>"
+    },
+    {
      "name": "--output",
      "type": "std::path::PathBuf"
     }
    ],
-   "location": "src/main.rs:202"
+   "location": "src/main.rs:338"
   },
   {
    "enum": "BenchmarkCommand",
@@ -2725,7 +4707,7 @@
      "type": "u64"
     }
    ],
-   "location": "src/main.rs:212"
+   "location": "src/main.rs:351"
   },
   {
    "enum": "BenchmarkCommand",
@@ -2741,7 +4723,7 @@
      "type": "std::path::PathBuf"
     }
    ],
-   "location": "src/main.rs:221"
+   "location": "src/main.rs:360"
   }
  ]
 }

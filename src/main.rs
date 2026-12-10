@@ -298,6 +298,43 @@ enum BenchmarkCommand {
         #[arg(long, default_value = "results/evaluation.csv")]
         output: std::path::PathBuf,
     },
+    /// Uncapped high-score games for any agent, with oracle-format traces and JSON-lines logs.
+    Highscore {
+        /// random | heuristic | expectimax | rollout | model
+        #[arg(long)]
+        agent: String,
+        /// Saved model JSON (agent = model).
+        #[arg(long)]
+        model: Option<std::path::PathBuf>,
+        #[arg(long)]
+        n_games: usize,
+        #[arg(long)]
+        seed: u64,
+        /// Safety limit only; games normally end at game over.
+        #[arg(long, default_value_t = 1_000_000)]
+        max_moves: u64,
+        #[arg(long, default_value_t = 1)]
+        threads: usize,
+        #[arg(long)]
+        output: std::path::PathBuf,
+        #[arg(long)]
+        trace: Option<std::path::PathBuf>,
+        /// Expectimax settings as JSON (ExpectimaxConfig); default prob_cutoff 1e-4, depth max(3, distinct-2).
+        #[arg(long)]
+        search_config: Option<std::path::PathBuf>,
+        #[arg(long, default_value_t = 100)]
+        rollouts: usize,
+        /// Record expectimax's choice on every board (uses --search-config settings).
+        #[arg(long)]
+        shadow_expectimax: bool,
+        #[arg(long, default_value_t = 0.0)]
+        epsilon: f64,
+        /// Write visited boards labelled by expectimax as a training corpus (implies --shadow-expectimax).
+        #[arg(long)]
+        relabel_output: Option<std::path::PathBuf>,
+        #[arg(long)]
+        debug: bool,
+    },
     Baseline {
         #[arg(long, default_value = "heuristic")]
         agent: String,
@@ -1290,6 +1327,53 @@ fn main() {
                 "summary": {"mean": summary.mean, "sample_std_dev": summary.sample_std_dev, "median": summary.median, "p90": summary.percentile_90, "p99": summary.percentile_99, "min": summary.min, "max": summary.max, "games_above_2048": summary.games_above_2048, "games_above_4096": summary.games_above_4096, "games_above_8192": summary.games_above_8192, "mean_ci_95": summary.mean_ci_95}
             })).expect("failed to write benchmark manifest");
             println!("games={} mean_score={:.2} sd={:.2} median={:.0} p90={:.0} p99={:.0} min={} max={} >=2048:{} >=4096:{} >=8192:{} mean_ci95=[{:.2},{:.2}] elapsed_secs={elapsed:.2} results={}", summary.n, summary.mean, summary.sample_std_dev, summary.median, summary.percentile_90, summary.percentile_99, summary.min, summary.max, summary.games_above_2048, summary.games_above_4096, summary.games_above_8192, summary.mean_ci_95.0, summary.mean_ci_95.1, output.display());
+        }
+        Some(Commands::Benchmark { command: BenchmarkCommand::Highscore { agent, model, n_games, seed, max_moves, threads, output, trace, search_config, rollouts, shadow_expectimax, epsilon, relabel_output, debug } }) => {
+            use game2048_ml::highscore::{self, AgentKind, RunConfig};
+            use game2048_ml::search::expectimax::ExpectimaxConfig;
+            let search: ExpectimaxConfig = match &search_config {
+                Some(path) => serde_json::from_slice(&std::fs::read(path).unwrap_or_else(|e| {
+                    eprintln!("cannot read --search-config {}: {e}", path.display());
+                    std::process::exit(2)
+                }))
+                .unwrap_or_else(|e| {
+                    eprintln!("invalid --search-config: {e}");
+                    std::process::exit(2)
+                }),
+                None => ExpectimaxConfig::default(),
+            };
+            let agent = match (agent.as_str(), model) {
+                ("random", None) => AgentKind::Random,
+                ("heuristic", None) => AgentKind::Heuristic,
+                ("expectimax", None) => AgentKind::Expectimax(search),
+                ("rollout", None) => AgentKind::Rollout { rollouts },
+                ("model", Some(path)) => AgentKind::Model { path },
+                _ => {
+                    eprintln!("--agent must be random|heuristic|expectimax|rollout, or model with --model");
+                    std::process::exit(2)
+                }
+            };
+            if n_games == 0 || max_moves == 0 {
+                eprintln!("--n-games and --max-moves must be greater than zero");
+                std::process::exit(2);
+            }
+            let config = RunConfig {
+                agent,
+                n_games,
+                global_seed: seed,
+                max_moves,
+                threads,
+                output,
+                trace,
+                shadow: (shadow_expectimax || relabel_output.is_some()).then_some(search),
+                epsilon,
+                relabel_output,
+                debug,
+            };
+            if let Err(error) = highscore::run(&config) {
+                eprintln!("highscore run failed: {error}");
+                std::process::exit(1);
+            }
         }
         Some(Commands::Benchmark { command: BenchmarkCommand::Baseline { agent, n_games, seed, seed_file, output } }) => {
             let seed = resolve_seed(seed, seed_file.as_deref());

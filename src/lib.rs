@@ -8,6 +8,7 @@ pub mod data_pipeline;
 pub mod evaluation;
 pub mod framework_validation;
 pub mod game_engine;
+pub mod highscore;
 pub mod hyperopt_config;
 pub mod parquet_io;
 pub mod policy;

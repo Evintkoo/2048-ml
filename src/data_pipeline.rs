@@ -40,6 +40,16 @@ pub fn csv_header() -> String {
     format!("{},action", FEATURE_NAMES.join(","))
 }
 
+/// Append one validated training row in the `csv_header()` column order.
+pub fn write_sample_row(writer: &mut impl Write, sample: &TrainingSample) -> Result<(), DataError> {
+    validate_sample(sample).map_err(|message| DataError::InvalidRow { line: 0, message })?;
+    for feature in sample.state_features {
+        write!(writer, "{feature:.17},")?;
+    }
+    writeln!(writer, "{}", sample.action)?;
+    Ok(())
+}
+
 pub fn write_samples_csv(
     path: impl AsRef<Path>,
     samples: &[TrainingSample],
