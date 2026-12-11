@@ -1,0 +1,100 @@
+{
+  "action_frequency": [
+    {
+      "action": 0,
+      "count": 53503,
+      "direction": "up",
+      "game_cluster_bootstrap_95_ci": [
+        0.22061651027356188,
+        0.22342166770642552
+      ],
+      "proportion": 0.22204837478003916,
+      "total_moves": 240952
+    },
+    {
+      "action": 1,
+      "count": 51551,
+      "direction": "down",
+      "game_cluster_bootstrap_95_ci": [
+        0.21255030288065774,
+        0.21544064964998194
+      ],
+      "proportion": 0.2139471762010691,
+      "total_moves": 240952
+    },
+    {
+      "action": 2,
+      "count": 67688,
+      "direction": "left",
+      "game_cluster_bootstrap_95_ci": [
+        0.27946923299988596,
+        0.2823500770496562
+      ],
+      "proportion": 0.28091902121584383,
+      "total_moves": 240952
+    },
+    {
+      "action": 3,
+      "count": 68210,
+      "direction": "right",
+      "game_cluster_bootstrap_95_ci": [
+        0.2816956283047299,
+        0.2845015708749711
+      ],
+      "proportion": 0.2830854278030479,
+      "total_moves": 240952
+    }
+  ],
+  "action_frequency_bootstrap_seed": 6000002,
+  "action_frequency_interval": "95% game-cluster bootstrap percentile interval (2000 replicates)",
+  "action_frequency_unit": "selected moves across all games",
+  "action_total": 240952,
+  "automl_commit": "b4b038ef2dd69213555f7dcd6c9f2caefa8397a3",
+  "benchmark": "model_policy",
+  "created_utc": "2026-12-10T21:13:16.356384+00:00",
+  "elapsed_seconds": 12.77069825,
+  "first_game_seed": 6000000,
+  "games": 2000,
+  "global_seed": 6000000,
+  "last_game_seed": 6001999,
+  "max_moves": 1000,
+  "model": "reports/confirmatory/2026-10-07/models/random_forest_tuned-s46.json",
+  "per_game_action_counts": {
+    "action_ids": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "columns": [
+      "up_moves",
+      "down_moves",
+      "left_moves",
+      "right_moves"
+    ],
+    "source": "GameResult.move_history"
+  },
+  "project_version": "0.1.0",
+  "results_csv": "reports/confirmatory/2026-10-07/scores/random_forest_tuned-s46.csv",
+  "score_summary_seed": 6000001,
+  "seed_derivation": "global_seed.wrapping_add(game_id)",
+  "sha256": "03ba098bd1929fc2431476ce8f3f4e43680bb0ae3437905d7c651569601becd7",
+  "source_revision": "77915aef13c21624c7c040459236e9e8003323b7",
+  "spawn_probability_for_four": 0.1,
+  "summary": {
+    "games_above_2048": 157,
+    "games_above_4096": 0,
+    "games_above_8192": 0,
+    "max": 3180,
+    "mean": 1121.036,
+    "mean_ci_95": [
+      1097.04135,
+      1144.3523
+    ],
+    "median": 1066.0,
+    "min": 56,
+    "p90": 1781.2000000000016,
+    "p99": 2824.04,
+    "sample_std_dev": 550.7193664783424
+  }
+}

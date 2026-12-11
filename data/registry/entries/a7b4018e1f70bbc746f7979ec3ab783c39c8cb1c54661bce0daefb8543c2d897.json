@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "dataset_id": "a7b4018e1f70bbc746f7979ec3ab783c39c8cb1c54661bce0daefb8543c2d897",
+  "dataset_schema": "2048-action-policy-v2",
+  "format": "csv",
+  "training": {
+    "path": "data/raw/corpus-5k-b-2026-10-07/training.csv",
+    "sha256": "4dd077c33ad38b36633612350550ce13afdae021c07354f7d09e534dc3179972"
+  },
+  "metadata": {
+    "path": "data/raw/corpus-5k-b-2026-10-07/training.metadata.csv",
+    "sha256": "99c87444ee8c2adf244217e08867cb66dec46d8546a0dfb7499c954fd280ed44"
+  },
+  "rows": 592380,
+  "games": 5000,
+  "source_manifest": {
+    "path": "data/raw/corpus-5k-b-2026-10-07/training.manifest.json",
+    "sha256": "b40b3cad29672bae802ea0b5737cf559f3dd38cecaeb4d1b5a0ee1b9fc9a6e10"
+  },
+  "registered_utc": "2026-12-08T07:39:14.338696+00:00",
+  "source_revision": "338719b627ff68358631aede54379e16fedea60e",
+  "note": "corpus-5k-b-2026-10-07"
+}

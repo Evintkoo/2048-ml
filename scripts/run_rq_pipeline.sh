@@ -11,8 +11,9 @@ echo "== wait for corpus A collector"; while pgrep -f "data-collector collect" >
 [ -f "$A/training.csv" ] || { echo "corpus A missing: $A/training.csv"; exit 1; }
 
 echo "== corpus B (independent, seed 7000000, 5000 games)"
+RESUME=""; [ -d "$B/training.checkpoint" ] && RESUME="--resume"
 [ -f "$B/training.csv" ] || "$BIN" data-collector collect --n-games 5000 --seed 7000000 --rollouts 100 --threads 8 \
-  --checkpoint-every 250 --output "$B/training.csv" > "$B/collect.log" 2>&1
+  --checkpoint-every 250 $RESUME --output "$B/training.csv" >> "$B/collect.log" 2>&1
 
 echo "== validate, clean, register"
 for D in "$A" "$B"; do

@@ -255,3 +255,13 @@ Each canonical research question is answerable only by a named run with a decisi
 ## Later
 
 - **Complete the remaining research or implementation work recorded above.** It stays deferred until its prerequisites, compute budget, and measurable acceptance evidence are available.
+
+## 13b. Execution deviation: compute limits (recorded 2026-12-08)
+
+Not a change to any protocol parameter (corpus, candidates, seeds, game seeds, thresholds are unchanged). At the
+investigator's request the confirmatory runs use 1 worker thread (`RAYON_NUM_THREADS=1`, `OMP_NUM_THREADS=1`).
+A 1 GB memory cap was first requested but is infeasible: loading the 20k corpus alone reached 1,729 MB RSS (watchdog
+probe, 2026-12-08) irrespective of thread count. The investigator then set a 2 GB cap enforced by a watchdog (logs peak RSS, kills above the cap); two fits
+(tuned RandomForest seeds 42 and 43) completed, then training peaked above 2 GB (2,061 MB, rising) and the watchdog
+killed fit 3. The cap was raised to 3 GB (3,072 MB) on 2026-12-09 on the investigator's decision; the full corpus is kept. Consequence: long wall-clock time; timings are not benchmarks. A prior 4-thread attempt
+fitted `random_forest_tuned-s42` (CV accuracy 0.3293, mean score 1136.6) before being stopped.
