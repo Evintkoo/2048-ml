@@ -191,15 +191,15 @@ impl Dataset {
     fn dataframe(&self, indices: &[usize]) -> Result<DataFrame> {
         let feature_count = self.rows.first().map(|row| row.1.len()).unwrap_or(0);
         let mut columns = Vec::with_capacity(feature_count + 1);
-        for feature in 0..feature_count {
-            columns.push(Column::new(
+        columns.extend((0..feature_count).map(|feature| {
+            Column::new(
                 format!("feature_{feature}").into(),
                 indices
                     .iter()
                     .map(|&index| self.rows[index].1[feature])
                     .collect::<Vec<_>>(),
-            ));
-        }
+            )
+        }));
         columns.push(Column::new(
             self.target_name.into(),
             indices
